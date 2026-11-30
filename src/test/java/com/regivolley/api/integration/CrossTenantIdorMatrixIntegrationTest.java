@@ -146,12 +146,14 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
     /** Routes that take no id and show only the caller's own data: {@link #listsShowOnlyTheCallersOwnData} reads them. */
     private static final Set<String> LISTS = Set.of("GET /api/v1/sessions", "GET /api/v1/coaching/sessions", "GET /api/v1/join-requests", "GET /api/v1/subscriptions",
             "GET /api/v1/subscriptions/export", "GET /api/v1/me/plan", "GET /api/v1/me/history",
-            "GET /api/v1/members", "GET /api/v1/levels", "GET /api/v1/venues", "GET /api/v1/training-groups", "GET /api/v1/plans");
+            "GET /api/v1/members", "GET /api/v1/levels", "GET /api/v1/venues", "GET /api/v1/training-groups", "GET /api/v1/plans",
+            "GET /api/v1/association");
     /** Routes with no id of any other resource to point at (they act on the caller's own association or account). */
     private static final Map<String, String> NO_FOREIGN_ID = Map.of(
             "POST /api/v1/levels", "creates in the caller's association; the name is the only input",
             "POST /api/v1/venues", "creates in the caller's association; the name, address and courts are the only input",
             "GET /api/v1/me", "reads the caller's own ids",
+            "PUT /api/v1/association", "changes the caller's own association; the path and body name no other",
             "POST /api/v1/auth/logout-all", "acts on the caller's own account");
 
     @Autowired
@@ -277,7 +279,7 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
         }
         for (String path : List.of("/api/v1/join-requests", "/api/v1/subscriptions?paymentStatus=PAID", "/api/v1/subscriptions/export?paymentStatus=PAID",
                 "/api/v1/coaching/sessions?weekOf=2026-10-14", "/api/v1/members", "/api/v1/members?status=ACTIVE&q=a", "/api/v1/levels", "/api/v1/venues",
-                "/api/v1/training-groups", "/api/v1/training-groups?includeArchived=true", "/api/v1/plans")) {
+                "/api/v1/training-groups", "/api/v1/training-groups?includeArchived=true", "/api/v1/plans", "/api/v1/association")) {
             MvcResult result = send(HttpMethod.GET, path, a.member().token());
             if (result.getResponse().getStatus() != 403) {
                 failures.add("GET " + path + ": a plain member got " + result.getResponse().getStatus());
@@ -288,6 +290,13 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             if (result.getResponse().getStatus() != 403) {
                 failures.add("POST " + create.getKey() + ": a plain member got " + result.getResponse().getStatus());
             }
+        }
+
+        MvcResult settings = send(HttpMethod.PUT, "/api/v1/association", a.member().token(),
+                "{\"name\":\"X\",\"locality\":\"Y\",\"contactEmail\":\"x@y.co\",\"bookingWindowDays\":7,\"freeCancellationHours\":6,"
+                        + "\"noShowLimit\":3,\"sessionGenerationWeeks\":4}");
+        if (settings.getResponse().getStatus() != 403) {
+            failures.add("PUT /api/v1/association: a plain member got " + settings.getResponse().getStatus());
         }
 
         // Assert
@@ -317,7 +326,8 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
                 list("GET /api/v1/levels", "/api/v1/levels", a.adminToken()),
                 list("GET /api/v1/venues", "/api/v1/venues", a.adminToken()),
                 list("GET /api/v1/training-groups", "/api/v1/training-groups?includeArchived=true", a.adminToken()),
-                list("GET /api/v1/plans", "/api/v1/plans", a.adminToken()));
+                list("GET /api/v1/plans", "/api/v1/plans", a.adminToken()),
+                list("GET /api/v1/association", "/api/v1/association", a.adminToken()));
         for (Map.Entry<String, MvcResult> answer : answers.entrySet()) {
             String text = answer.getValue().getResponse().getContentAsString(StandardCharsets.UTF_8);
             if (answer.getValue().getResponse().getStatus() != 200) {

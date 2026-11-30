@@ -113,6 +113,7 @@ describe('the Admin home', () => {
     );
     for (const [name, href] of [
       [/^Payments/, '/admin/payments'],
+      [/^Association settings/, '/admin/settings'],
       [/^Levels/, '/admin/setup/levels'],
       [/^Venues/, '/admin/setup/venues'],
       [/^Training groups/, '/admin/setup/groups'],

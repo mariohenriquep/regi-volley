@@ -9,9 +9,13 @@ import com.regivolley.api.domain.model.valueobject.BookingPolicy;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
 import com.regivolley.api.domain.model.valueobject.LevelId;
 import com.regivolley.api.domain.model.valueobject.LevelRank;
+import com.regivolley.api.domain.model.valueobject.NoShowPolicy;
+import com.regivolley.api.domain.model.valueobject.SessionGenerationPolicy;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -272,6 +276,67 @@ class AssociationTest {
 
             // Assert
             assertThat(ex.levelId()).isEqualTo(unknown);
+        }
+    }
+
+    @Nested
+    class Rules {
+        @Test
+        void changesTheTimingRulesKeepingEverythingElse() {
+            // Arrange
+            Association association = association();
+
+            // Act
+            Association changed = association.changeRules(10, 12, 4, 6);
+
+            // Assert
+            assertThat(changed.bookingPolicy()).isEqualTo(new BookingPolicy(10, 12));
+            assertThat(changed.noShowPolicy()).isEqualTo(new NoShowPolicy(4));
+            assertThat(changed.sessionGenerationPolicy()).isEqualTo(new SessionGenerationPolicy(6));
+            assertThat(changed.name()).isEqualTo(association.name());
+            assertThat(changed.levels()).isEqualTo(association.levels());
+            assertThat(changed.entryLevelId()).isEqualTo(association.entryLevelId());
+        }
+
+        @Test
+        void acceptsTheBoundsOfEveryRule() {
+            // Arrange
+            Association association = association();
+
+            // Act
+            Association lowest = association.changeRules(1, 0, 1, 1);
+            Association highest = association.changeRules(Association.MAX_BOOKING_WINDOW_DAYS, Association.MAX_FREE_CANCELLATION_HOURS,
+                    Association.MAX_NO_SHOW_LIMIT, SessionGenerationPolicy.MAX_WINDOW_WEEKS);
+
+            // Assert
+            assertThat(lowest.bookingPolicy()).isEqualTo(new BookingPolicy(1, 0));
+            assertThat(highest.bookingPolicy()).isEqualTo(new BookingPolicy(60, 168));
+            assertThat(highest.noShowPolicy()).isEqualTo(new NoShowPolicy(31));
+            assertThat(highest.sessionGenerationPolicy()).isEqualTo(new SessionGenerationPolicy(12));
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "0, 6, 3, 4, booking window days, 'The booking window days must be between 1 and 60'",
+                "61, 6, 3, 4, booking window days, 'The booking window days must be between 1 and 60'",
+                "7, -1, 3, 4, free cancellation hours, 'The free cancellation hours must be between 0 and 168'",
+                "7, 169, 3, 4, free cancellation hours, 'The free cancellation hours must be between 0 and 168'",
+                "7, 6, 0, 4, no show limit, 'The no show limit must be between 1 and 31'",
+                "7, 6, 32, 4, no show limit, 'The no show limit must be between 1 and 31'",
+                "7, 6, 3, 0, session generation weeks, 'The session generation weeks must be between 1 and 12'",
+                "7, 6, 3, 13, session generation weeks, 'The session generation weeks must be between 1 and 12'"})
+        void refusesARuleOutOfRangeAsAFieldTheUserCanFix(int windowDays, int cancellationHours, int noShowLimit, int generationWeeks,
+                                                        String field, String message) {
+            // Arrange
+            Association association = association();
+            Executable act = () -> association.changeRules(windowDays, cancellationHours, noShowLimit, generationWeeks);
+
+            // Act
+            InvalidFieldException ex = assertThrows(InvalidFieldException.class, act);
+
+            // Assert
+            assertThat(ex.field()).isEqualTo(field);
+            assertThat(ex.getMessage()).isEqualTo(message);
         }
     }
 

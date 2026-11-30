@@ -83,6 +83,10 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
                 endpoint("PUT /api/v1/sessions/{sessionId}/attendance", "/api/v1/sessions/" + ID + "/attendance",
                         "{\"entries\":[{\"bookingId\":\"" + OTHER_ID + "\",\"mark\":\"ATTENDED\"}]}", t -> t.markAttendanceUseCase),
                 endpoint("GET /api/v1/levels", "/api/v1/levels", null, t -> t.listLevelsUseCase),
+                endpoint("GET /api/v1/association", "/api/v1/association", null, t -> t.getAssociationSettingsUseCase),
+                endpoint("PUT /api/v1/association", "/api/v1/association", "{\"name\":\"Club\",\"locality\":\"Lisbon\","
+                        + "\"contactEmail\":\"a@b.co\",\"bookingWindowDays\":7,\"freeCancellationHours\":6,\"noShowLimit\":3,"
+                        + "\"sessionGenerationWeeks\":4}", t -> t.updateAssociationSettingsUseCase),
                 endpoint("GET /api/v1/venues", "/api/v1/venues", null, t -> t.listVenuesUseCase),
                 endpoint("GET /api/v1/training-groups", "/api/v1/training-groups?includeArchived=true", null, t -> t.listTrainingGroupsUseCase),
                 endpoint("GET /api/v1/plans", "/api/v1/plans", null, t -> t.listPlansUseCase),

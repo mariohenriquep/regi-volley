@@ -4,6 +4,7 @@ import {
   EuroIcon,
   ChevronRightIcon,
   LayersIcon,
+  SettingsIcon,
   TicketIcon,
   UserCheckIcon,
   UsersIcon,
@@ -38,6 +39,12 @@ const SCREENS: {
     title: 'Payments',
     hint: 'Who has paid, who is overdue; record payments, export CSV.',
     icon: EuroIcon,
+  },
+  {
+    to: '/admin/settings',
+    title: 'Association settings',
+    hint: 'Name and contact, when bookings open, cancellation and no-show rules.',
+    icon: SettingsIcon,
   },
   {
     to: '/admin/setup/levels',

@@ -150,6 +150,96 @@
         "required" : [ "planId" ],
         "type" : "object"
       },
+      "AssociationSettingsRequest" : {
+        "properties" : {
+          "bookingWindowDays" : {
+            "format" : "int32",
+            "maximum" : 60,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "contactEmail" : {
+            "maxLength" : 254,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "freeCancellationHours" : {
+            "format" : "int32",
+            "maximum" : 168,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "locality" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "name" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "nif" : {
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "noShowLimit" : {
+            "format" : "int32",
+            "maximum" : 31,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "sessionGenerationWeeks" : {
+            "format" : "int32",
+            "maximum" : 12,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "bookingWindowDays", "contactEmail", "freeCancellationHours", "locality", "name", "noShowLimit", "sessionGenerationWeeks" ],
+        "type" : "object"
+      },
+      "AssociationSettingsResponse" : {
+        "properties" : {
+          "bookingWindowDays" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "contactEmail" : {
+            "type" : "string"
+          },
+          "freeCancellationHours" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "locality" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "nif" : {
+            "type" : "string"
+          },
+          "noShowLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessionGenerationWeeks" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "shortName" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AttendanceEntryRequest" : {
         "properties" : {
           "bookingId" : {
@@ -1923,6 +2013,92 @@
   },
   "openapi" : "3.1.0",
   "paths" : {
+    "/api/v1/association" : {
+      "get" : {
+        "operationId" : "associationGet",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssociationSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthenticated"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "tags" : [ "association-controller" ]
+      },
+      "put" : {
+        "operationId" : "associationUpdate",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssociationSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssociationSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthenticated"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/RuleViolation"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "tags" : [ "association-controller" ]
+      }
+    },
     "/api/v1/auth/activate" : {
       "post" : {
         "operationId" : "authActivate",

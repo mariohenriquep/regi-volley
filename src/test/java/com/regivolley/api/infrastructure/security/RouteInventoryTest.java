@@ -58,6 +58,8 @@ class RouteInventoryTest extends AbstractSecuredWebTest {
             Map.entry("GET /api/v1/sessions/{sessionId}/roster", Access.AUTHENTICATED),
             // the administrator
             Map.entry("GET /api/v1/levels", Access.AUTHENTICATED),
+            Map.entry("GET /api/v1/association", Access.AUTHENTICATED),
+            Map.entry("PUT /api/v1/association", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/venues", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/training-groups", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/plans", Access.AUTHENTICATED),
