@@ -11,6 +11,7 @@ import { useAdminNotice } from '../useAdminNotice';
 import { AccountSection } from './AccountSection';
 import { RoleBadges, StatusBadge } from './badges';
 import { DeactivateSection } from './DeactivateSection';
+import { EraseSection } from './EraseSection';
 import { backToList } from './listState';
 import { LevelSection } from './LevelSection';
 import type { MemberDetail } from './model';
@@ -36,7 +37,8 @@ function BackToMembers() {
 
 /**
  * One member for the administrator (US-04, US-07, US-08, US-20): contact, level and its history, roles, whether the account
- * is activated, the subscriptions (each opens its payments; an active member can be given a plan) and deactivation. An anonymised member (RGPD erasure) is read-only.
+ * is activated, the subscriptions (each opens its payments; an active member can be given a plan), deactivation and, once
+ * deactivated, the RGPD erasure. An anonymised member (RGPD erasure) is read-only.
  */
 export function MemberDetailPage() {
   const { memberId = '' } = useParams();
@@ -109,6 +111,7 @@ function MemberBody({ member }: { member: MemberDetail }) {
       {!member.anonymised && (
         <DeactivateSection member={member} notice={notice} deactivation={deactivation} />
       )}
+      <EraseSection member={member} notice={notice} />
     </>
   );
 }

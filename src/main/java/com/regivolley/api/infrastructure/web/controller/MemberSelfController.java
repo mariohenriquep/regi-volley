@@ -8,9 +8,15 @@ import com.regivolley.api.infrastructure.web.dto.MemberHistoryResponse;
 import com.regivolley.api.infrastructure.web.dto.MyPlanResponse;
 import com.regivolley.api.infrastructure.web.mapper.BookingWebMapper;
 import com.regivolley.api.infrastructure.web.mapper.SubscriptionWebMapper;
+import com.regivolley.api.application.usecase.ExportMyDataUseCase;
 import com.regivolley.api.application.usecase.GetMyProfileUseCase;
 import com.regivolley.api.application.usecase.UpdateMyProfileUseCase;
+import com.regivolley.api.infrastructure.web.dto.MemberDataExportResponse;
 import com.regivolley.api.infrastructure.web.dto.ProfileRequest;
+import com.regivolley.api.infrastructure.web.mapper.MemberDataWebMapper;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 import com.regivolley.api.infrastructure.web.dto.ProfileResponse;
 import com.regivolley.api.infrastructure.web.mapper.ProfileWebMapper;
 import jakarta.validation.Valid;
@@ -32,13 +38,25 @@ public class MemberSelfController {
     private final MemberHistoryUseCase memberHistory;
     private final GetMyProfileUseCase getMyProfile;
     private final UpdateMyProfileUseCase updateMyProfile;
+    private final ExportMyDataUseCase exportMyData;
 
     public MemberSelfController(MyPlanUseCase myPlan, MemberHistoryUseCase memberHistory, GetMyProfileUseCase getMyProfile,
-                                UpdateMyProfileUseCase updateMyProfile) {
+                                UpdateMyProfileUseCase updateMyProfile, ExportMyDataUseCase exportMyData) {
         this.myPlan = myPlan;
         this.memberHistory = memberHistory;
         this.getMyProfile = getMyProfile;
         this.updateMyProfile = updateMyProfile;
+        this.exportMyData = exportMyData;
+    }
+
+    /** RGPD access and portability: everything held about the caller, as a JSON file to save. */
+    @GetMapping("/data-export")
+    public ResponseEntity<MemberDataExportResponse> dataExport(@CurrentActor AuthenticatedActor caller) {
+        MemberDataExportResponse body = MemberDataWebMapper.toResponse(exportMyData.execute(MemberDataWebMapper.exportQuery(caller.actor())));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(MemberDataWebMapper.EXPORT_FILE_NAME).build().toString())
+                .body(body);
     }
 
     @GetMapping("/profile")

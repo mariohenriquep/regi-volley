@@ -1,13 +1,14 @@
 import { useMutation } from '@tanstack/react-query';
 import { type SubmitEvent, useId, useState } from 'react';
 import { useAuth } from '@/auth/context';
+import { ErrorAlert } from '@/components/ErrorAlert';
 import { QueryState } from '@/components/QueryState';
 import { ErrorSummary } from '@/components/form/ErrorSummary';
 import { type FormProblems, fromApiError, fromClient } from '@/components/form/problems';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/usePageTitle';
-import { type Profile, useProfile, useSaveProfile } from './useProfile';
+import { type Profile, useDataExport, useProfile, useSaveProfile } from './useProfile';
 
 const DETAIL_LABELS = { name: 'Name', phone: 'Phone' };
 const DETAIL_FIELDS = { name: 'name', phone: 'phone' };
@@ -206,9 +207,37 @@ function PasswordForm() {
   );
 }
 
+function DataSection() {
+  const headingId = useId();
+  const download = useDataExport();
+  return (
+    <section aria-labelledby={headingId} className="grid gap-3">
+      <h2 id={headingId} className="text-lg font-semibold">
+        Your data
+      </h2>
+      <p className="text-sm text-muted-foreground">
+        A copy of everything your association holds about you: details, level, plans, payments and
+        bookings. To have your data erased, ask your association.
+      </p>
+      {download.error && <ErrorAlert error={download.error} />}
+      <Button
+        variant="outline"
+        className="h-11"
+        disabled={download.isPending}
+        onClick={() => {
+          download.mutate();
+        }}
+      >
+        {download.isPending ? 'Preparing…' : 'Download my data'}
+      </Button>
+    </section>
+  );
+}
+
 /**
  * My account: the member corrects their own name and phone (RGPD rectification) and changes their password with the
- * current one as proof. The email is shown but not editable here: it is the sign-in identity.
+ * current one as proof, and downloads a copy of their data (RGPD access). The email is shown but not editable here: it is the
+ * sign-in identity.
  */
 export function AccountPage() {
   usePageTitle('My account');
@@ -220,6 +249,7 @@ export function AccountPage() {
         {(data) => <DetailsForm profile={data} />}
       </QueryState>
       <PasswordForm />
+      <DataSection />
     </div>
   );
 }

@@ -132,6 +132,7 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             row("DELETE /api/v1/members/{memberId}/roles/{role}", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/roles/MEMBER", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/activation-links", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/activation-links", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/deactivation", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/deactivation", (own, other) -> NO_BODY),
+            row("POST /api/v1/members/{memberId}/erasure", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/erasure", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/subscriptions", Caller.ADMIN, "member of another association", (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/subscriptions",
                     (own, other) -> "{\"planId\":\"" + own.planId() + "\",\"startDate\":\"2027-06-01\"}", 404),
             row("POST /api/v1/members/{memberId}/subscriptions", Caller.ADMIN, "plan of another association", (own, other) -> "/api/v1/members/" + own.spare().memberId() + "/subscriptions",
@@ -157,7 +158,8 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             "POST /api/v1/auth/logout-all", "acts on the caller's own account",
             "POST /api/v1/auth/password-change", "acts on the caller's own account",
             "GET /api/v1/me/profile", "reads the caller's own member",
-            "PUT /api/v1/me/profile", "changes the caller's own member");
+            "PUT /api/v1/me/profile", "changes the caller's own member",
+            "GET /api/v1/me/data-export", "reads the caller's own member and records");
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")

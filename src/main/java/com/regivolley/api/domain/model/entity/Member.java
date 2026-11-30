@@ -5,6 +5,7 @@ import com.regivolley.api.domain.exception.InvalidMemberException;
 import com.regivolley.api.domain.exception.InvalidMemberStatusTransitionException;
 import com.regivolley.api.domain.exception.LastRoleCannotBeRevokedException;
 import com.regivolley.api.domain.exception.MemberAnonymisedException;
+import com.regivolley.api.domain.exception.MemberStillActiveException;
 import com.regivolley.api.domain.model.valueobject.AssociationId;
 import com.regivolley.api.domain.model.valueobject.ContactDetails;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
@@ -239,6 +240,19 @@ public final class Member implements AggregateRoot {
         }
         return new Member(id, associationId, ContactDetails.anonymisedFor(id.value()), consent,
                 MemberStatus.INACTIVE, levelId, Set.of(MemberRole.MEMBER), levelChanges, joinedAt, clock.instant(), version);
+    }
+
+    /**
+     * The RGPD erasure asked for by the person: only a deactivated member can be erased (their future bookings are gone and
+     * they are no administrator any more), then {@link #anonymise}. Idempotent like it.
+     *
+     * @throws MemberStillActiveException if the member is still active
+     */
+    public Member erase(Clock clock) {
+        if (status == MemberStatus.ACTIVE) {
+            throw new MemberStillActiveException();
+        }
+        return anonymise(clock);
     }
 
     private void requireNotAnonymised() {

@@ -98,3 +98,20 @@ export function useResendActivationLink(memberId: string) {
     },
   });
 }
+
+/** RGPD erasure of a deactivated member: whether their sign-in account is gone too (false: run it again to finish). */
+export function useEraseMember(memberId: string) {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<{ credentialsErased: boolean }> => {
+      const outcome = await unwrap(
+        api.POST('/api/v1/members/{memberId}/erasure', { params: { path: { memberId } } }),
+      );
+      return { credentialsErased: outcome.credentialsErased !== false };
+    },
+    onSettled: () => {
+      refresh(queryClient, coachingKey, rosterKey);
+    },
+  });
+}

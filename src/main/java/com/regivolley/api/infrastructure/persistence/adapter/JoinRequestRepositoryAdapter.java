@@ -51,6 +51,14 @@ public class JoinRequestRepositoryAdapter implements JoinRequestRepository {
 
     @Override
     @Transactional(readOnly = true)
+    public List<JoinRequest> findByEmail(AssociationId associationId, EmailAddress email) {
+        return requests.findByAssociationIdAndEmail(associationId.value(), email.value()).stream()
+                .map(JoinRequestPersistenceMapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<JoinRequest> findPending(AssociationId associationId) {
         return requests.findByAssociationIdAndStatusOrderByRequestedAtAscIdAsc(
                         associationId.value(), JoinRequestStatus.PENDING.name(), PageRequest.of(0, MAX_PENDING_LISTED)).stream()

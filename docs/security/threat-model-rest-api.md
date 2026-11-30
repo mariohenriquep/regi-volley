@@ -302,7 +302,8 @@ because 26c cannot be reviewed without the principal and the error mapping.
 - `prod` profile checks (D-2, D-3), proxy/forwarded-header config, HSTS at the edge, CORS review.
 - Branch protection on `main` once CI has run green on GitHub (still unset).
 - Trivy / Dockerfile work already planned; non-root, secrets from the platform store.
-- Erasure and export use cases with `CredentialsEraser` and `AdminGuard` (§6).
+- ~~Erasure and export use cases with `CredentialsEraser` and `AdminGuard` (§6).~~ Done in issue #92: `GET /me/data-export`,
+  `POST /members/{id}/erasure` (deactivation, which goes through `AdminGuard`, must come first).
 
 **P2: later**
 

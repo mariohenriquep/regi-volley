@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { signedIn } from '@/test/fixtures';
 import { apiError, recorder, tokenResponse } from '@/test/handlers';
 import { renderApp } from '@/test/render';
@@ -227,5 +227,53 @@ describe('changing the password', () => {
     // Assert
     expect(await within(password).findByRole('alert')).toHaveTextContent('too common');
     expect(within(password).getByLabelText('New password')).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('my data', () => {
+  it('downloads the file the API makes, with the bearer token', async () => {
+    // Arrange
+    const { user } = await openAccount();
+    const { seen, record } = recorder();
+    server.use(
+      http.get('/api/v1/me/data-export', async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({ profile: { name: 'Ana Silva' } });
+      }),
+    );
+    const createObjectURL = vi.fn(() => 'blob:data');
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Download my data' }));
+
+    // Assert
+    await waitFor(() => {
+      expect(click).toHaveBeenCalledOnce();
+    });
+    expect(seen[0]?.authorization).toBe('Bearer test-member-token-fixture');
+    const link = click.mock.contexts[0] as HTMLAnchorElement;
+    expect(link.download).toBe('regivolley-my-data.json');
+    await waitFor(() => {
+      expect(revokeObjectURL).toHaveBeenCalledWith('blob:data');
+    });
+  });
+
+  it('shows why the file could not be made', async () => {
+    // Arrange
+    const { user } = await openAccount();
+    server.use(http.get('/api/v1/me/data-export', () => apiError(500, 'INTERNAL_ERROR', 'boom')));
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Download my data' }));
+
+    // Assert
+    expect(
+      await within(screen.getByRole('region', { name: 'Your data' })).findByRole('alert'),
+    ).toHaveTextContent('Something went wrong');
   });
 });

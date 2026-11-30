@@ -7,6 +7,7 @@ import com.regivolley.api.domain.exception.InvalidMemberStatusTransitionExceptio
 import com.regivolley.api.domain.exception.LastRoleCannotBeRevokedException;
 import com.regivolley.api.domain.exception.LevelNotFoundException;
 import com.regivolley.api.domain.exception.MemberAnonymisedException;
+import com.regivolley.api.domain.exception.MemberStillActiveException;
 import com.regivolley.api.domain.factory.AssociationFactory;
 import com.regivolley.api.domain.factory.MemberFactory;
 import com.regivolley.api.domain.model.valueobject.ContactDetails;
@@ -340,6 +341,36 @@ class MemberTest {
 
             // Assert
             assertThat(ex.getMessage()).contains("anonymised");
+        }
+    }
+
+    @Nested
+    class Erasure {
+        @Test
+        void anActiveMemberCannotBeErased() {
+            // Arrange
+            Member member = member();
+            Executable act = () -> member.erase(LATER_CLOCK);
+
+            // Act
+            MemberStillActiveException ex = assertThrows(MemberStillActiveException.class, act);
+
+            // Assert
+            assertThat(ex.getMessage()).isEqualTo("Deactivate the member before erasing their personal data");
+        }
+
+        @Test
+        void aDeactivatedMemberIsAnonymised() {
+            // Arrange
+            Member inactive = member().deactivate();
+
+            // Act
+            Member erased = inactive.erase(LATER_CLOCK);
+
+            // Assert
+            assertThat(erased.isAnonymised()).isTrue();
+            assertThat(erased.name()).isEqualTo(ContactDetails.ANONYMISED_NAME);
+            assertThat(erased.erase(LATER_CLOCK)).isSameAs(erased);
         }
     }
 
