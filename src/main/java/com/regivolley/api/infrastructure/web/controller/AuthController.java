@@ -106,7 +106,7 @@ public class AuthController {
     @PostMapping("/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activate(@Valid @RequestBody ActivateAccountRequest body) {
-        activateAccount.execute(new ActivateAccountCommand(body.token(), body.password()));
+        activateAccount.execute(new ActivateAccountCommand(body.token(), body.password(), body.policyVersion()));
     }
 
     @PostMapping("/password-reset-requests")

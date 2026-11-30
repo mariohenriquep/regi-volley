@@ -90,6 +90,8 @@ class RouteInventoryTest extends AbstractSecuredWebTest {
             Map.entry("DELETE /api/v1/members/{memberId}/roles/{role}", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/members/{memberId}/deactivation", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/members/{memberId}/erasure", Access.AUTHENTICATED),
+            Map.entry("POST /api/v1/members/{memberId}/reactivation", Access.AUTHENTICATED),
+            Map.entry("POST /api/v1/members", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/members/{memberId}/subscriptions", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/members/{memberId}/activation-links", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/subscriptions", Access.AUTHENTICATED),

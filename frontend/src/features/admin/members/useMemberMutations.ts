@@ -85,6 +85,46 @@ export function useDeactivateMember(memberId: string) {
   });
 }
 
+export interface NewMember {
+  name: string;
+  email: string;
+  phone: string;
+  /** Absent for the entry level. */
+  levelId?: string;
+  coach: boolean;
+}
+
+/** Adds a member directly (no join request); answers the new member's id. They get an activation link by email. */
+export function useAddMember() {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: NewMember): Promise<string> => {
+      const added = await unwrap(api.POST('/api/v1/members', { body }));
+      return added.id ?? '';
+    },
+    onSettled: () => {
+      refresh(queryClient, coachingKey);
+    },
+  });
+}
+
+/** Brings a deactivated member back; the bookings cancelled on deactivation stay cancelled. */
+export function useReactivateMember(memberId: string) {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (): Promise<void> => {
+      await unwrap(
+        api.POST('/api/v1/members/{memberId}/reactivation', { params: { path: { memberId } } }),
+      );
+    },
+    onSettled: () => {
+      refresh(queryClient, coachingKey);
+    },
+  });
+}
+
 /** The answer is the same 202 whatever happened (threat model P7), so there is nothing to read from it. */
 export function useResendActivationLink(memberId: string) {
   const { api } = useAuth();

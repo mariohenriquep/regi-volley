@@ -100,7 +100,7 @@ class MemberFactoryTest {
 
         // Assert
         assertThat(member.contact()).isEqualTo(approved.contact());
-        assertThat(member.consent()).isEqualTo(approved.consent());
+        assertThat(member.consent()).contains(approved.consent());
     }
 
     @Test
@@ -177,7 +177,7 @@ class MemberFactoryTest {
             assertThat(member.email()).isEqualTo(EmailAddress.of("ana@example.com"));
             assertThat(member.phone()).contains(PhoneNumber.of("912345678"));
             assertThat(member.contact()).isEqualTo(CONTACT);
-            assertThat(member.consent()).isEqualTo(CONSENT);
+            assertThat(member.consent()).contains(CONSENT);
             assertThat(member.status()).isEqualTo(MemberStatus.ACTIVE);
             assertThat(member.isActive()).isTrue();
             assertThat(member.levelId()).isEqualTo(ASSOCIATION.entryLevelId());

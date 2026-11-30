@@ -116,6 +116,8 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
                 endpoint("PUT /api/v1/members/{memberId}/roles/{role}", "/api/v1/members/" + ID + "/roles/COACH", null, t -> t.grantRoleUseCase),
                 endpoint("DELETE /api/v1/members/{memberId}/roles/{role}", "/api/v1/members/" + ID + "/roles/COACH", null, t -> t.revokeRoleUseCase),
                 endpoint("POST /api/v1/members/{memberId}/deactivation", "/api/v1/members/" + ID + "/deactivation", null, t -> t.deactivateMemberUseCase),
+                endpoint("POST /api/v1/members", "/api/v1/members", "{\"name\":\"Rita Costa\",\"email\":\"rita@example.com\",\"phone\":\"912345678\"}", t -> t.addMemberUseCase),
+                endpoint("POST /api/v1/members/{memberId}/reactivation", "/api/v1/members/" + ID + "/reactivation", null, t -> t.reactivateMemberUseCase),
                 endpoint("POST /api/v1/members/{memberId}/erasure", "/api/v1/members/" + ID + "/erasure", null, t -> t.eraseMemberUseCase),
                 endpoint("POST /api/v1/members/{memberId}/activation-links", "/api/v1/members/" + ID + "/activation-links", null, t -> t.resendActivationLinkUseCase),
                 endpoint("POST /api/v1/members/{memberId}/subscriptions", "/api/v1/members/" + ID + "/subscriptions", "{\"planId\":\"" + OTHER_ID + "\"}", t -> t.assignPlanUseCase),

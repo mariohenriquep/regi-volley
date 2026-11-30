@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.web.controller;
 
+import com.regivolley.api.application.usecase.AddMemberUseCase;
 import com.regivolley.api.application.usecase.AssignPlanUseCase;
 import com.regivolley.api.application.usecase.ChangeMemberLevelUseCase;
 import com.regivolley.api.application.usecase.DeactivateMemberUseCase;
@@ -7,11 +8,13 @@ import com.regivolley.api.application.usecase.EraseMemberUseCase;
 import com.regivolley.api.application.usecase.GetMemberDetailUseCase;
 import com.regivolley.api.application.usecase.GrantRoleUseCase;
 import com.regivolley.api.application.usecase.ListMembersUseCase;
+import com.regivolley.api.application.usecase.ReactivateMemberUseCase;
 import com.regivolley.api.application.usecase.ResendActivationLinkUseCase;
 import com.regivolley.api.application.usecase.RevokeRoleUseCase;
 import com.regivolley.api.infrastructure.security.AuthenticatedActor;
 import com.regivolley.api.infrastructure.security.CurrentActor;
 import com.regivolley.api.infrastructure.web.dto.AcknowledgementResponse;
+import com.regivolley.api.infrastructure.web.dto.AddMemberRequest;
 import com.regivolley.api.infrastructure.web.dto.AssignPlanRequest;
 import com.regivolley.api.infrastructure.web.dto.LevelIdRequest;
 import com.regivolley.api.infrastructure.web.dto.MemberDeactivationResponse;
@@ -57,10 +60,13 @@ public class MemberAdminController {
     private final AssignPlanUseCase assignPlan;
     private final ResendActivationLinkUseCase resendActivationLink;
     private final EraseMemberUseCase eraseMember;
+    private final ReactivateMemberUseCase reactivate;
+    private final AddMemberUseCase addMember;
 
     public MemberAdminController(ListMembersUseCase listMembers, GetMemberDetailUseCase memberDetail, ChangeMemberLevelUseCase changeLevel, GrantRoleUseCase grantRole, RevokeRoleUseCase revokeRole,
                                  DeactivateMemberUseCase deactivate, AssignPlanUseCase assignPlan,
-                                 ResendActivationLinkUseCase resendActivationLink, EraseMemberUseCase eraseMember) {
+                                 ResendActivationLinkUseCase resendActivationLink, EraseMemberUseCase eraseMember,
+                                 ReactivateMemberUseCase reactivate, AddMemberUseCase addMember) {
         this.listMembers = listMembers;
         this.memberDetail = memberDetail;
         this.changeLevel = changeLevel;
@@ -70,6 +76,8 @@ public class MemberAdminController {
         this.assignPlan = assignPlan;
         this.resendActivationLink = resendActivationLink;
         this.eraseMember = eraseMember;
+        this.reactivate = reactivate;
+        this.addMember = addMember;
     }
 
     /**
@@ -80,6 +88,17 @@ public class MemberAdminController {
     public MemberListResponse list(@CurrentActor AuthenticatedActor caller, @RequestParam(required = false) MemberStatusName status,
                                    @RequestParam(required = false) String q) {
         return MemberWebMapper.toResponse(listMembers.execute(MemberWebMapper.listQuery(caller.actor(), status, q)));
+    }
+
+    /**
+     * Adds a member (or a coach) directly, without a join request (#41): ACTIVE at the chosen level (the entry level when none is
+     * given). They get an activation link by email and accept the privacy policy when they activate. An address another member of
+     * the association uses is a 409.
+     */
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MemberResponse add(@CurrentActor AuthenticatedActor caller, @Valid @RequestBody AddMemberRequest body) {
+        return MemberWebMapper.toResponse(addMember.execute(MemberWebMapper.addCommand(caller.actor(), body)));
     }
 
     /** One member of the caller's association (another association's member is a 404): contact data, level history and subscriptions. */
@@ -107,6 +126,12 @@ public class MemberAdminController {
     @PostMapping("/{memberId}/deactivation")
     public MemberDeactivationResponse deactivate(@CurrentActor AuthenticatedActor caller, @PathVariable UUID memberId) {
         return MemberWebMapper.toResponse(deactivate.execute(MemberWebMapper.deactivateCommand(caller.actor(), memberId)));
+    }
+
+    /** Brings a deactivated member back; they can book again. An active member is returned unchanged, an erased one is a 422. */
+    @PostMapping("/{memberId}/reactivation")
+    public MemberResponse reactivate(@CurrentActor AuthenticatedActor caller, @PathVariable UUID memberId) {
+        return MemberWebMapper.toResponse(reactivate.execute(MemberWebMapper.reactivateCommand(caller.actor(), memberId)));
     }
 
     /** RGPD erasure at the person's request: only a deactivated member, irreversible, idempotent. */

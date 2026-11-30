@@ -551,7 +551,20 @@ class AuthEndpointsWebTest extends AbstractSecuredWebTest {
 
         // Assert
         result.andExpect(status().isNoContent()).andExpect(content().string(""));
-        verify(activateAccountUseCase).execute(new ActivateAccountCommand("link-token", "a long passphrase"));
+        verify(activateAccountUseCase).execute(new ActivateAccountCommand("link-token", "a long passphrase", null));
+    }
+
+    @Test
+    void activatingPassesThePolicyVersionThePersonAccepted() throws Exception {
+        // Arrange
+        String body = json("token", "link-token", "password", "a long passphrase", "policyVersion", "2026-01");
+
+        // Act
+        ResultActions result = mockMvc.perform(jsonPost("/api/v1/auth/activate", body));
+
+        // Assert
+        result.andExpect(status().isNoContent());
+        verify(activateAccountUseCase).execute(new ActivateAccountCommand("link-token", "a long passphrase", "2026-01"));
     }
 
     @Test

@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { apiError, rateLimited, recorder, refreshRejected } from '@/test/handlers';
+import { POLICY_VERSION } from '@/lib/privacy';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -18,6 +19,7 @@ const CASES = [
     title: 'Activate your account',
     submit: 'Activate account',
     done: 'Account activated',
+    extraBody: { policyVersion: POLICY_VERSION },
   },
   {
     name: 'password reset',
@@ -26,6 +28,7 @@ const CASES = [
     title: 'Choose a new password',
     submit: 'Change password',
     done: 'Password changed',
+    extraBody: {},
   },
 ] as const;
 
@@ -38,9 +41,12 @@ const open = (path: string, withToken = true) => {
 async function typePasswords(user: User, password = PASSWORD, confirm = password) {
   await user.type(await screen.findByLabelText('New password'), password);
   await user.type(screen.getByLabelText('Confirm new password'), confirm);
+  // Activation asks for the privacy policy too (a member an administrator added has not consented yet).
+  const consent = screen.queryByRole('checkbox', { name: /privacy policy/ });
+  if (consent && consent.getAttribute('aria-checked') !== 'true') await user.click(consent);
 }
 
-describe.each(CASES)('$name link page', ({ path, endpoint, title, submit, done }) => {
+describe.each(CASES)('$name link page', ({ path, endpoint, title, submit, done, extraBody }) => {
   it('posts the token and the new password, and shows the success screen', async () => {
     // Arrange
     const { seen, record } = recorder();
@@ -65,7 +71,11 @@ describe.each(CASES)('$name link page', ({ path, endpoint, title, submit, done }
     expect(seen).toHaveLength(1);
     expect(seen[0]?.path).toBe(endpoint);
     expect(seen[0]?.authorization).toBeNull();
-    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ token: TOKEN, password: PASSWORD });
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      token: TOKEN,
+      password: PASSWORD,
+      ...extraBody,
+    });
     expect(screen.queryByLabelText('New password')).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(TOKEN);
   });
@@ -290,7 +300,11 @@ describe('a newer link opened while the page is showing', () => {
     await waitFor(() => {
       expect(seen).toHaveLength(2);
     });
-    expect(JSON.parse(seen[1]?.body ?? '')).toEqual({ token: 'second-token', password: PASSWORD });
+    expect(JSON.parse(seen[1]?.body ?? '')).toEqual({
+      token: 'second-token',
+      password: PASSWORD,
+      policyVersion: POLICY_VERSION,
+    });
     expect(window.location.hash).toBe('');
   });
 });
@@ -366,7 +380,11 @@ describe('where the token lives', () => {
 
     // Assert
     await screen.findByRole('heading', { name: 'Account activated' });
-    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ token: TOKEN, password: PASSWORD });
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      token: TOKEN,
+      password: PASSWORD,
+      policyVersion: POLICY_VERSION,
+    });
   });
 });
 
@@ -432,7 +450,11 @@ describe('a new link whose address the router already cleared', () => {
     await waitFor(() => {
       expect(seen).toHaveLength(1);
     });
-    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ token: 'raced', password: PASSWORD });
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      token: 'raced',
+      password: PASSWORD,
+      policyVersion: POLICY_VERSION,
+    });
   });
 });
 
@@ -583,5 +605,62 @@ describe('forgot password', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
+  });
+});
+
+describe('the privacy policy on activation', () => {
+  it('asks for it before sending anything, and the reset page does not ask', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    server.use(
+      http.post('/api/v1/auth/activate', async ({ request }) => {
+        await record(request);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = open('/activate');
+    await user.type(await screen.findByLabelText('New password'), PASSWORD);
+    await user.type(screen.getByLabelText('Confirm new password'), PASSWORD);
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Activate account' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Accept the privacy policy to activate your account',
+    );
+    expect(seen).toHaveLength(0);
+  });
+
+  it('shows the API refusal on the checkbox', async () => {
+    // Arrange
+    server.use(
+      http.post('/api/v1/auth/activate', () =>
+        apiError(422, 'INVALID_FIELD', 'Accept the privacy policy to activate your account', {
+          fields: ['consent'],
+        }),
+      ),
+    );
+    const { user } = open('/activate');
+    await typePasswords(user);
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Activate account' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent('Accept the privacy policy');
+    expect(screen.getByRole('checkbox', { name: /privacy policy/ })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
+
+  it('is not asked when choosing a new password', async () => {
+    // Arrange / Act
+    open('/reset-password');
+
+    // Assert
+    expect(await screen.findByLabelText('New password')).toBeInTheDocument();
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
 });

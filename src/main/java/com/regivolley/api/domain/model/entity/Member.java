@@ -49,6 +49,10 @@ import java.util.Set;
  * this aggregate. A full erasure also has to anonymise the person's {@link JoinRequest}s and
  * anything else holding their data, which is the erasure use case's job.
  *
+ * <p><b>Consent (US-05, RGPD)</b> is given by the person: on the join request, on registration, or, for a member an
+ * administrator added directly (#41), when they activate their account ({@link #recordConsent}). Until then it is absent; such a
+ * member cannot sign in, so cannot book either.
+ *
  * <p>A member is created and reconstituted only by {@code MemberFactory}. {@link #toString()} prints ids only.
  */
 public final class Member implements AggregateRoot {
@@ -74,6 +78,7 @@ public final class Member implements AggregateRoot {
      * Checks every invariant, so no member exists in an invalid state. Public because the only callers are
      * {@code MemberFactory} (new members and persisted ones) and this class; the architecture test pins that.
      *
+     * @param consent the RGPD consent the person gave, or null while a member added by an administrator has not activated yet
      * @param version the optimistic-lock version it was loaded with (0 for a new member); every change
      *                carries it over, so a stale copy cannot be saved over a newer one, an RGPD erasure
      *                included (architecture.md section 10)
@@ -106,7 +111,7 @@ public final class Member implements AggregateRoot {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.associationId = Objects.requireNonNull(associationId, "associationId must not be null");
         this.contact = contact;
-        this.consent = Objects.requireNonNull(consent, "consent must not be null");
+        this.consent = consent;
         this.status = status;
         this.levelId = levelId;
         this.roles = Set.copyOf(roles);
@@ -227,6 +232,21 @@ public final class Member implements AggregateRoot {
     }
 
     /**
+     * The person accepts the privacy policy when they activate the account an administrator opened for them. The first consent
+     * stands: recording one when the member already has one changes nothing.
+     *
+     * @throws MemberAnonymisedException if the member was anonymised
+     */
+    public Member recordConsent(GdprConsent given) {
+        Objects.requireNonNull(given, "given must not be null");
+        requireNotAnonymised();
+        if (consent != null) {
+            return this;
+        }
+        return new Member(id, associationId, contact, given, status, levelId, roles, levelChanges, joinedAt, anonymisedAt, version);
+    }
+
+    /**
      * RGPD erasure of this member: replaces name, email and phone with placeholders, deactivates
      * the member and reduces their roles to MEMBER, so an erased person keeps no privilege. Keeps
      * the id, level history, consent record and join date. Irreversible and idempotent: an
@@ -338,8 +358,9 @@ public final class Member implements AggregateRoot {
         return contact.phone();
     }
 
-    public GdprConsent consent() {
-        return consent;
+    /** Empty only for a member an administrator added who has not activated their account yet. */
+    public Optional<GdprConsent> consent() {
+        return Optional.ofNullable(consent);
     }
 
     public MemberStatus status() {

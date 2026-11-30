@@ -45,10 +45,10 @@ public class MemberJpaEntity {
     @Column(name = "phone")
     private String phone;
 
-    @Column(name = "consent_given_at", nullable = false)
+    @Column(name = "consent_given_at")
     private Instant consentGivenAt;
 
-    @Column(name = "consent_policy_version", nullable = false)
+    @Column(name = "consent_policy_version")
     private String consentPolicyVersion;
 
     @Column(name = "status", nullable = false)

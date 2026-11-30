@@ -1,14 +1,16 @@
-import { ArrowLeftIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { ArrowLeftIcon, UserPlusIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { QueryState } from '@/components/QueryState';
 import { SelectField } from '@/components/form/SelectField';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { plural } from '@/features/coaching/model';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { isForbidden } from '../forbidden';
 import { NotAdmin } from '../NotAdmin';
+import { AddMemberSheet } from './AddMemberSheet';
 import { MemberCard } from './MemberCard';
 import { MAX_SEARCH, resolveStatus, STATUS_FILTERS } from './model';
 import { useMembers } from './useMembers';
@@ -24,6 +26,9 @@ const STATUS_LABELS = { ACTIVE: 'Active', INACTIVE: 'Inactive' } as const;
  */
 export function MembersPage() {
   usePageTitle('Members');
+  const navigate = useNavigate();
+  const [adding, setAdding] = useState(false);
+  const returnFocusTo = useRef<HTMLElement | null>(null);
   const [params, setParams] = useSearchParams();
   const { search } = useLocation();
   const urlSearch = params.get('q') ?? '';
@@ -91,6 +96,38 @@ export function MembersPage() {
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
         Back to Admin
       </Link>
+      <Button
+        className="h-11 w-fit"
+        onClick={(event) => {
+          returnFocusTo.current = event.currentTarget;
+          setAdding(true);
+        }}
+      >
+        <UserPlusIcon aria-hidden="true" />
+        Add member
+      </Button>
+      <Dialog
+        open={adding}
+        onOpenChange={(open) => {
+          if (!open) setAdding(false);
+        }}
+      >
+        {adding && (
+          <AddMemberSheet
+            onAdded={(memberId) => {
+              setAdding(false);
+              void navigate(`/admin/members/${memberId}`);
+            }}
+            onClose={() => {
+              setAdding(false);
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnFocusTo.current?.focus();
+            }}
+          />
+        )}
+      </Dialog>
 
       <form
         role="search"
@@ -147,7 +184,7 @@ export function MembersPage() {
                 </Button>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  Members appear here once you approve their join requests.
+                  Members appear here once you add them or approve their join requests.
                 </p>
               )}
             </div>

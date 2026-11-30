@@ -42,7 +42,7 @@ public final class MemberPersistenceMapper {
                 new MemberId(entity.getId()),
                 new AssociationId(entity.getAssociationId()),
                 contact,
-                new GdprConsent(entity.getConsentGivenAt(), entity.getConsentPolicyVersion()),
+                entity.getConsentGivenAt() == null ? null : new GdprConsent(entity.getConsentGivenAt(), entity.getConsentPolicyVersion()),
                 MemberStatus.valueOf(entity.getStatus()),
                 new LevelId(entity.getLevelId()),
                 roles,
@@ -60,8 +60,8 @@ public final class MemberPersistenceMapper {
         entity.setName(member.contact().name());
         entity.setEmail(member.contact().email().value());
         entity.setPhone(member.contact().phone().map(PhoneNumber::value).orElse(null));
-        entity.setConsentGivenAt(member.consent().givenAt());
-        entity.setConsentPolicyVersion(member.consent().policyVersion());
+        entity.setConsentGivenAt(member.consent().map(GdprConsent::givenAt).orElse(null));
+        entity.setConsentPolicyVersion(member.consent().map(GdprConsent::policyVersion).orElse(null));
         entity.setStatus(member.status().name());
         entity.setLevelId(member.levelId().value());
         entity.setJoinedAt(member.joinedAt());

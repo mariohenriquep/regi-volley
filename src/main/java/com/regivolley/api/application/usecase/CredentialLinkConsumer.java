@@ -63,7 +63,21 @@ final class CredentialLinkConsumer {
         this.clock = clock;
     }
 
+    /**
+     * What a use case adds to consuming a link: {@link #prepare} runs once the link and the password are known good and before the
+     * link is spent, so it can still refuse; the step it returns runs in the transaction that spends the link.
+     */
+    interface ExtraStep {
+        ExtraStep NONE = link -> () -> { };
+
+        Runnable prepare(EmailLink link);
+    }
+
     void consume(String token, String password, AccountLinkPurpose purpose) {
+        consume(token, password, purpose, ExtraStep.NONE);
+    }
+
+    void consume(String token, String password, AccountLinkPurpose purpose, ExtraStep extra) {
         if (token == null || token.isBlank()) {
             throw new InvalidLinkException();
         }
@@ -76,6 +90,7 @@ final class CredentialLinkConsumer {
                 .orElseThrow(InvalidLinkException::new);
 
         policy.check(password, user.email(), associationNamesOf(user));
+        Runnable extraStep = extra.prepare(link);
         String hash = hasher.hash(password);
 
         transactions.inNewTransaction(() -> {
@@ -86,6 +101,7 @@ final class CredentialLinkConsumer {
             if (purpose == AccountLinkPurpose.ACTIVATION) {
                 memberships.confirm(link.membershipId(), now);
             }
+            extraStep.run();
             int revoked = refreshTokens.revokeAllOf(user.id(), now);
             LOG.info("Link consumed: purpose={} userId={} link={} revokedTokens={}", purpose, user.id(), link.id(), revoked);
             return null;

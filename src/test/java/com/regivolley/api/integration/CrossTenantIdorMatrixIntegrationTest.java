@@ -123,6 +123,8 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             row("POST /api/v1/join-requests/{requestId}/rejection", Caller.ADMIN, (own, other) -> "/api/v1/join-requests/" + other.rejectableRequestId() + "/rejection",
                     (own, other) -> "{\"reason\":\"no\"}"),
             // members
+            row("POST /api/v1/members", Caller.ADMIN, "level of another association", (own, other) -> "/api/v1/members",
+                    (own, other) -> "{\"name\":\"Rita Costa\",\"email\":\"rita.costa@example.com\",\"phone\":\"912345678\",\"levelId\":\"" + other.secondLevelId() + "\"}", 404),
             row("GET /api/v1/members/{memberId}", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId(), (own, other) -> NO_BODY),
             row("PUT /api/v1/members/{memberId}/level", Caller.ADMIN_OR_COACH, "member of another association", (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/level",
                     (own, other) -> "{\"levelId\":\"" + own.secondLevelId() + "\"}", 404),
@@ -132,6 +134,7 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             row("DELETE /api/v1/members/{memberId}/roles/{role}", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/roles/MEMBER", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/activation-links", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/activation-links", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/deactivation", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/deactivation", (own, other) -> NO_BODY),
+            row("POST /api/v1/members/{memberId}/reactivation", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/reactivation", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/erasure", Caller.ADMIN, (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/erasure", (own, other) -> NO_BODY),
             row("POST /api/v1/members/{memberId}/subscriptions", Caller.ADMIN, "member of another association", (own, other) -> "/api/v1/members/" + other.spare().memberId() + "/subscriptions",
                     (own, other) -> "{\"planId\":\"" + own.planId() + "\",\"startDate\":\"2027-06-01\"}", 404),

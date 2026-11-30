@@ -92,8 +92,8 @@ class RegisterAssociationServiceTest {
         assertThat(founder.status()).isEqualTo(MemberStatus.ACTIVE);
         assertThat(founder.roles()).containsExactlyInAnyOrder(MemberRole.ADMIN, MemberRole.MEMBER);
         assertThat(founder.levelId()).isEqualTo(association.entryLevelId());
-        assertThat(founder.consent().givenAt()).isEqualTo(Data.NOW);
-        assertThat(founder.consent().policyVersion()).isEqualTo("2026-01");
+        assertThat(founder.consent().orElseThrow().givenAt()).isEqualTo(Data.NOW);
+        assertThat(founder.consent().orElseThrow().policyVersion()).isEqualTo("2026-01");
         assertThat(founder.joinedAt()).isEqualTo(Data.NOW);
         assertThat(transactions.opened()).isEqualTo(1);
     }

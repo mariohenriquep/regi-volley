@@ -1,12 +1,15 @@
 package com.regivolley.api.infrastructure.web.controller;
 
+import com.regivolley.api.application.command.AddMemberCommand;
 import com.regivolley.api.application.command.AssignPlanCommand;
 import com.regivolley.api.application.command.ChangeMemberLevelCommand;
 import com.regivolley.api.application.command.DeactivateMemberCommand;
 import com.regivolley.api.application.command.EraseMemberCommand;
 import com.regivolley.api.application.result.MemberErased;
+import com.regivolley.api.domain.exception.MemberEmailAlreadyUsedException;
 import com.regivolley.api.domain.exception.MemberStillActiveException;
 import com.regivolley.api.application.command.GrantRoleCommand;
+import com.regivolley.api.application.command.ReactivateMemberCommand;
 import com.regivolley.api.application.command.ResendActivationLinkCommand;
 import com.regivolley.api.application.command.RevokeRoleCommand;
 import com.regivolley.api.application.exception.RateLimitExceededException;
@@ -133,6 +136,86 @@ class MemberAdminControllerTest extends AbstractControllerWebTest {
         ArgumentCaptor<DeactivateMemberCommand> command = ArgumentCaptor.forClass(DeactivateMemberCommand.class);
         verify(deactivateMemberUseCase).execute(command.capture());
         assertThat(command.getValue().memberId()).isEqualTo(target.id());
+    }
+
+    @Test
+    void addingAMemberIs201WithTheMemberAndPassesTheDetailsLevelAndCoachFlag() throws Exception {
+        // Arrange
+        when(addMemberUseCase.execute(any())).thenReturn(target);
+        String body = "{\"name\":\"Ana Silva\",\"email\":\"ana.silva@example.com\",\"phone\":\"912345678\",\"levelId\":\""
+                + other.entryLevelId() + "\",\"coach\":true}";
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members", body);
+
+        // Assert
+        result.andExpect(status().isCreated()).andExpect(jsonPath("$.id").value(target.id().value().toString()));
+        ArgumentCaptor<AddMemberCommand> command = ArgumentCaptor.forClass(AddMemberCommand.class);
+        verify(addMemberUseCase).execute(command.capture());
+        assertThat(command.getValue().name()).isEqualTo("Ana Silva");
+        assertThat(command.getValue().email()).isEqualTo("ana.silva@example.com");
+        assertThat(command.getValue().phone()).isEqualTo("912345678");
+        assertThat(command.getValue().levelId()).isEqualTo(other.entryLevelId());
+        assertThat(command.getValue().coach()).isTrue();
+        assertThat(command.getValue().actor()).isEqualTo(expectedActor());
+    }
+
+    @Test
+    void addingAMemberWithoutLevelOrCoachUsesTheEntryLevelAndNoCoaching() throws Exception {
+        // Arrange
+        when(addMemberUseCase.execute(any())).thenReturn(target);
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members", "{\"name\":\"Ana\",\"email\":\"a@b.co\",\"phone\":\"912345678\"}");
+
+        // Assert
+        result.andExpect(status().isCreated());
+        ArgumentCaptor<AddMemberCommand> command = ArgumentCaptor.forClass(AddMemberCommand.class);
+        verify(addMemberUseCase).execute(command.capture());
+        assertThat(command.getValue().levelId()).isNull();
+        assertThat(command.getValue().coach()).isFalse();
+    }
+
+    @Test
+    void anAddressAlreadyInUseIs409() throws Exception {
+        // Arrange
+        when(addMemberUseCase.execute(any())).thenThrow(new MemberEmailAlreadyUsedException());
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members", "{\"name\":\"Ana\",\"email\":\"a@b.co\",\"phone\":\"912345678\"}");
+
+        // Assert
+        result.andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Another member of this association already uses this email address"));
+    }
+
+    @Test
+    void addingAMemberWithoutAnEmailIs400BeforeTheUseCaseRuns() throws Exception {
+        // Arrange
+        String body = "{\"name\":\"Ana\",\"phone\":\"912345678\"}";
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members", body);
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(addMemberUseCase);
+    }
+
+    @Test
+    void reactivatingShowsTheMemberActiveAgain() throws Exception {
+        // Arrange
+        when(reactivateMemberUseCase.execute(any())).thenReturn(target);
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members/" + target.id() + "/reactivation");
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.status").value("ACTIVE"));
+        ArgumentCaptor<ReactivateMemberCommand> command = ArgumentCaptor.forClass(ReactivateMemberCommand.class);
+        verify(reactivateMemberUseCase).execute(command.capture());
+        assertThat(command.getValue().memberId()).isEqualTo(target.id());
+        assertThat(command.getValue().actor()).isEqualTo(expectedActor());
     }
 
     @Test

@@ -107,7 +107,7 @@ class CrossTenantOverwriteTest extends AbstractPostgresIntegrationTest {
         // Arrange
         twoAssociations();
         Member ofA = members.save(Fixtures.member(a, "Ana"));
-        Member hijack = MemberFactory.reconstitute(ofA.id(), b.id(), Fixtures.contact("Mallory"), ofA.consent(),
+        Member hijack = MemberFactory.reconstitute(ofA.id(), b.id(), Fixtures.contact("Mallory"), ofA.consent().orElse(null),
                 MemberStatus.ACTIVE, b.entryLevelId(), Set.of(MemberRole.ADMIN),
                 List.of(), ofA.joinedAt(), null, 0L);
         Executable act = () -> members.save(hijack);

@@ -195,7 +195,7 @@ class MemberRepositoryAdapterTest extends AbstractPostgresIntegrationTest {
         entityManager.flush();
         entityManager.clear();
         Member stolen = MemberFactory.reconstitute(second.id(), second.associationId(),
-                ContactDetails.of("Rui", first.email(), PhoneNumber.of("912345678")), second.consent(),
+                ContactDetails.of("Rui", first.email(), PhoneNumber.of("912345678")), second.consent().orElse(null),
                 second.status(), second.levelId(), second.roles(), second.levelChanges(), second.joinedAt(), null, second.version());
         Executable act = () -> members.save(stolen);
 
