@@ -775,6 +775,9 @@ deep blue in both modes), `highlight` (ball yellow: the brand mark and the activ
 use the larger radius. The mark is `components/BrandMark.tsx`, also drawn in `public/favicon.svg`.
 Every card-like block uses the `surface` utility (defined once in `src/index.css`; padding stays with the caller), and
 session availability is shown by `components/SeatsMeter.tsx`, a decorative bar over the line that says it in words.
+**Wide screens.** From the `md` breakpoint (768 px) the sections bar moves from the bottom edge into the header (the same
+`<nav aria-label="Sections">` element, restyled, so there is one landmark at every width), the header content is
+centred in a `max-w-5xl` row, and the reading column widens from `max-w-md` to `max-w-xl`.
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,
