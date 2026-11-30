@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@/api/errors';
 import { useAuth } from '@/auth/context';
+import { saveFile } from '@/lib/download';
 import { membersKey } from '@/features/admin/members/useMembers';
 
 export const profileKey = ['profile'] as const;
@@ -35,6 +36,17 @@ export function useSaveProfile() {
         queryClient.invalidateQueries({ queryKey: profileKey }),
         queryClient.invalidateQueries({ queryKey: membersKey }),
       ]);
+    },
+  });
+}
+
+/** RGPD access: the API's JSON file of everything held about the caller, saved as is. */
+export function useDataExport() {
+  const { api } = useAuth();
+  return useMutation({
+    mutationFn: async () => {
+      const blob = await unwrap(api.GET('/api/v1/me/data-export', { parseAs: 'blob' }));
+      saveFile(blob, 'regivolley-my-data.json');
     },
   });
 }

@@ -59,6 +59,8 @@ import com.regivolley.api.application.usecase.ResetPasswordUseCase;
 import com.regivolley.api.application.usecase.ChangePasswordUseCase;
 import com.regivolley.api.application.usecase.GetMyProfileUseCase;
 import com.regivolley.api.application.usecase.UpdateMyProfileUseCase;
+import com.regivolley.api.application.usecase.ExportMyDataUseCase;
+import com.regivolley.api.application.usecase.EraseMemberUseCase;
 import com.regivolley.api.application.result.MyRoles;
 import com.regivolley.api.domain.model.entity.Association;
 import com.regivolley.api.domain.model.entity.Member;
@@ -119,6 +121,10 @@ public abstract class AbstractSecuredWebTest {
     protected GetMyProfileUseCase getMyProfileUseCase;
     @MockitoBean
     protected UpdateMyProfileUseCase updateMyProfileUseCase;
+    @MockitoBean
+    protected ExportMyDataUseCase exportMyDataUseCase;
+    @MockitoBean
+    protected EraseMemberUseCase eraseMemberUseCase;
     @MockitoBean
     protected RequestPasswordResetUseCase requestPasswordResetUseCase;
 

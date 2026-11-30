@@ -25,6 +25,8 @@ interface JoinRequestJpaRepository extends JpaRepository<JoinRequestJpaEntity, U
 
     Optional<JoinRequestJpaEntity> findByAssociationIdAndEmailAndStatus(UUID associationId, String email, String status);
 
+    List<JoinRequestJpaEntity> findByAssociationIdAndEmail(UUID associationId, String email);
+
     List<JoinRequestJpaEntity> findByAssociationIdAndStatusOrderByRequestedAtAscIdAsc(UUID associationId, String status, Pageable page);
 
     List<JoinRequestJpaEntity> findByAssociationIdAndStatusAndRequestedAtBeforeOrderByRequestedAtAscIdAsc(UUID associationId, String status,

@@ -610,6 +610,113 @@ describe('deactivating', () => {
   });
 });
 
+describe('erasing personal data', () => {
+  const erased = memberDetail({
+    name: 'Anonymised member',
+    anonymised: true,
+    email: undefined,
+    phone: undefined,
+    status: 'INACTIVE',
+    accountActivated: false,
+  });
+
+  it('is not offered while the member is active', async () => {
+    // Arrange / Act
+    await openMember();
+
+    // Assert
+    expect(screen.queryByRole('button', { name: 'Erase personal data' })).not.toBeInTheDocument();
+  });
+
+  it('says it cannot be undone, then erases a deactivated member and shows the placeholders', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const { user, state } = await openMember(memberDetail({ status: 'INACTIVE' }));
+    server.use(
+      http.post(`${memberUrl}/erasure`, async ({ request }) => {
+        await record(request);
+        state.detail = erased;
+        return HttpResponse.json({
+          member: memberAnswer({ name: 'Anonymised member', status: 'INACTIVE' }),
+          credentialsErased: true,
+        });
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Erase personal data' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Erase Ana Silva’s personal data?',
+    });
+    expect(dialog).toHaveTextContent('This cannot be undone.');
+    expect(seen).toHaveLength(0);
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Erase' }));
+
+    // Assert
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Ana Silva’s personal data was erased.',
+    );
+    expect(seen).toHaveLength(1);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Anonymised member' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Erase personal data' })).not.toBeInTheDocument();
+  });
+
+  it('offers to finish when the sign-in account could not be removed', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const { user } = await openMember(memberDetail({ status: 'INACTIVE' }));
+    server.use(
+      http.post(`${memberUrl}/erasure`, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({
+          member: memberAnswer({ name: 'Anonymised member', status: 'INACTIVE' }),
+          credentialsErased: seen.length > 1,
+        });
+      }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Erase personal data' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Erase' }),
+    );
+
+    // Act
+    const status = await screen.findByRole('status');
+    expect(status).toHaveTextContent('could not be removed yet');
+    await user.click(within(status).getByRole('button', { name: 'Try again' }));
+
+    // Assert
+    await waitFor(() => {
+      expect(seen).toHaveLength(2);
+    });
+  });
+
+  it('shows the refusal of an active member in the dialog', async () => {
+    // Arrange
+    const { user } = await openMember(memberDetail({ status: 'INACTIVE' }));
+    server.use(
+      http.post(`${memberUrl}/erasure`, () =>
+        apiError(
+          422,
+          'BUSINESS_RULE_VIOLATION',
+          'Deactivate the member before erasing their personal data',
+        ),
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Erase personal data' }));
+    const dialog = await screen.findByRole('alertdialog');
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Erase' }));
+
+    // Assert
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Deactivate the member before erasing',
+    );
+  });
+});
+
 describe('the activation link', () => {
   it('is offered only to an active member whose account is not activated', async () => {
     // Arrange / Act

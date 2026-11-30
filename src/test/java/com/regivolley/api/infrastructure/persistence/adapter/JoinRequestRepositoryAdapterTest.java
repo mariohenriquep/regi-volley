@@ -260,6 +260,27 @@ class JoinRequestRepositoryAdapterTest extends AbstractPostgresIntegrationTest {
     }
 
     @Test
+    void findByEmailFindsEveryRequestOfThatEmailInThatAssociationWhateverItsStatus() {
+        // Arrange
+        Association a = newAssociation();
+        Association b = newAssociation();
+        JoinRequest first = requests.save(requestFrom(a, "rita@example.com"));
+        JoinRequest rejected = requests.save(first.reject(MemberId.generate(), null, Fixtures.at(NOW.plusSeconds(5))));
+        JoinRequest again = requests.save(requestFrom(a, "rita@example.com"));
+        requests.save(requestFrom(a, "someone@example.com"));
+        requests.save(requestFrom(b, "rita@example.com"));
+        flushAndClear();
+
+        // Act
+        var found = requests.findByEmail(a.id(), EmailAddress.of("rita@example.com"));
+        var asOtherAssociation = requests.findByEmail(b.id(), EmailAddress.of("someone@example.com"));
+
+        // Assert
+        assertThat(found).extracting(JoinRequest::id).containsExactlyInAnyOrder(rejected.id(), again.id());
+        assertThat(asOtherAssociation).isEmpty();
+    }
+
+    @Test
     void twoPendingRequestsWithTheSameEmailInOneAssociationAreRejectedWithoutRevealingIt() {
         // Arrange
         Association association = newAssociation();

@@ -19,6 +19,9 @@ public interface JoinRequestRepository {
     /** The request of this association still awaiting a decision from that email, if any (US-05 duplicate check). */
     Optional<JoinRequest> findPendingByEmail(AssociationId associationId, EmailAddress email);
 
+    /** Every request of this association from that email, whatever its status (RGPD erasure). */
+    List<JoinRequest> findByEmail(AssociationId associationId, EmailAddress email);
+
     /** How many pending requests one listing returns at most (threat model M7, S1). */
     int MAX_PENDING_LISTED = 100;
 

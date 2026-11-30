@@ -3,6 +3,9 @@ package com.regivolley.api.infrastructure.web.controller;
 import com.regivolley.api.application.command.AssignPlanCommand;
 import com.regivolley.api.application.command.ChangeMemberLevelCommand;
 import com.regivolley.api.application.command.DeactivateMemberCommand;
+import com.regivolley.api.application.command.EraseMemberCommand;
+import com.regivolley.api.application.result.MemberErased;
+import com.regivolley.api.domain.exception.MemberStillActiveException;
 import com.regivolley.api.application.command.GrantRoleCommand;
 import com.regivolley.api.application.command.ResendActivationLinkCommand;
 import com.regivolley.api.application.command.RevokeRoleCommand;
@@ -130,6 +133,39 @@ class MemberAdminControllerTest extends AbstractControllerWebTest {
         ArgumentCaptor<DeactivateMemberCommand> command = ArgumentCaptor.forClass(DeactivateMemberCommand.class);
         verify(deactivateMemberUseCase).execute(command.capture());
         assertThat(command.getValue().memberId()).isEqualTo(target.id());
+    }
+
+    @Test
+    void erasingReturnsThePlaceholdersAndWhetherTheSignInIsGone() throws Exception {
+        // Arrange
+        Member erased = target.deactivate().erase(java.time.Clock.systemUTC());
+        when(eraseMemberUseCase.execute(any())).thenReturn(new MemberErased(erased, true));
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members/" + target.id() + "/erasure");
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.member.name").value("Anonymised member"))
+                .andExpect(jsonPath("$.member.phone").doesNotExist())
+                .andExpect(jsonPath("$.credentialsErased").value(true));
+        ArgumentCaptor<EraseMemberCommand> command = ArgumentCaptor.forClass(EraseMemberCommand.class);
+        verify(eraseMemberUseCase).execute(command.capture());
+        assertThat(command.getValue().memberId()).isEqualTo(target.id());
+        assertThat(command.getValue().actor()).isEqualTo(expectedActor());
+    }
+
+    @Test
+    void erasingAnActiveMemberIs422() throws Exception {
+        // Arrange
+        when(eraseMemberUseCase.execute(any())).thenThrow(new MemberStillActiveException());
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/members/" + target.id() + "/erasure");
+
+        // Assert
+        result.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.message").value("Deactivate the member before erasing their personal data"));
     }
 
     @Test

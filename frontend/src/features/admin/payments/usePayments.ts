@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { unwrap } from '@/api/errors';
 import { useAuth } from '@/auth/context';
+import { saveFile } from '@/lib/download';
 import type { ApiClient } from '@/auth/session';
 import { membersKey } from '../members/useMembers';
 import {
@@ -132,19 +133,4 @@ export function useCsvExport() {
       saveFile(blob, `subscriptions-${status.toLowerCase()}.csv`);
     },
   });
-}
-
-function saveFile(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // The click has started the download; the object URL is no longer needed once this task ends.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
 }

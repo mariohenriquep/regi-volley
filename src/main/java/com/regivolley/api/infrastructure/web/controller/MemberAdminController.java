@@ -3,6 +3,7 @@ package com.regivolley.api.infrastructure.web.controller;
 import com.regivolley.api.application.usecase.AssignPlanUseCase;
 import com.regivolley.api.application.usecase.ChangeMemberLevelUseCase;
 import com.regivolley.api.application.usecase.DeactivateMemberUseCase;
+import com.regivolley.api.application.usecase.EraseMemberUseCase;
 import com.regivolley.api.application.usecase.GetMemberDetailUseCase;
 import com.regivolley.api.application.usecase.GrantRoleUseCase;
 import com.regivolley.api.application.usecase.ListMembersUseCase;
@@ -14,6 +15,8 @@ import com.regivolley.api.infrastructure.web.dto.AcknowledgementResponse;
 import com.regivolley.api.infrastructure.web.dto.AssignPlanRequest;
 import com.regivolley.api.infrastructure.web.dto.LevelIdRequest;
 import com.regivolley.api.infrastructure.web.dto.MemberDeactivationResponse;
+import com.regivolley.api.infrastructure.web.dto.MemberErasureResponse;
+import com.regivolley.api.infrastructure.web.mapper.MemberDataWebMapper;
 import com.regivolley.api.infrastructure.web.dto.MemberDetailResponse;
 import com.regivolley.api.infrastructure.web.dto.MemberListResponse;
 import com.regivolley.api.infrastructure.web.dto.MemberResponse;
@@ -53,10 +56,11 @@ public class MemberAdminController {
     private final DeactivateMemberUseCase deactivate;
     private final AssignPlanUseCase assignPlan;
     private final ResendActivationLinkUseCase resendActivationLink;
+    private final EraseMemberUseCase eraseMember;
 
     public MemberAdminController(ListMembersUseCase listMembers, GetMemberDetailUseCase memberDetail, ChangeMemberLevelUseCase changeLevel, GrantRoleUseCase grantRole, RevokeRoleUseCase revokeRole,
                                  DeactivateMemberUseCase deactivate, AssignPlanUseCase assignPlan,
-                                 ResendActivationLinkUseCase resendActivationLink) {
+                                 ResendActivationLinkUseCase resendActivationLink, EraseMemberUseCase eraseMember) {
         this.listMembers = listMembers;
         this.memberDetail = memberDetail;
         this.changeLevel = changeLevel;
@@ -65,6 +69,7 @@ public class MemberAdminController {
         this.deactivate = deactivate;
         this.assignPlan = assignPlan;
         this.resendActivationLink = resendActivationLink;
+        this.eraseMember = eraseMember;
     }
 
     /**
@@ -102,6 +107,12 @@ public class MemberAdminController {
     @PostMapping("/{memberId}/deactivation")
     public MemberDeactivationResponse deactivate(@CurrentActor AuthenticatedActor caller, @PathVariable UUID memberId) {
         return MemberWebMapper.toResponse(deactivate.execute(MemberWebMapper.deactivateCommand(caller.actor(), memberId)));
+    }
+
+    /** RGPD erasure at the person's request: only a deactivated member, irreversible, idempotent. */
+    @PostMapping("/{memberId}/erasure")
+    public MemberErasureResponse erase(@CurrentActor AuthenticatedActor caller, @PathVariable UUID memberId) {
+        return MemberDataWebMapper.toResponse(eraseMember.execute(MemberDataWebMapper.eraseCommand(caller.actor(), memberId)));
     }
 
     @PostMapping("/{memberId}/subscriptions")

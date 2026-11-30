@@ -290,6 +290,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["memberSelfDataExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/history": {
         parameters: {
             query?: never;
@@ -396,6 +412,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["memberAdminDeactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/members/{memberId}/erasure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["memberAdminErase"];
         delete?: never;
         options?: never;
         head?: never;
@@ -997,6 +1029,62 @@ export interface components {
             name: string;
             schedule: components["schemas"]["WeeklySlotRequest"][];
         };
+        ExportedBooking: {
+            /** Format: uuid */
+            bookingId?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            status?: string;
+            trainingGroup?: string;
+            venue?: string;
+        };
+        ExportedConsent: {
+            /** Format: date-time */
+            givenAt?: string;
+            policyVersion?: string;
+        };
+        ExportedLevelMove: {
+            /** Format: date-time */
+            changedAt?: string;
+            from?: string;
+            to?: string;
+        };
+        ExportedPayment: {
+            /** Format: int64 */
+            amountCents?: number;
+            method?: string;
+            /** Format: date */
+            paidOn?: string;
+            /** Format: uuid */
+            paymentId?: string;
+            /** Format: date-time */
+            recordedAt?: string;
+            /** Format: uuid */
+            reversalOf?: string;
+        };
+        ExportedProfile: {
+            email?: string;
+            /** Format: uuid */
+            memberId?: string;
+            name?: string;
+            phone?: string;
+        };
+        ExportedSubscription: {
+            /** Format: date */
+            endDate?: string;
+            paymentStatus?: string;
+            payments?: components["schemas"]["ExportedPayment"][];
+            plan?: string;
+            /** Format: int64 */
+            priceCents?: number;
+            /** Format: date */
+            startDate?: string;
+            /** Format: uuid */
+            subscriptionId?: string;
+            type?: string;
+        };
         ForgotPasswordRequest: {
             email: string;
         };
@@ -1105,6 +1193,21 @@ export interface components {
             memberId?: string;
             roles?: ("MEMBER" | "COACH" | "ADMIN")[];
         };
+        MemberDataExportResponse: {
+            association?: string;
+            bookings?: components["schemas"]["ExportedBooking"][];
+            consent?: components["schemas"]["ExportedConsent"];
+            /** Format: date-time */
+            generatedAt?: string;
+            /** Format: date-time */
+            joinedAt?: string;
+            level?: string;
+            levelHistory?: components["schemas"]["ExportedLevelMove"][];
+            profile?: components["schemas"]["ExportedProfile"];
+            roles?: string[];
+            status?: string;
+            subscriptions?: components["schemas"]["ExportedSubscription"][];
+        };
         MemberDeactivationResponse: {
             /** Format: int32 */
             bookingsCancelled?: number;
@@ -1129,6 +1232,10 @@ export interface components {
             status?: string;
             subscriptions?: components["schemas"]["MemberSubscriptionView"][];
             subscriptionsTruncated?: boolean;
+        };
+        MemberErasureResponse: {
+            credentialsErased?: boolean;
+            member?: components["schemas"]["MemberResponse"];
         };
         MemberHistoryResponse: {
             entries?: components["schemas"]["HistoryEntryView"][];
@@ -2162,6 +2269,31 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    memberSelfDataExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberDataExportResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     memberSelfHistory: {
         parameters: {
             query?: never;
@@ -2370,6 +2502,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberDeactivationResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    memberAdminErase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberErasureResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];
