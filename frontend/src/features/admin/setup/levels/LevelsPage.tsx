@@ -119,10 +119,7 @@ function LevelList({
     <div className="grid gap-3">
       <ol aria-label="Levels" className="grid gap-3">
         {options.map((level, index) => (
-          <li
-            key={level.id}
-            className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-          >
+          <li key={level.id} className="grid gap-3 surface p-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm text-muted-foreground" aria-hidden="true">
                 {index + 1}.

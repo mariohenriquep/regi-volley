@@ -18,10 +18,7 @@ export function EventCard({
   const titleId = useId();
   const { title, location, districtName, description, association, cancelled } = event;
   return (
-    <article
-      aria-labelledby={titleId}
-      className="grid gap-2 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-    >
+    <article aria-labelledby={titleId} className="grid gap-2 surface p-4">
       <div className="flex items-start justify-between gap-2">
         <h3 id={titleId} className="text-base font-semibold">
           {title}

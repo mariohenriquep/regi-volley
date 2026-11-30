@@ -60,7 +60,7 @@ function Entries({ history }: { history: History }) {
             return (
               <li
                 key={entry.bookingId}
-                className="flex items-start justify-between gap-2 rounded-xl bg-card p-4 ring-1 ring-foreground/10"
+                className="flex items-start justify-between gap-2 surface p-4"
               >
                 <div className="grid gap-0.5">
                   <p className="font-medium">{dayHeading(lisbonDay(entry.startsAt))}</p>

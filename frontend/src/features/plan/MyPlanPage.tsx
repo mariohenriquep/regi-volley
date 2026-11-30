@@ -73,10 +73,7 @@ function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; 
   const left = balance(subscription);
   const upcoming = asOf !== '' && subscription.startDate > asOf;
   return (
-    <article
-      aria-labelledby={titleId}
-      className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-    >
+    <article aria-labelledby={titleId} className="grid gap-3 surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="grid gap-0.5">
           <h2 id={titleId} className="text-base font-semibold">

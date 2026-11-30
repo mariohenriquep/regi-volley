@@ -773,6 +773,8 @@ never Tailwind palette colours, so a change of identity is a change of one file.
 deep blue in both modes), `highlight` (ball yellow: the brand mark and the active tab, never body text) and
 `success`/`warning`/`danger-soft` for booking states. Type is Archivo (variable, self-hosted). Buttons are pills; cards
 use the larger radius. The mark is `components/BrandMark.tsx`, also drawn in `public/favicon.svg`.
+Every card-like block uses the `surface` utility (defined once in `src/index.css`; padding stays with the caller), and
+session availability is shown by `components/SeatsMeter.tsx`, a decorative bar over the line that says it in words.
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,

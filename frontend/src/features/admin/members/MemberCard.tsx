@@ -11,7 +11,7 @@ export function MemberCard({ member, search }: { member: MemberRow; search: stri
   return (
     <article
       aria-labelledby={titleId}
-      className="relative grid gap-2 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 focus-within:ring-3 focus-within:ring-ring/50 hover:bg-accent"
+      className="relative grid gap-2 surface p-4 focus-within:ring-3 focus-within:ring-ring/50 hover:bg-accent"
     >
       <div className="grid gap-0.5">
         <h2 id={titleId} className="text-base font-semibold">

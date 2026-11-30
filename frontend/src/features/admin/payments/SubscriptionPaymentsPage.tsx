@@ -113,10 +113,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
   return (
     <>
       {notice.notice}
-      <section
-        aria-labelledby="balance-heading"
-        className="grid gap-2 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-      >
+      <section aria-labelledby="balance-heading" className="grid gap-2 surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="balance-heading" className="text-lg font-semibold">
             Balance
@@ -282,7 +279,7 @@ function PaymentRow({
   return (
     <article
       aria-label={`${reversal ? 'Reversal' : 'Payment'} of ${formatCents(line.amountCents)}`}
-      className="grid gap-1 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-foreground/10"
+      className="grid gap-1 surface p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={reversal ? 'font-semibold text-destructive' : 'font-semibold'}>

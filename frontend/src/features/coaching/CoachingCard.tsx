@@ -17,10 +17,7 @@ export function CoachingCard({
 }) {
   const titleId = useId();
   return (
-    <article
-      aria-labelledby={titleId}
-      className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-    >
+    <article aria-labelledby={titleId} className="grid gap-3 surface p-4">
       <SessionSummary session={session} titleId={titleId} />
       <SessionActions
         session={session}

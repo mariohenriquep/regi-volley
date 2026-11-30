@@ -54,10 +54,7 @@ function RosterBody({ sessionId, roster }: { sessionId: string; roster: Roster }
 
       {actions.notice}
 
-      <section
-        aria-labelledby={titleId}
-        className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-      >
+      <section aria-labelledby={titleId} className="grid gap-3 surface p-4">
         {line ? (
           <>
             <SessionSummary session={line} titleId={titleId} heading="h2" />
@@ -143,10 +140,7 @@ function Seats({
       ) : (
         <ul aria-label="Seats" className="grid gap-2">
           {roster.seats.map((entry) => (
-            <li
-              key={entry.bookingId}
-              className="rounded-xl bg-card p-3 text-card-foreground ring-1 ring-foreground/10"
-            >
+            <li key={entry.bookingId} className="surface p-3">
               {canMark && entry.status === 'CONFIRMED' ? (
                 <AttendanceToggle
                   bookingId={entry.bookingId}
@@ -230,10 +224,7 @@ function Waitlist({ entries }: { entries: RosterEntry[] }) {
       </h2>
       <ol aria-label="Waitlist" className="grid gap-2">
         {entries.map((entry, index) => (
-          <li
-            key={entry.bookingId}
-            className="flex items-center gap-3 rounded-xl bg-card p-3 text-card-foreground ring-1 ring-foreground/10"
-          >
+          <li key={entry.bookingId} className="flex items-center gap-3 surface p-3">
             <span aria-hidden="true" className="w-6 text-sm text-muted-foreground">
               {index + 1}
             </span>
