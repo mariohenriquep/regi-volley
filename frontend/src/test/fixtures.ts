@@ -294,3 +294,52 @@ export function planEntry(overrides: Partial<Schemas['PlanEntryResponse']> = {})
     ...overrides,
   } satisfies Schemas['PlanEntryResponse'];
 }
+
+export const SUBSCRIPTIONS_URL = '/api/v1/subscriptions';
+export const SUBSCRIPTION_ID = '66666666-6666-6666-6666-666666666666';
+export const PAYMENT_ID = '77777777-7777-7777-7777-777777777771';
+
+/** A row of the payment-status list: Ana's pack, pending. */
+export function subscriptionEntry(
+  overrides: Partial<Schemas['SubscriptionPaymentEntryResponse']> = {},
+) {
+  return {
+    subscriptionId: SUBSCRIPTION_ID,
+    memberId: MEMBER_ID,
+    memberName: 'Ana Silva',
+    planId: PLAN_ID,
+    type: 'PACK',
+    startDate: '2026-11-01',
+    endDate: '2027-01-29',
+    priceCents: 5000,
+    paymentStatus: 'PENDING',
+    ...overrides,
+  } satisfies Schemas['SubscriptionPaymentEntryResponse'];
+}
+
+/** One line of a ledger: a €20.00 cash payment recorded by Rui. */
+export function paymentLine(overrides: Partial<Schemas['PaymentLineView']> = {}) {
+  return {
+    id: PAYMENT_ID,
+    amountCents: 2000,
+    paidOn: '2026-11-02',
+    method: 'CASH',
+    recordedAt: '2026-11-02T19:00:00Z',
+    recordedBy: '22222222-2222-2222-2222-222222222222',
+    recordedByName: 'Rui Costa',
+    ...overrides,
+  } satisfies Schemas['PaymentLineView'];
+}
+
+/** A subscription's ledger: €50.00, €20.00 paid, €30.00 due. */
+export function ledgerAnswer(overrides: Partial<Schemas['SubscriptionPaymentsResponse']> = {}) {
+  return {
+    subscriptionId: SUBSCRIPTION_ID,
+    paymentStatus: 'PENDING',
+    priceCents: 5000,
+    paidCents: 2000,
+    outstandingCents: 3000,
+    payments: [paymentLine()],
+    ...overrides,
+  } satisfies Schemas['SubscriptionPaymentsResponse'];
+}
