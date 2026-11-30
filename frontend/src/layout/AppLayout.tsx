@@ -82,6 +82,9 @@ export function AppLayout() {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
+                <DropdownMenuItem asChild>
+                  <Link to="/account">My account</Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onSelect={() => {
                     void logout();

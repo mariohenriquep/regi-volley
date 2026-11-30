@@ -45,7 +45,8 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
 
     /** The routes that are not in this table, and why. */
     private static final Set<String> NOT_COVERED = Set.of(
-            "POST /api/v1/auth/logout-all");     // a credential use case with its own tests in AuthEndpointsWebTest
+            "POST /api/v1/auth/logout-all",      // credential use cases with their own tests in AuthEndpointsWebTest
+            "POST /api/v1/auth/password-change");
 
     private record Endpoint(String route, HttpMethod method, String path, String body, Function<EndpointErrorMappingWebTest, UseCase<?, ?>> useCase) {
         @Override
@@ -73,6 +74,8 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
                 endpoint("GET /api/v1/me", "/api/v1/me", null, t -> t.getMyRolesUseCase),
                 endpoint("GET /api/v1/me/plan", "/api/v1/me/plan", null, t -> t.myPlanUseCase),
                 endpoint("GET /api/v1/me/history", "/api/v1/me/history", null, t -> t.memberHistoryUseCase),
+                endpoint("GET /api/v1/me/profile", "/api/v1/me/profile", null, t -> t.getMyProfileUseCase),
+                endpoint("PUT /api/v1/me/profile", "/api/v1/me/profile", "{\"name\":\"Ana\",\"phone\":\"912345678\"}", t -> t.updateMyProfileUseCase),
                 endpoint("GET /api/v1/sessions", "/api/v1/sessions", null, t -> t.listBookableSessionsUseCase),
                 endpoint("GET /api/v1/coaching/sessions", "/api/v1/coaching/sessions", null, t -> t.listCoachingSessionsUseCase),
                 endpoint("POST /api/v1/sessions/{sessionId}/bookings", "/api/v1/sessions/" + ID + "/bookings", null, t -> t.bookSessionUseCase),

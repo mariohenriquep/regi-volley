@@ -1,7 +1,14 @@
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { unwrap } from '@/api/errors';
-import { me, recorder, refreshRejected, tokenResponse, unauthenticated } from '@/test/handlers';
+import {
+  apiError,
+  me,
+  recorder,
+  refreshRejected,
+  tokenResponse,
+  unauthenticated,
+} from '@/test/handlers';
 import { server } from '@/test/server';
 import { createAuthSession } from './session';
 
@@ -480,6 +487,68 @@ describe('AuthSession.logout', () => {
     expect(seen).toEqual([
       expect.objectContaining({ path: '/api/v1/auth/logout-all', authorization: 'Bearer access' }),
     ]);
+  });
+});
+
+describe('AuthSession.changePassword', () => {
+  it('sends both passwords with the bearer token and keeps the session with the new token', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const meCalls = recorder();
+    server.use(
+      http.post('/api/v1/auth/login', () => tokenResponse('access')),
+      http.post('/api/v1/auth/password-change', async ({ request }) => {
+        await record(request);
+        return tokenResponse('after-change');
+      }),
+      http.get('/api/v1/me', async ({ request }) => {
+        await meCalls.record(request);
+        return HttpResponse.json(me);
+      }),
+    );
+    const session = newSession();
+    await session.login('ana@example.com', 'a long passphrase');
+
+    // Act
+    await session.changePassword('a long passphrase', 'a brand new passphrase');
+
+    // Assert
+    expect(session.getStatus()).toBe('authenticated');
+    expect(seen[0]?.authorization).toBe('Bearer access');
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      currentPassword: 'a long passphrase',
+      newPassword: 'a brand new passphrase',
+    });
+    await unwrap(session.api.GET('/api/v1/me'));
+    expect(meCalls.seen[0]?.authorization).toBe('Bearer after-change');
+  });
+
+  it('rejects a refusal and keeps the old token', async () => {
+    // Arrange
+    const meCalls = recorder();
+    server.use(
+      http.post('/api/v1/auth/login', () => tokenResponse('access')),
+      http.post('/api/v1/auth/password-change', () =>
+        apiError(422, 'INVALID_FIELD', 'The current password is not correct', {
+          fields: ['currentPassword'],
+        }),
+      ),
+      http.get('/api/v1/me', async ({ request }) => {
+        await meCalls.record(request);
+        return HttpResponse.json(me);
+      }),
+    );
+    const session = newSession();
+    await session.login('ana@example.com', 'a long passphrase');
+
+    // Act
+    const attempt = session.changePassword('wrong', 'a brand new passphrase');
+
+    // Assert
+    await expect(attempt).rejects.toMatchObject({ status: 422, fields: ['currentPassword'] });
+    expect(session.getStatus()).toBe('authenticated');
+    await unwrap(session.api.GET('/api/v1/me'));
+    expect(meCalls.seen[0]?.authorization).toBe('Bearer access');
   });
 });
 

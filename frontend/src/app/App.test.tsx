@@ -295,6 +295,10 @@ describe('navigation', () => {
     const menu = await screen.findByRole('menu');
 
     // Assert
+    expect(within(menu).getByRole('menuitem', { name: 'My account' })).toHaveAttribute(
+      'href',
+      '/account',
+    );
     expect(within(menu).getByRole('menuitem', { name: 'Sign out' })).toBeInTheDocument();
     expect(
       within(menu).getByRole('menuitem', { name: 'Sign out on all devices' }),

@@ -1,6 +1,7 @@
 package com.regivolley.api.domain.model.entity;
 
 import com.regivolley.api.domain.exception.InvalidCoachException;
+import com.regivolley.api.domain.exception.InvalidFieldException;
 import com.regivolley.api.domain.exception.InvalidMemberException;
 import com.regivolley.api.domain.exception.InvalidMemberStatusTransitionException;
 import com.regivolley.api.domain.exception.LastRoleCannotBeRevokedException;
@@ -291,6 +292,54 @@ class MemberTest {
             // Assert
             assertThat(grantEx.getMessage()).contains("anonymised");
             assertThat(revokeEx.getMessage()).contains("anonymised");
+        }
+    }
+
+    @Nested
+    class ContactChange {
+        @Test
+        void changesTheNameAndPhoneAndKeepsTheEmail() {
+            // Arrange
+            Member member = member();
+
+            // Act
+            Member changed = member.changeContact("  Ana Maria Silva ", PhoneNumber.of("+351 934 567 890"));
+
+            // Assert
+            assertThat(changed.name()).isEqualTo("Ana Maria Silva");
+            assertThat(changed.phone()).contains(new PhoneNumber("+351934567890"));
+            assertThat(changed.email()).isEqualTo(member.email());
+            assertThat(changed.id()).isEqualTo(member.id());
+            assertThat(changed.version()).isEqualTo(member.version());
+            assertThat(member.name()).isEqualTo("Ana Silva");
+        }
+
+        @Test
+        void aBlankNameIsAnInvalidField() {
+            // Arrange
+            Member member = member();
+            PhoneNumber phone = PhoneNumber.of("912345678");
+            Executable act = () -> member.changeContact(" ", phone);
+
+            // Act
+            InvalidFieldException ex = assertThrows(InvalidFieldException.class, act);
+
+            // Assert
+            assertThat(ex.field()).isEqualTo("name");
+        }
+
+        @Test
+        void anErasedMemberCannotChangeContact() {
+            // Arrange
+            Member erased = member().anonymise(LATER_CLOCK);
+            PhoneNumber phone = PhoneNumber.of("912345678");
+            Executable act = () -> erased.changeContact("Ana", phone);
+
+            // Act
+            MemberAnonymisedException ex = assertThrows(MemberAnonymisedException.class, act);
+
+            // Assert
+            assertThat(ex.getMessage()).contains("anonymised");
         }
     }
 
