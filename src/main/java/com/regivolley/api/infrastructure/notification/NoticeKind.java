@@ -13,6 +13,7 @@ enum NoticeKind {
     PASSWORD_RESET("password-reset", "Reset your RegiVolley password", "/reset-password"),
     BOOKING_PROMOTED("booking-promoted", "You were moved up from the waitlist", null),
     SESSION_CANCELLED("session-cancelled", "A session you signed up for was cancelled", null),
+    SESSION_RESCHEDULED("session-rescheduled", "A session you signed up for was moved", null),
     NO_SHOW_MEMBER("no-show-member", "You reached the monthly no-show limit", null),
     NO_SHOW_ADMIN("no-show-admin", "A member reached the monthly no-show limit", null),
     JOIN_APPROVED("join-approved", "Your request to join was approved", null),

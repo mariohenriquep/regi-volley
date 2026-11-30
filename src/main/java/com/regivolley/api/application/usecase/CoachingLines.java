@@ -21,6 +21,6 @@ final class CoachingLines {
                 session.coachId(), session.startsAt(), session.endsAt(), session.status(), session.capacity(),
                 session.seatHolders().size(), session.waitlist().size(), session.attendedCount(), session.noShowCount(),
                 session.unmarkedCount(), session.acceptsAttendance(clock), session.canBeCancelled(),
-                session.acceptsCapacityChange(clock));
+                session.acceptsCapacityChange(clock), session.acceptsReschedule(clock), session.isExtra(), session.isRescheduled());
     }
 }

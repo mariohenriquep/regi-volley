@@ -1,0 +1,9 @@
+Hello,
+
+The session you signed up for was moved to another time.
+
+Association: {{association}}
+Was: {{before}} (Lisbon time)
+Now: {{when}} (Lisbon time)
+
+Your booking stays as it is. If you can no longer come, cancel it in the app.

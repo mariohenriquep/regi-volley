@@ -12,6 +12,8 @@ import com.regivolley.api.application.usecase.CancelSessionUseCase;
 import com.regivolley.api.application.usecase.ChangeEntryLevelUseCase;
 import com.regivolley.api.application.usecase.ChangeMemberLevelUseCase;
 import com.regivolley.api.application.usecase.ChangeSessionCapacityUseCase;
+import com.regivolley.api.application.usecase.RescheduleSessionUseCase;
+import com.regivolley.api.application.usecase.AddExtraSessionUseCase;
 import com.regivolley.api.application.usecase.CreatePlanUseCase;
 import com.regivolley.api.application.usecase.CreateTrainingGroupUseCase;
 import com.regivolley.api.application.usecase.CreateVenueUseCase;
@@ -155,6 +157,10 @@ public abstract class AbstractSecuredWebTest {
     protected ChangeMemberLevelUseCase changeMemberLevelUseCase;
     @MockitoBean
     protected ChangeSessionCapacityUseCase changeSessionCapacityUseCase;
+    @MockitoBean
+    protected RescheduleSessionUseCase rescheduleSessionUseCase;
+    @MockitoBean
+    protected AddExtraSessionUseCase addExtraSessionUseCase;
     @MockitoBean
     protected CreatePlanUseCase createPlanUseCase;
     @MockitoBean

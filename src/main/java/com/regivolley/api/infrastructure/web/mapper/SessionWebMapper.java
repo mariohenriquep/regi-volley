@@ -1,12 +1,14 @@
 package com.regivolley.api.infrastructure.web.mapper;
 
 import com.regivolley.api.application.command.Actor;
+import com.regivolley.api.application.command.AddExtraSessionCommand;
 import com.regivolley.api.application.command.AttendanceEntry;
 import com.regivolley.api.application.command.AttendanceMark;
 import com.regivolley.api.application.command.CancelSessionCommand;
 import com.regivolley.api.application.command.ChangeSessionCapacityCommand;
 import com.regivolley.api.application.command.GetSessionRosterQuery;
 import com.regivolley.api.application.command.MarkAttendanceCommand;
+import com.regivolley.api.application.command.RescheduleSessionCommand;
 import com.regivolley.api.application.result.AttendanceMarked;
 import com.regivolley.api.application.result.CancelledSession;
 import com.regivolley.api.application.result.CapacityChanged;
@@ -16,12 +18,15 @@ import com.regivolley.api.domain.model.entity.Booking;
 import com.regivolley.api.domain.model.entity.Session;
 import com.regivolley.api.domain.model.valueobject.BookingId;
 import com.regivolley.api.domain.model.valueobject.SessionId;
+import com.regivolley.api.domain.model.valueobject.TrainingGroupId;
 import com.regivolley.api.infrastructure.web.dto.AttendanceMarkName;
 import com.regivolley.api.infrastructure.web.dto.AttendanceMarkedResponse;
 import com.regivolley.api.infrastructure.web.dto.CancelSessionRequest;
 import com.regivolley.api.infrastructure.web.dto.CapacityChangedResponse;
 import com.regivolley.api.infrastructure.web.dto.ChangeCapacityRequest;
+import com.regivolley.api.infrastructure.web.dto.ExtraSessionRequest;
 import com.regivolley.api.infrastructure.web.dto.MarkAttendanceRequest;
+import com.regivolley.api.infrastructure.web.dto.RescheduleSessionRequest;
 import com.regivolley.api.infrastructure.web.dto.SessionCancelledResponse;
 import com.regivolley.api.infrastructure.web.dto.SessionResponse;
 import com.regivolley.api.infrastructure.web.dto.SessionRosterResponse;
@@ -40,6 +45,15 @@ public final class SessionWebMapper {
 
     public static ChangeSessionCapacityCommand capacityCommand(Actor actor, UUID sessionId, ChangeCapacityRequest body) {
         return new ChangeSessionCapacityCommand(actor, SessionId.of(sessionId), body.capacity());
+    }
+
+    public static RescheduleSessionCommand rescheduleCommand(Actor actor, UUID sessionId, RescheduleSessionRequest body) {
+        return new RescheduleSessionCommand(actor, SessionId.of(sessionId), body.date(), body.startTime(), body.durationMinutes());
+    }
+
+    public static AddExtraSessionCommand extraSessionCommand(Actor actor, UUID groupId, ExtraSessionRequest body) {
+        return new AddExtraSessionCommand(actor, TrainingGroupId.of(groupId), body.date(), body.startTime(), body.durationMinutes(),
+                body.capacity());
     }
 
     public static MarkAttendanceCommand attendanceCommand(Actor actor, UUID sessionId, MarkAttendanceRequest body) {

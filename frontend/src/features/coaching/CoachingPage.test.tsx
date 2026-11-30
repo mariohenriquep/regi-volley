@@ -711,3 +711,167 @@ describe('change the seats', () => {
     expect(alert).toHaveTextContent('changed by someone else');
   });
 });
+
+describe('change the time of a session', () => {
+  const scheduleUrl = `/api/v1/sessions/${SESSION_ID}/schedule`;
+
+  async function openReschedule() {
+    const { seen, record } = recorder();
+    serveCoaching([coaching({ canReschedule: true, confirmedCount: 8, waitlistCount: 2 })]);
+    const app = renderApp('/coaching');
+    const card = await screen.findByRole('article', { name: 'Thursday evening' });
+    await app.user.click(within(card).getByRole('button', { name: /^Change time/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Change the time' });
+    return { ...app, seen, record, dialog };
+  }
+
+  it('is offered only when the API allows it', async () => {
+    // Arrange
+    serveCoaching([
+      coaching({ canReschedule: false }),
+      coaching({
+        sessionId: 'a0000000-0000-0000-0000-000000000002',
+        groupName: 'Movable',
+        canReschedule: true,
+      }),
+    ]);
+
+    // Act
+    renderApp('/coaching');
+
+    // Assert
+    const fixed = await screen.findByRole('article', { name: 'Thursday evening' });
+    expect(within(fixed).queryByRole('button', { name: /^Change time/ })).not.toBeInTheDocument();
+    const movable = screen.getByRole('article', { name: 'Movable' });
+    expect(within(movable).getByRole('button', { name: /^Change time/ })).toBeInTheDocument();
+  });
+
+  it('starts from the current Lisbon day, time and length, and says who is told', async () => {
+    // Arrange / Act
+    const { dialog } = await openReschedule();
+
+    // Assert
+    expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-07-16');
+    expect(within(dialog).getByLabelText('Start time')).toHaveValue('20:30');
+    expect(within(dialog).getByLabelText('Length in minutes')).toHaveValue(90);
+    expect(dialog).toHaveTextContent(
+      'Bookings stay as they are. The 10 members booked or waiting will be emailed the new time.',
+    );
+  });
+
+  it('sends the new time and reports where the session went', async () => {
+    // Arrange
+    const { dialog, user, seen, record } = await openReschedule();
+    server.use(
+      http.put(scheduleUrl, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({
+          id: SESSION_ID,
+          startsAt: '2026-07-17T18:00:00Z',
+          endsAt: '2026-07-17T19:00:00Z',
+        });
+      }),
+    );
+
+    // Act
+    const date = within(dialog).getByLabelText('Date');
+    await user.clear(date);
+    await user.type(date, '2026-07-17');
+    const time = within(dialog).getByLabelText('Start time');
+    await user.clear(time);
+    await user.type(time, '19:00');
+    const minutes = within(dialog).getByLabelText('Length in minutes');
+    await user.clear(minutes);
+    await user.type(minutes, '60');
+    await user.click(within(dialog).getByRole('button', { name: 'Save time' }));
+
+    // Assert
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Session moved to Fri 17 Jul, 19:00. Everyone booked or waiting was emailed the new time.',
+    );
+    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
+      date: '2026-07-17',
+      startTime: '19:00',
+      durationMinutes: 60,
+    });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('checks the length before it sends anything', async () => {
+    // Arrange
+    const { dialog, user, seen } = await openReschedule();
+    const minutes = within(dialog).getByLabelText('Length in minutes');
+
+    // Act
+    await user.clear(minutes);
+    await user.type(minutes, '300');
+    await user.click(within(dialog).getByRole('button', { name: 'Save time' }));
+
+    // Assert
+    expect(minutes).toBeInvalid();
+    expect(minutes).toHaveAccessibleDescription('Enter a whole number from 1 to 240.');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('shows a time the group already uses as the API says it, and keeps the dialog open', async () => {
+    // Arrange
+    const { dialog, user } = await openReschedule();
+    server.use(
+      http.put(scheduleUrl, () =>
+        apiError(422, 'BUSINESS_RULE_VIOLATION', 'The group already has a session at that time'),
+      ),
+    );
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Save time' }));
+
+    // Assert
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The group already has a session at that time',
+    );
+    expect(screen.getByRole('dialog', { name: 'Change the time' })).toBeInTheDocument();
+  });
+
+  it('puts a date in the past on the date field', async () => {
+    // Arrange
+    const { dialog, user } = await openReschedule();
+    server.use(
+      http.put(scheduleUrl, () =>
+        apiError(422, 'INVALID_FIELD', 'The new time must be in the future', { fields: ['date'] }),
+      ),
+    );
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Save time' }));
+
+    // Assert
+    const date = within(dialog).getByLabelText('Date');
+    await waitFor(() => {
+      expect(date).toBeInvalid();
+    });
+    expect(date).toHaveAccessibleDescription('The new time must be in the future');
+  });
+});
+
+describe('extra and moved sessions', () => {
+  it('are marked on the card', async () => {
+    // Arrange
+    serveCoaching([
+      coaching({ extra: true }),
+      coaching({
+        sessionId: 'a0000000-0000-0000-0000-000000000002',
+        groupName: 'Moved one',
+        rescheduled: true,
+      }),
+    ]);
+
+    // Act
+    renderApp('/coaching');
+
+    // Assert
+    expect(await screen.findByRole('article', { name: 'Thursday evening' })).toHaveTextContent(
+      'Extra',
+    );
+    expect(screen.getByRole('article', { name: 'Moved one' })).toHaveTextContent('Moved');
+  });
+});

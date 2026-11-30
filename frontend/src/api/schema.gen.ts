@@ -706,6 +706,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{sessionId}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["sessionReschedule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subscriptions": {
         parameters: {
             query?: never;
@@ -812,6 +828,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["trainingGroupArchive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/training-groups/{groupId}/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["trainingGroupAddSession"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1010,6 +1042,7 @@ export interface components {
             canCancel?: boolean;
             canChangeCapacity?: boolean;
             canMarkAttendance?: boolean;
+            canReschedule?: boolean;
             /** Format: int32 */
             capacity?: number;
             /** Format: uuid */
@@ -1018,9 +1051,11 @@ export interface components {
             confirmedCount?: number;
             /** Format: date-time */
             endsAt?: string;
+            extra?: boolean;
             groupName?: string;
             /** Format: int32 */
             noShowCount?: number;
+            rescheduled?: boolean;
             /** Format: uuid */
             sessionId?: string;
             /** Format: date-time */
@@ -1109,6 +1144,16 @@ export interface components {
             /** Format: uuid */
             subscriptionId?: string;
             type?: string;
+        };
+        ExtraSessionRequest: {
+            /** Format: int32 */
+            capacity?: number;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: time-local */
+            startTime: string;
         };
         ForgotPasswordRequest: {
             email: string;
@@ -1477,6 +1522,14 @@ export interface components {
         };
         ReorderLevelsRequest: {
             levelIds: string[];
+        };
+        RescheduleSessionRequest: {
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            durationMinutes: number;
+            /** Format: time-local */
+            startTime: string;
         };
         ResetPasswordRequest: {
             password: string;
@@ -3167,6 +3220,39 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    sessionReschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RescheduleSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     subscriptionList: {
         parameters: {
             query: {
@@ -3423,6 +3509,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainingGroupResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    trainingGroupAddSession: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExtraSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionResponse"];
                 };
             };
             400: components["responses"]["BadRequest"];

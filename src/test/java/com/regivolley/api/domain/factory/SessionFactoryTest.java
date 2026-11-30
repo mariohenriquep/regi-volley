@@ -1,6 +1,7 @@
 package com.regivolley.api.domain.factory;
 
 import com.regivolley.api.domain.exception.InvalidSessionException;
+import com.regivolley.api.domain.exception.TrainingGroupArchivedException;
 import com.regivolley.api.domain.model.entity.Booking;
 import com.regivolley.api.domain.model.entity.Session;
 import com.regivolley.api.domain.model.entity.TrainingGroup;
@@ -24,12 +25,14 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -433,6 +436,54 @@ class SessionFactoryTest {
         assertThat(generated).extracting(Session::startsAt)
                 .doesNotContain(cancelled.startsAt())
                 .hasSize(3);
+    }
+
+    @Test
+    void aMovedSessionIsNotGeneratedAgainAtItsRegularTime() {
+        // Arrange
+        TrainingGroup group = group(WeeklySchedule.of(MONDAY_8PM));
+        List<Session> all = generate(group, WINTER_FROM, FOUR_WEEKS, List.of());
+        Session first = all.get(0);
+        Instant tuesday = first.startsAt().plus(Duration.ofDays(1));
+        Session moved = first.reschedule(tuesday, tuesday.plus(Duration.ofMinutes(90)), Clock.fixed(WINTER_FROM, ZoneOffset.UTC));
+
+        // Act
+        List<Session> generated = generate(group, WINTER_FROM, FOUR_WEEKS, List.of(moved));
+
+        // Assert
+        assertThat(generated).extracting(Session::startsAt).doesNotContain(first.startsAt(), tuesday).hasSize(3);
+    }
+
+    @Test
+    void anExtraSessionStandsForNoOccurrenceButItsStartIsNeverGeneratedTwice() {
+        // Arrange
+        TrainingGroup group = group(WeeklySchedule.of(MONDAY_8PM));
+        Instant firstMonday = generate(group, WINTER_FROM, FOUR_WEEKS, List.of()).get(0).startsAt();
+        Session onASaturday = SessionFactory.createExtra(group, firstMonday.plus(Duration.ofDays(5)),
+                firstMonday.plus(Duration.ofDays(5)).plus(Duration.ofMinutes(60)), null);
+        Session onTheMonday = SessionFactory.createExtra(group, firstMonday, firstMonday.plus(Duration.ofMinutes(60)), 6);
+
+        // Act
+        List<Session> generated = generate(group, WINTER_FROM, FOUR_WEEKS, List.of(onASaturday, onTheMonday));
+
+        // Assert
+        assertThat(onASaturday.isExtra()).isTrue();
+        assertThat(onASaturday.occurrenceStartsAt()).isEmpty();
+        assertThat(onASaturday.capacity()).isEqualTo(12);
+        assertThat(onASaturday.coachId()).isEqualTo(COACH);
+        assertThat(onASaturday.status()).isEqualTo(SessionStatus.SCHEDULED);
+        assertThat(onTheMonday.capacity()).isEqualTo(6);
+        assertThat(generated).extracting(Session::startsAt).doesNotContain(firstMonday).hasSize(3);
+    }
+
+    @Test
+    void anArchivedGroupGetsNoExtraSession() {
+        // Arrange
+        TrainingGroup archived = group(WeeklySchedule.of(MONDAY_8PM)).archive();
+
+        // Act / Assert
+        assertThrows(TrainingGroupArchivedException.class,
+                () -> SessionFactory.createExtra(archived, START, END, null));
     }
 
     @Test

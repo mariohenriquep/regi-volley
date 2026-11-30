@@ -481,6 +481,9 @@
           "canMarkAttendance" : {
             "type" : "boolean"
           },
+          "canReschedule" : {
+            "type" : "boolean"
+          },
           "capacity" : {
             "format" : "int32",
             "type" : "integer"
@@ -497,12 +500,18 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "extra" : {
+            "type" : "boolean"
+          },
           "groupName" : {
             "type" : "string"
           },
           "noShowCount" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "rescheduled" : {
+            "type" : "boolean"
           },
           "sessionId" : {
             "format" : "uuid",
@@ -748,6 +757,32 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "ExtraSessionRequest" : {
+        "properties" : {
+          "capacity" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "maximum" : 240,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "startTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "durationMinutes", "startTime" ],
         "type" : "object"
       },
       "ForgotPasswordRequest" : {
@@ -1808,6 +1843,26 @@
           }
         },
         "required" : [ "levelIds" ],
+        "type" : "object"
+      },
+      "RescheduleSessionRequest" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "durationMinutes" : {
+            "format" : "int32",
+            "maximum" : 240,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "startTime" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "durationMinutes", "startTime" ],
         "type" : "object"
       },
       "ResetPasswordRequest" : {
@@ -4669,6 +4724,67 @@
         "tags" : [ "session-controller" ]
       }
     },
+    "/api/v1/sessions/{sessionId}/schedule" : {
+      "put" : {
+        "operationId" : "sessionReschedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sessionId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RescheduleSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthenticated"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/RuleViolation"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "tags" : [ "session-controller" ]
+      }
+    },
     "/api/v1/subscriptions" : {
       "get" : {
         "operationId" : "subscriptionList",
@@ -5130,6 +5246,67 @@
               }
             },
             "description" : "OK"
+          },
+          "400" : {
+            "$ref" : "#/components/responses/BadRequest"
+          },
+          "401" : {
+            "$ref" : "#/components/responses/Unauthenticated"
+          },
+          "403" : {
+            "$ref" : "#/components/responses/Forbidden"
+          },
+          "404" : {
+            "$ref" : "#/components/responses/NotFound"
+          },
+          "409" : {
+            "$ref" : "#/components/responses/Conflict"
+          },
+          "422" : {
+            "$ref" : "#/components/responses/RuleViolation"
+          },
+          "429" : {
+            "$ref" : "#/components/responses/TooManyRequests"
+          }
+        },
+        "security" : [ {
+          "bearerAuth" : [ ]
+        } ],
+        "tags" : [ "training-group-controller" ]
+      }
+    },
+    "/api/v1/training-groups/{groupId}/sessions" : {
+      "post" : {
+        "operationId" : "trainingGroupAddSession",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "groupId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ExtraSessionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SessionResponse"
+                }
+              }
+            },
+            "description" : "Created"
           },
           "400" : {
             "$ref" : "#/components/responses/BadRequest"

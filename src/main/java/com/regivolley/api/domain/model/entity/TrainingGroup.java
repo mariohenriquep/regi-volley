@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A recurring class of an association (Turma, US-09): which levels it accepts (RN-21), where and
@@ -156,13 +157,24 @@ public final class TrainingGroup implements AggregateRoot {
         if (existingSessions.stream().anyMatch(s -> !s.associationId().equals(associationId))) {
             throw new IllegalArgumentException("Existing sessions must all belong to the group's association");
         }
+        // A moved session still stands for its regular occurrence, and no session may start where another one does: both
+        // instants are taken.
         Set<Instant> seenStarts = existingSessions.stream()
                 .filter(s -> s.trainingGroupId().equals(id))
-                .map(Session::startsAt)
+                .flatMap(s -> Stream.concat(Stream.of(s.startsAt()), s.occurrenceStartsAt().stream()))
                 .collect(Collectors.toCollection(HashSet::new));
         return schedule.occurrencesBetween(from, policy.windowEnd(from)).stream()
                 .filter(o -> seenStarts.add(o.startsAt()))
                 .toList();
+    }
+
+    /**
+     * An archived group gets no new session, an extra one included.
+     *
+     * @throws TrainingGroupArchivedException if the group is archived
+     */
+    public void requireActiveForNewSessions() {
+        requireActive();
     }
 
     // -------------------------------------------------------------- invariants

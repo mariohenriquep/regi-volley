@@ -5,6 +5,8 @@ import com.regivolley.api.domain.model.valueobject.JoinRequestId;
 import com.regivolley.api.domain.model.valueobject.MemberId;
 import com.regivolley.api.domain.model.valueobject.SessionId;
 
+import java.time.Instant;
+
 /**
  * Outbound port for telling people what happened to their bookings and requests (US-06, US-16, RN-04, RN-11). It takes
  * ids only: the adapter looks up the address and writes the message (SMTP, {@code infrastructure.notification}), so
@@ -20,6 +22,12 @@ public interface Notifier {
 
     /** The session was cancelled and the member's booking with it (RN-04). {@code reason} is the coach's, as written. */
     void sessionCancelled(AssociationId associationId, SessionId sessionId, MemberId memberId, String reason);
+
+    /**
+     * The session the member is booked on (seat or waitlist) was moved to another time; the booking stays. {@code previousStartsAt}
+     * is when it was due to start; the adapter reads the new time from the session.
+     */
+    void sessionRescheduled(AssociationId associationId, SessionId sessionId, MemberId memberId, Instant previousStartsAt);
 
     /**
      * The member just reached the monthly no-show limit (RN-11, decided 7/10/2026: a warning, not a

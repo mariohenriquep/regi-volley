@@ -55,6 +55,19 @@ class LoggingNotifierTest {
     }
 
     @Test
+    void aRescheduleIsLoggedByIdsOnly() {
+        // Arrange
+        java.time.Instant before = java.time.Instant.parse("2026-10-14T18:30:00Z");
+
+        // Act
+        notifier.sessionRescheduled(association, session, member, before);
+
+        // Assert
+        assertThat(messages()).singleElement().satisfies(message -> assertThat(message).contains("rescheduled", session.toString(),
+                member.toString()));
+    }
+
+    @Test
     void neverLogsTheFreeTextReasonOfASessionCancellation() {
         // Arrange
         String reason = "Coach Ana Silva is ill, call 912345678";

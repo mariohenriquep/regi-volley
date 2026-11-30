@@ -7,6 +7,7 @@ import com.regivolley.api.application.usecase.ChangeSessionCapacityUseCase;
 import com.regivolley.api.application.usecase.GetSessionRosterUseCase;
 import com.regivolley.api.application.usecase.ListBookableSessionsUseCase;
 import com.regivolley.api.application.usecase.MarkAttendanceUseCase;
+import com.regivolley.api.application.usecase.RescheduleSessionUseCase;
 import com.regivolley.api.infrastructure.security.AuthenticatedActor;
 import com.regivolley.api.infrastructure.security.CurrentActor;
 import com.regivolley.api.infrastructure.web.dto.AttendanceMarkedResponse;
@@ -18,7 +19,9 @@ import com.regivolley.api.infrastructure.web.dto.CapacityChangedResponse;
 import com.regivolley.api.infrastructure.web.dto.ChangeCapacityRequest;
 import com.regivolley.api.infrastructure.web.dto.MarkAttendanceRequest;
 import com.regivolley.api.infrastructure.web.dto.PlausibleDate;
+import com.regivolley.api.infrastructure.web.dto.RescheduleSessionRequest;
 import com.regivolley.api.infrastructure.web.dto.SessionCancelledResponse;
+import com.regivolley.api.infrastructure.web.dto.SessionResponse;
 import com.regivolley.api.infrastructure.web.dto.SessionRosterResponse;
 import com.regivolley.api.infrastructure.web.mapper.BookingWebMapper;
 import com.regivolley.api.infrastructure.web.mapper.SessionWebMapper;
@@ -55,11 +58,12 @@ public class SessionController {
     private final ChangeSessionCapacityUseCase changeCapacity;
     private final MarkAttendanceUseCase markAttendance;
     private final GetSessionRosterUseCase getRoster;
+    private final RescheduleSessionUseCase rescheduleSession;
 
     public SessionController(ListBookableSessionsUseCase listBookableSessions, BookSessionUseCase bookSession,
                              CancelBookingUseCase cancelBooking, CancelSessionUseCase cancelSession,
                              ChangeSessionCapacityUseCase changeCapacity, MarkAttendanceUseCase markAttendance,
-                             GetSessionRosterUseCase getRoster) {
+                             GetSessionRosterUseCase getRoster, RescheduleSessionUseCase rescheduleSession) {
         this.listBookableSessions = listBookableSessions;
         this.bookSession = bookSession;
         this.cancelBooking = cancelBooking;
@@ -67,6 +71,7 @@ public class SessionController {
         this.changeCapacity = changeCapacity;
         this.markAttendance = markAttendance;
         this.getRoster = getRoster;
+        this.rescheduleSession = rescheduleSession;
     }
 
     /** The sessions the caller may book in the Lisbon week (Monday to Sunday) that contains {@code weekOf}; this week when it is absent. */
@@ -99,6 +104,16 @@ public class SessionController {
     public CapacityChangedResponse capacity(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId,
                                             @Valid @RequestBody ChangeCapacityRequest body) {
         return SessionWebMapper.toResponse(changeCapacity.execute(SessionWebMapper.capacityCommand(caller.actor(), sessionId, body)));
+    }
+
+    /**
+     * Moves one session to another time (its coach or an administrator): bookings and waitlist stay, the booked members are emailed.
+     * Only a session that has not started, to a time ahead that clashes with no other session of its group (else 422).
+     */
+    @PutMapping("/{sessionId}/schedule")
+    public SessionResponse reschedule(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId,
+                                      @Valid @RequestBody RescheduleSessionRequest body) {
+        return SessionWebMapper.toResponse(rescheduleSession.execute(SessionWebMapper.rescheduleCommand(caller.actor(), sessionId, body)));
     }
 
     /** Who is in the session, with the booking ids attendance is marked with: for the session's coach or an administrator (US-17). */

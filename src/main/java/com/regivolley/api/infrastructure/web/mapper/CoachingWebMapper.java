@@ -29,6 +29,6 @@ public final class CoachingWebMapper {
                 session.groupName().orElse(null), session.venueName().orElse(null), session.coachId().value(), session.startsAt(),
                 session.endsAt(), session.status().name(), session.capacity(), session.confirmedCount(), session.waitlistCount(),
                 session.attendedCount(), session.noShowCount(), session.unmarkedCount(), session.canMarkAttendance(),
-                session.canCancel(), session.canChangeCapacity());
+                session.canCancel(), session.canChangeCapacity(), session.canReschedule(), session.extra(), session.rescheduled());
     }
 }

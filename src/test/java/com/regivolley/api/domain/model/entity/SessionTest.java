@@ -11,10 +11,12 @@ import com.regivolley.api.domain.exception.CoachCannotBookOwnSessionException;
 import com.regivolley.api.domain.exception.DuplicateBookingException;
 import com.regivolley.api.domain.exception.InvalidBookingStatusTransitionException;
 import com.regivolley.api.domain.exception.InvalidCapacityException;
+import com.regivolley.api.domain.exception.InvalidFieldException;
 import com.regivolley.api.domain.exception.InvalidSessionStatusTransitionException;
 import com.regivolley.api.domain.exception.SessionAlreadyStartedException;
 import com.regivolley.api.domain.exception.SessionNotScheduledException;
 import com.regivolley.api.domain.exception.SessionNotStartedException;
+import com.regivolley.api.domain.exception.SessionTimeTakenException;
 import com.regivolley.api.domain.factory.SessionFactory;
 import com.regivolley.api.domain.model.result.BookingCancellation;
 import com.regivolley.api.domain.model.result.BookingResult;
@@ -108,6 +110,118 @@ class SessionTest {
         Instant confirmedAt = status == BookingStatus.CONFIRMED ? requestedAt : null;
         return SessionFactory.reconstituteBooking(BookingId.generate(), association, session, member, status, requestedAt,
                 confirmedAt, null);
+    }
+
+    @Nested
+    class Reschedule {
+        private final Instant later = START.plus(Duration.ofDays(1));
+
+        @Test
+        void movesTheSessionKeepingItsBookingsAndTheOccurrenceItStandsFor() {
+            // Arrange
+            Session session = bookedBy(2, members(3));
+
+            // Act
+            Session moved = session.reschedule(later, later.plus(Duration.ofMinutes(60)), PROMOTION_CLOCK);
+
+            // Assert
+            assertThat(moved.startsAt()).isEqualTo(later);
+            assertThat(moved.endsAt()).isEqualTo(later.plus(Duration.ofMinutes(60)));
+            assertThat(moved.bookings()).isEqualTo(session.bookings());
+            assertThat(moved.occurrenceStartsAt()).contains(START);
+            assertThat(moved.isRescheduled()).isTrue();
+            assertThat(moved.isExtra()).isFalse();
+            assertThat(session.isRescheduled()).isFalse();
+        }
+
+        @Test
+        void aSessionThatStartedCannotMove() {
+            // Arrange
+            Session session = newSession(12);
+
+            // Act / Assert
+            assertThrows(SessionAlreadyStartedException.class, () -> session.reschedule(later, later.plusSeconds(3600), at(START)));
+            assertThat(session.acceptsReschedule(at(START))).isFalse();
+            assertThat(session.acceptsReschedule(PROMOTION_CLOCK)).isTrue();
+        }
+
+        @Test
+        void theNewTimeMustBeAhead() {
+            // Arrange
+            Session session = newSession(12);
+            Instant past = OPENS_AT;
+
+            // Act
+            InvalidFieldException refused = assertThrows(InvalidFieldException.class,
+                    () -> session.reschedule(past, past.plusSeconds(3600), PROMOTION_CLOCK));
+
+            // Assert
+            assertThat(refused.field()).isEqualTo("date");
+        }
+
+        @Test
+        void aCancelledSessionCannotMove() {
+            // Arrange
+            Session cancelled = sessionIn(SessionStatus.CANCELLED);
+
+            // Act / Assert
+            assertThrows(SessionNotScheduledException.class, () -> cancelled.reschedule(later, later.plusSeconds(3600), PROMOTION_CLOCK));
+        }
+
+        @Test
+        void aMovedSessionSurvivesBeingRebuiltFromStorage() {
+            // Arrange
+            Session moved = newSession(12).reschedule(later, later.plusSeconds(3600), PROMOTION_CLOCK);
+
+            // Act
+            Session rebuilt = SessionFactory.reconstitute(moved.id(), ASSOCIATION, GROUP, COACH, moved.startsAt(), moved.endsAt(),
+                    moved.occurrenceStartsAt().orElseThrow(), 12, SessionStatus.SCHEDULED, null, List.of(), 0L);
+
+            // Assert
+            assertThat(rebuilt.occurrenceStartsAt()).contains(START);
+            assertThat(rebuilt.isRescheduled()).isTrue();
+        }
+    }
+
+    @Nested
+    class FreeTime {
+        private Session other(Instant start, SessionStatus status, TrainingGroupId group) {
+            String reason = status == SessionStatus.CANCELLED ? "Hall closed" : null;
+            return SessionFactory.reconstitute(SessionId.generate(), ASSOCIATION, group, COACH, start, start.plus(Duration.ofMinutes(90)), 12,
+                    status, reason, List.of(), 0L);
+        }
+
+        @Test
+        void anOverlappingLiveSessionOfTheGroupClashes() {
+            // Arrange
+            Session session = newSession(12);
+            List<Session> group = List.of(other(START.plus(Duration.ofMinutes(60)), SessionStatus.SCHEDULED, GROUP));
+
+            // Act / Assert
+            assertThrows(SessionTimeTakenException.class, () -> session.requireFreeTimeAmong(group));
+        }
+
+        @Test
+        void aCancelledSessionStartingAtTheSameInstantStillClashes() {
+            // Arrange
+            Session session = newSession(12);
+            List<Session> group = List.of(other(START, SessionStatus.CANCELLED, GROUP));
+
+            // Act / Assert
+            assertThrows(SessionTimeTakenException.class, () -> session.requireFreeTimeAmong(group));
+        }
+
+        @Test
+        void touchingSessionsCancelledOverlapsOtherGroupsAndItselfAreFine() {
+            // Arrange
+            Session session = newSession(12);
+            List<Session> around = List.of(session, other(END, SessionStatus.SCHEDULED, GROUP),
+                    other(START.plus(Duration.ofMinutes(30)), SessionStatus.CANCELLED, GROUP),
+                    other(START, SessionStatus.SCHEDULED, TrainingGroupId.generate()));
+
+            // Act / Assert
+            assertDoesNotThrow(() -> session.requireFreeTimeAmong(around));
+        }
     }
 
     @Nested

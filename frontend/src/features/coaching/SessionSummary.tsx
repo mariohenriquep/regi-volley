@@ -1,3 +1,4 @@
+import { Badge } from '@/components/ui/badge';
 import { durationText } from '@/features/association/schedule';
 import { durationMinutes, formatTime } from '@/lib/lisbon';
 import { attendanceLine, type CoachingSession } from './model';
@@ -41,7 +42,11 @@ export function SessionSummary({
           </p>
           {venueName && <p className="text-sm text-muted-foreground">{venueName}</p>}
         </div>
-        <StatusBadge status={status} />
+        <div className="flex flex-wrap justify-end gap-1">
+          {session.extra && <Badge variant="outline">Extra</Badge>}
+          {session.rescheduled && <Badge variant="outline">Moved</Badge>}
+          <StatusBadge status={status} />
+        </div>
       </div>
       {status !== 'CANCELLED' && (
         <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">

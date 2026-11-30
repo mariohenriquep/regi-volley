@@ -31,6 +31,11 @@ export interface CoachingSession {
   canMarkAttendance: boolean;
   canCancel: boolean;
   canChangeCapacity: boolean;
+  canReschedule: boolean;
+  /** Added by hand, outside the weekly schedule. */
+  extra: boolean;
+  /** Moved from the time the weekly schedule gave it. */
+  rescheduled: boolean;
 }
 
 export function toCoachingSession(raw: Schemas['CoachingSessionResponse']): CoachingSession | null {
@@ -52,6 +57,9 @@ export function toCoachingSession(raw: Schemas['CoachingSessionResponse']): Coac
     canMarkAttendance: raw.canMarkAttendance === true,
     canCancel: raw.canCancel === true,
     canChangeCapacity: raw.canChangeCapacity === true,
+    canReschedule: raw.canReschedule === true,
+    extra: raw.extra === true,
+    rescheduled: raw.rescheduled === true,
   };
 }
 

@@ -1,9 +1,12 @@
 package com.regivolley.api.infrastructure.web.controller;
 
+import com.regivolley.api.application.command.AddExtraSessionCommand;
 import com.regivolley.api.application.command.ArchiveTrainingGroupCommand;
 import com.regivolley.api.application.command.CreateTrainingGroupCommand;
 import com.regivolley.api.application.command.EditTrainingGroupCommand;
 import com.regivolley.api.domain.model.entity.Association;
+import com.regivolley.api.domain.model.entity.Session;
+import com.regivolley.api.domain.factory.SessionFactory;
 import com.regivolley.api.domain.model.entity.Member;
 import com.regivolley.api.domain.model.entity.TrainingGroup;
 import com.regivolley.api.domain.model.entity.Venue;
@@ -160,5 +163,47 @@ class TrainingGroupControllerTest extends AbstractControllerWebTest {
         verify(archiveTrainingGroupUseCase).execute(command.capture());
         assertThat(command.getValue().groupId()).isEqualTo(group.id());
         assertThat(command.getValue().actor()).isEqualTo(expectedActor());
+    }
+
+    @Test
+    void addingAnExtraSessionIs201WithTheSessionAndPassesTheTimeAndSeats() throws Exception {
+        // Arrange
+        Session extra = SessionFactory.createExtra(group, java.time.Instant.parse("2026-10-24T09:00:00Z"),
+                java.time.Instant.parse("2026-10-24T10:00:00Z"), 18);
+        when(addExtraSessionUseCase.execute(any())).thenReturn(extra);
+
+        // Act
+        var result = authenticated(HttpMethod.POST, "/api/v1/training-groups/" + group.id() + "/sessions",
+                "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60,\"capacity\":18}");
+
+        // Assert
+        result.andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(extra.id().value().toString()))
+                .andExpect(jsonPath("$.capacity").value(18));
+        ArgumentCaptor<AddExtraSessionCommand> command = ArgumentCaptor.forClass(AddExtraSessionCommand.class);
+        verify(addExtraSessionUseCase).execute(command.capture());
+        assertThat(command.getValue().trainingGroupId()).isEqualTo(group.id());
+        assertThat(command.getValue().durationMinutes()).isEqualTo(60);
+        assertThat(command.getValue().capacity()).isEqualTo(18);
+        assertThat(command.getValue().actor()).isEqualTo(expectedActor());
+    }
+
+    @Test
+    void anExtraSessionWithoutSeatsUsesTheGroupsAndZeroSeatsIs400() throws Exception {
+        // Arrange
+        when(addExtraSessionUseCase.execute(any())).thenReturn(SessionFactory.createExtra(group,
+                java.time.Instant.parse("2026-10-24T09:00:00Z"), java.time.Instant.parse("2026-10-24T10:00:00Z"), null));
+        String path = "/api/v1/training-groups/" + group.id() + "/sessions";
+
+        // Act
+        var defaulted = authenticated(HttpMethod.POST, path, "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60}");
+        var zero = authenticated(HttpMethod.POST, path, "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60,\"capacity\":0}");
+
+        // Assert
+        defaulted.andExpect(status().isCreated());
+        zero.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields[0]").value("capacity"));
+        ArgumentCaptor<AddExtraSessionCommand> command = ArgumentCaptor.forClass(AddExtraSessionCommand.class);
+        verify(addExtraSessionUseCase).execute(command.capture());
+        assertThat(command.getValue().capacity()).isNull();
     }
 }
