@@ -2,6 +2,7 @@ package com.regivolley.api.infrastructure.web.controller;
 
 import com.regivolley.api.application.command.ActivateAccountCommand;
 import com.regivolley.api.application.command.LoginCommand;
+import com.regivolley.api.application.command.ChangePasswordCommand;
 import com.regivolley.api.application.command.LogoutAllCommand;
 import com.regivolley.api.application.command.LogoutCommand;
 import com.regivolley.api.application.command.RefreshSessionCommand;
@@ -9,6 +10,7 @@ import com.regivolley.api.application.command.RequestPasswordResetCommand;
 import com.regivolley.api.application.command.ResetPasswordCommand;
 import com.regivolley.api.application.result.SessionTokens;
 import com.regivolley.api.application.usecase.ActivateAccountUseCase;
+import com.regivolley.api.application.usecase.ChangePasswordUseCase;
 import com.regivolley.api.application.usecase.LoginUseCase;
 import com.regivolley.api.application.usecase.LogoutAllUseCase;
 import com.regivolley.api.application.usecase.LogoutUseCase;
@@ -20,6 +22,7 @@ import com.regivolley.api.infrastructure.security.CurrentActor;
 import com.regivolley.api.infrastructure.web.dto.AccessTokenResponse;
 import com.regivolley.api.infrastructure.web.dto.AcknowledgementResponse;
 import com.regivolley.api.infrastructure.web.dto.ActivateAccountRequest;
+import com.regivolley.api.infrastructure.web.dto.ChangePasswordRequest;
 import com.regivolley.api.infrastructure.web.dto.ForgotPasswordRequest;
 import com.regivolley.api.infrastructure.web.dto.LoginRequest;
 import com.regivolley.api.infrastructure.web.dto.ResetPasswordRequest;
@@ -46,7 +49,7 @@ import java.time.Clock;
  * token only in an HttpOnly cookie ({@link RefreshCookie}).
  *
  * <p>Public (no access token): login, refresh, logout, activate, password-reset-requests, password-resets. Authenticated:
- * logout-all.
+ * logout-all, password-change.
  */
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -59,11 +62,12 @@ public class AuthController {
     private final ActivateAccountUseCase activateAccount;
     private final RequestPasswordResetUseCase requestPasswordReset;
     private final ResetPasswordUseCase resetPassword;
+    private final ChangePasswordUseCase changePassword;
     private final Clock clock;
 
     public AuthController(LoginUseCase login, RefreshSessionUseCase refreshSession, LogoutUseCase logout, LogoutAllUseCase logoutAll,
                           ActivateAccountUseCase activateAccount, RequestPasswordResetUseCase requestPasswordReset,
-                          ResetPasswordUseCase resetPassword, Clock clock) {
+                          ResetPasswordUseCase resetPassword, ChangePasswordUseCase changePassword, Clock clock) {
         this.login = login;
         this.refreshSession = refreshSession;
         this.logout = logout;
@@ -71,6 +75,7 @@ public class AuthController {
         this.activateAccount = activateAccount;
         this.requestPasswordReset = requestPasswordReset;
         this.resetPassword = resetPassword;
+        this.changePassword = changePassword;
         this.clock = clock;
     }
 
@@ -115,6 +120,14 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void resetPassword(@Valid @RequestBody ResetPasswordRequest body) {
         resetPassword.execute(new ResetPasswordCommand(body.token(), body.password()));
+    }
+
+    /** Every other session ends; the caller gets a fresh access token and refresh cookie, so they stay signed in. */
+    @PostMapping("/password-change")
+    public ResponseEntity<AccessTokenResponse> changePassword(@CurrentActor AuthenticatedActor caller,
+                                                              @Valid @RequestBody ChangePasswordRequest body) {
+        return withSession(changePassword.execute(
+                new ChangePasswordCommand(caller.userId(), caller.actor(), body.currentPassword(), body.newPassword())));
     }
 
     private ResponseEntity<AccessTokenResponse> withSession(SessionTokens tokens) {

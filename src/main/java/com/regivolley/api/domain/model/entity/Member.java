@@ -186,6 +186,19 @@ public final class Member implements AggregateRoot {
         return copy(target, levelId, roles, levelChanges);
     }
 
+    /**
+     * The member corrects their own name and phone (RGPD right to rectification). The email stays: it is the sign-in identity,
+     * held by the account as well, and changing it needs the new mailbox proved first.
+     *
+     * @throws com.regivolley.api.domain.exception.InvalidFieldException if the name is blank or too long
+     * @throws MemberAnonymisedException                                 if the member was anonymised
+     */
+    public Member changeContact(String name, PhoneNumber phone) {
+        requireNotAnonymised();
+        ContactDetails changed = ContactDetails.of(name, contact.email(), phone);
+        return new Member(id, associationId, changed, consent, status, levelId, roles, levelChanges, joinedAt, anonymisedAt, version);
+    }
+
     /** @throws MemberAnonymisedException if the member was anonymised */
     public Member grantRole(MemberRole role) {
         Objects.requireNonNull(role, "role must not be null");

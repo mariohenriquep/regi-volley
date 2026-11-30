@@ -65,6 +65,7 @@ export function AuthProvider({ session, children }: { session: AuthSession; chil
       logout,
       logoutFailed,
       logoutAll: session.logoutAll,
+      changePassword: session.changePassword,
     }),
     [status, session, login, logout, logoutFailed],
   );

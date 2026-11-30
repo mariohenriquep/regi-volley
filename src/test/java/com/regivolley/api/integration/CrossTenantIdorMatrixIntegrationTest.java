@@ -154,7 +154,10 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             "POST /api/v1/venues", "creates in the caller's association; the name, address and courts are the only input",
             "GET /api/v1/me", "reads the caller's own ids",
             "PUT /api/v1/association", "changes the caller's own association; the path and body name no other",
-            "POST /api/v1/auth/logout-all", "acts on the caller's own account");
+            "POST /api/v1/auth/logout-all", "acts on the caller's own account",
+            "POST /api/v1/auth/password-change", "acts on the caller's own account",
+            "GET /api/v1/me/profile", "reads the caller's own member",
+            "PUT /api/v1/me/profile", "changes the caller's own member");
 
     @Autowired
     @Qualifier("requestMappingHandlerMapping")

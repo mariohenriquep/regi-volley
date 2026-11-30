@@ -14,6 +14,8 @@ export interface AuthContextValue {
   logoutFailed: boolean;
   /** Signs out on every device; rejects (and stays signed in) when the server did not confirm. */
   logoutAll: () => Promise<void>;
+  /** Changes the password; every other device is signed out and this one stays signed in. Rejects with an ApiError. */
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

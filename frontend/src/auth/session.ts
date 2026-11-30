@@ -40,6 +40,11 @@ export interface AuthSession {
   readonly logout: () => Promise<void>;
   /** Revokes every session of the account; signs out here only when the server confirmed (rejects otherwise). */
   readonly logoutAll: () => Promise<void>;
+  /**
+   * Changes the password with the current one as proof. The API ends every other session and answers with a fresh one,
+   * which this device keeps, so it stays signed in. Rejects with an {@link ApiError} (a 422 names the field at fault).
+   */
+  readonly changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
 }
 
 /** The part of the Web Locks API the refresh needs (`navigator.locks`). */
@@ -194,6 +199,15 @@ export function createAuthSession(options: AuthSessionOptions): AuthSession {
     logoutAll: async () => {
       await unwrap(api.POST('/api/v1/auth/logout-all'));
       signOut();
+    },
+    changePassword: async (currentPassword, newPassword) => {
+      const startedIn = epoch;
+      const token = await unwrap(
+        api.POST('/api/v1/auth/password-change', { body: { currentPassword, newPassword } }),
+      );
+      if (!token.accessToken) throw new Error('The password change carries no access token');
+      // Signed out meanwhile: the new session's cookie is set, but this tab stays signed out as the user asked.
+      if (epoch === startedIn) signIn(token.accessToken);
     },
   };
 }

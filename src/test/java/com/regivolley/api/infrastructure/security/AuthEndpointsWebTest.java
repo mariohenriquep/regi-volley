@@ -2,6 +2,8 @@ package com.regivolley.api.infrastructure.security;
 
 import com.regivolley.api.application.command.ActivateAccountCommand;
 import com.regivolley.api.application.command.LoginCommand;
+import com.regivolley.api.application.command.ChangePasswordCommand;
+import com.regivolley.api.application.command.Actor;
 import com.regivolley.api.application.command.LogoutAllCommand;
 import com.regivolley.api.application.command.LogoutCommand;
 import com.regivolley.api.application.command.RefreshSessionCommand;
@@ -465,6 +467,76 @@ class AuthEndpointsWebTest extends AbstractSecuredWebTest {
         result.andExpect(status().isNoContent());
         verify(logoutAllUseCase).execute(new LogoutAllCommand(userId));
         assertThat(result.andReturn().getResponse().getHeader(HttpHeaders.SET_COOKIE)).contains("Max-Age=0");
+    }
+
+    // ---- password change -----------------------------------------------------------------------------------------
+
+    @Test
+    void changingThePasswordNeedsAValidAccessToken() throws Exception {
+        // Arrange
+        MockHttpServletRequestBuilder anonymous = jsonPost("/api/v1/auth/password-change",
+                json("currentPassword", "a long passphrase", "newPassword", "a brand new passphrase"));
+
+        // Act
+        ResultActions result = mockMvc.perform(anonymous);
+
+        // Assert
+        result.andExpect(status().isUnauthorized());
+        verifyNoInteractions(changePasswordUseCase);
+    }
+
+    @Test
+    void changingThePasswordPassesTheCallersAccountAndReturnsAFreshSession() throws Exception {
+        // Arrange
+        when(changePasswordUseCase.execute(any(ChangePasswordCommand.class))).thenReturn(tokens("refresh-after-change"));
+        MockHttpServletRequestBuilder request = jsonPost("/api/v1/auth/password-change",
+                json("currentPassword", "a long passphrase", "newPassword", "a brand new passphrase"))
+                .header("Authorization", bearer());
+
+        // Act
+        ResultActions result = mockMvc.perform(request);
+
+        // Assert
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("refresh-after-change"))));
+        assertThat(result.andReturn().getResponse().getHeader(HttpHeaders.SET_COOKIE))
+                .startsWith(COOKIE + "=refresh-after-change;").contains("HttpOnly");
+        verify(changePasswordUseCase).execute(new ChangePasswordCommand(userId, new Actor(association.id(), member.id()),
+                "a long passphrase", "a brand new passphrase"));
+    }
+
+    @Test
+    void aWrongCurrentPasswordIs422OnThatFieldAndKeepsTheSession() throws Exception {
+        // Arrange
+        when(changePasswordUseCase.execute(any(ChangePasswordCommand.class)))
+                .thenThrow(new InvalidFieldException("currentPassword", "The current password is not correct"));
+        MockHttpServletRequestBuilder request = jsonPost("/api/v1/auth/password-change",
+                json("currentPassword", "wrong", "newPassword", "a brand new passphrase"))
+                .header("Authorization", bearer());
+
+        // Act
+        ResultActions result = mockMvc.perform(request);
+
+        // Assert
+        result.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.code").value("INVALID_FIELD"))
+                .andExpect(jsonPath("$.fields[0]").value("currentPassword"));
+        assertThat(result.andReturn().getResponse().getHeader(HttpHeaders.SET_COOKIE)).isNull();
+    }
+
+    @Test
+    void aMissingNewPasswordIsRefusedBeforeTheUseCase() throws Exception {
+        // Arrange
+        MockHttpServletRequestBuilder request = jsonPost("/api/v1/auth/password-change", json("currentPassword", "a long passphrase"))
+                .header("Authorization", bearer());
+
+        // Act
+        ResultActions result = mockMvc.perform(request);
+
+        // Assert
+        result.andExpect(status().isBadRequest());
+        verifyNoInteractions(changePasswordUseCase);
     }
 
     // ---- activation and reset ----------------------------------------------------------------------------------
