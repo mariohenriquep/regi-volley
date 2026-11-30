@@ -21,6 +21,7 @@ import com.regivolley.api.domain.exception.ShortNameNotFoundException;
 import com.regivolley.api.domain.exception.SubscriptionNotFoundException;
 import com.regivolley.api.domain.exception.TrainingGroupNotFoundException;
 import com.regivolley.api.domain.exception.VenueNotFoundException;
+import com.regivolley.api.domain.exception.EventNotFoundException;
 import com.regivolley.api.application.exception.InvalidCredentialsException;
 import com.regivolley.api.application.exception.InvalidLinkException;
 import com.regivolley.api.application.exception.InvalidRefreshTokenException;
@@ -91,6 +92,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler({
             AssociationNotFoundException.class,
             BookingNotFoundException.class,
+            EventNotFoundException.class,
             JoinRequestNotFoundException.class,
             LevelNotFoundException.class,
             MemberNotFoundException.class,

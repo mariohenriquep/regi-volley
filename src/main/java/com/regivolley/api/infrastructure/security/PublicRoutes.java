@@ -29,6 +29,7 @@ public final class PublicRoutes {
             new Route(HttpMethod.POST, "/api/v1/public/associations"),
             new Route(HttpMethod.GET, "/api/v1/public/associations/{shortName}"),
             new Route(HttpMethod.POST, "/api/v1/public/associations/{shortName}/join-requests"),
+            new Route(HttpMethod.GET, "/api/v1/public/events"),
             new Route(HttpMethod.POST, "/api/v1/auth/login"),
             new Route(HttpMethod.POST, "/api/v1/auth/refresh"),
             new Route(HttpMethod.POST, "/api/v1/auth/logout"),

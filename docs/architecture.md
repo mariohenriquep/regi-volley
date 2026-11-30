@@ -271,6 +271,12 @@ anything but public pages (US-24/26, resolved by the association's unique short 
 Each persistence adapter test includes an isolation case: data from association A is never
 returned when querying as association B.
 
+**The public list of events (US-26)** is the one business read that spans associations by design: `EventRepository.findListedBetween`
+returns events of every association (or of one, chosen by its public short name), filtered by time and district. It returns only
+what an event publishes (title, time, place, district, description, sign-up link or email, status), never a person, and
+`ListPublicEventsService` adds only the organiser's name and short name. Every other event read and every write is scoped by
+`association_id` like the rest, and `EventRepositoryAdapterTest` carries the isolation case.
+
 **The one exception: the credential tables.** `app_user` is a *person's* identity, not tenant business data, and one person
 may later belong to several associations, so it has no `association_id`. Neither have the tables that hang off the account
 (`refresh_token`, `email_link`); every association-bound fact lives in `membership(user_id, association_id, member_id, ...)`,
@@ -646,6 +652,8 @@ errors are the one `ApiError` body (section 11). Lists return a JSON array.
 | Method and path | Auth | Use case |
 |---|---|---|
 | `GET /public/associations/{shortName}` | public | `GetPublicAssociation` (US-24): name, locality, contact email, levels, active groups with schedule and venue, venues; no ids, no person |
+| `GET /public/events?from=&to=&district=&association=` | public | `ListPublicEvents` (US-26): events of every association that have not ended, starting by the end of Lisbon day `to`, from `from` (today and 90 days when absent, at most a year, 422 on `to` otherwise), in one `district` (a `District` code, 422 otherwise) and/or of one association (short name, 404 if unknown); at most 200, soonest first, cancelled ones included and marked. Each with `associationName` and `associationShortName`. Rate-limited like the public page |
+| `GET /events`, `POST /events`, `PUT /events/{eventId}`, `POST /events/{eventId}/cancellation` | admin | `ListEvents`, `PublishEvent`, `EditEvent`, `CancelEvent` (US-25): `title`, Lisbon `date`, `startTime`, `endTime` (at or before the start means the next day; at most 24 h), `location`, `district`, optional `description`, and exactly one of `registrationLink` (an absolute `http(s)` address) and `registrationEmail` (422 on `registration` otherwise). An event must start in the future; once cancelled or over it cannot change (422). Cancelling again answers the cancelled event |
 | `POST /public/associations` | public | `RegisterAssociation` (US-01): `201 {"shortName"}` only, whatever the founder's email already was |
 | `POST /public/associations/{shortName}/join-requests` | public | `SubmitJoinRequest` (US-05): `202 {"status":"RECEIVED"}` for new / already a member / pending (D-14); an input refusal (consent, contact data, policy version) is the same 400 / 422 for all three; 429 over 3 a day per (association, email) |
 | `POST /auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/activate`, `/auth/password-reset-requests`, `/auth/password-resets` | public | credentials (section 11) |
@@ -833,7 +841,8 @@ body.
 
 | Route | Screen | API |
 |---|---|---|
-| `/a/:shortName` | the association's public page: contact, levels (lowest first), groups with the Lisbon weekly schedule, venues; 404 is a friendly page; "Want to try it?" | `GET /public/associations/{shortName}` |
+| `/a/:shortName` | the association's public page: contact, levels (lowest first), groups with the Lisbon weekly schedule, its upcoming events, venues; 404 is a friendly page; "Want to try it?" | `GET /public/associations/{shortName}`, `GET /public/events?association=` |
+| `/events` | the events of every association, by district and days (`?district=&from=&to=`), each with its organiser (linking its page) and a sign-up link or email; linked from the header for visitors and from the footer | `GET /public/events` |
 | `/a/:shortName/join` | join request (name, email, phone, RGPD consent); a 202 always shows "If this email can join, the association will review your request" | `POST .../join-requests` |
 | `/register` | register an association: live preview of the public address, levels (add, remove, reorder; the first is the entry level), founder, consent; 201 shows "Check your email to activate your account" | `POST /public/associations` |
 | `/login` | sign in, with links to `/forgot-password` and `/register` | `POST /auth/login` |
@@ -1017,6 +1026,7 @@ and an *Account* menu (*Sign out*, *Sign out on all devices*) to signed-in membe
 
 | Route | Screen | API |
 |---|---|---|
+| `/admin/events` | the association's events, upcoming then past; *Publish event*, *Edit*, *Cancel event* (asks first) | `GET /events`, `POST /events`, `PUT /events/{id}`, `POST .../cancellation` |
 | `/admin/payments` | the subscriptions in one payment status (`?status=PENDING` by default, `OVERDUE`, `PAID`): member, plan, dates, price; each row opens its subscription; *Download CSV* | `GET /subscriptions?paymentStatus=`, `GET /subscriptions/export?paymentStatus=`, `GET /plans` (plan names) |
 | `/admin/subscriptions/:subscriptionId` | the balance (price, paid, still due, status) and every payment and reversal oldest first (amount, day, method, who recorded it and when); *Record payment*, *Reverse* per payment, *Mark as overdue* | `GET` / `POST /subscriptions/{id}/payments`, `POST /payments/{id}/reversal`, `POST /subscriptions/{id}/overdue-marking` |
 | `/admin/members/:memberId` | *Assign plan*: plan (with its terms and price) and first day (today in Lisbon by default) | `GET /plans`, `POST /members/{id}/subscriptions` |

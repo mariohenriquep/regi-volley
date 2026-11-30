@@ -63,6 +63,7 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
     private static final String LEVEL = "{\"levelId\":\"" + ID + "\"}";
     private static final String NAME = "{\"name\":\"Name\"}";
     private static final String VENUE = "{\"name\":\"Pavilion\",\"address\":\"Rua A\",\"courts\":2}";
+    private static final String EVENT = "{\"title\":\"Tournament\",\"date\":\"2026-11-14\",\"startTime\":\"10:00\",\"endTime\":\"18:00\",\"location\":\"Hall\",\"district\":\"LISBOA\",\"registrationLink\":\"https://example.org/t\"}";
     private static final String SCHEDULE = "\"schedule\":[{\"dayOfWeek\":\"WEDNESDAY\",\"startTime\":\"20:00\",\"durationMinutes\":90}]";
     private static final String GROUP = "{\"name\":\"G\",\"acceptedLevelIds\":[\"" + ID + "\"],\"venueId\":\"" + ID + "\"," + SCHEDULE
             + ",\"capacity\":12,\"coachId\":\"" + ID + "\"}";
@@ -94,6 +95,10 @@ class EndpointErrorMappingWebTest extends AbstractSecuredWebTest {
                         + "\"contactEmail\":\"a@b.co\",\"bookingWindowDays\":7,\"freeCancellationHours\":6,\"noShowLimit\":3,"
                         + "\"sessionGenerationWeeks\":4}", t -> t.updateAssociationSettingsUseCase),
                 endpoint("GET /api/v1/venues", "/api/v1/venues", null, t -> t.listVenuesUseCase),
+                endpoint("GET /api/v1/events", "/api/v1/events", null, t -> t.listEventsUseCase),
+                endpoint("POST /api/v1/events", "/api/v1/events", EVENT, t -> t.publishEventUseCase),
+                endpoint("PUT /api/v1/events/{eventId}", "/api/v1/events/" + ID, EVENT, t -> t.editEventUseCase),
+                endpoint("POST /api/v1/events/{eventId}/cancellation", "/api/v1/events/" + ID + "/cancellation", null, t -> t.cancelEventUseCase),
                 endpoint("GET /api/v1/training-groups", "/api/v1/training-groups?includeArchived=true", null, t -> t.listTrainingGroupsUseCase),
                 endpoint("GET /api/v1/plans", "/api/v1/plans", null, t -> t.listPlansUseCase),
                 endpoint("GET /api/v1/members", "/api/v1/members?status=ACTIVE&q=rita", null, t -> t.listMembersUseCase),

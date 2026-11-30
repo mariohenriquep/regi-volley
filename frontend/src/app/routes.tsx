@@ -85,6 +85,13 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'admin/events',
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/events/EventsAdminPage'))
+                    .EventsAdminPage,
+                }),
+              },
+              {
                 path: 'admin/payments',
                 lazy: async () => ({
                   Component: (await import('@/features/admin/payments/PaymentsPage')).PaymentsPage,
@@ -186,6 +193,12 @@ export const routes: RouteObject[] = [
             path: 'a/:shortName/join',
             lazy: async () => ({
               Component: (await import('@/features/association/JoinPage')).JoinPage,
+            }),
+          },
+          {
+            path: 'events',
+            lazy: async () => ({
+              Component: (await import('@/features/events/EventsPage')).EventsPage,
             }),
           },
           {

@@ -4,6 +4,7 @@ import {
   EuroIcon,
   ChevronRightIcon,
   LayersIcon,
+  PartyPopperIcon,
   SettingsIcon,
   TicketIcon,
   UserCheckIcon,
@@ -39,6 +40,12 @@ const SCREENS: {
     title: 'Payments',
     hint: 'Who has paid, who is overdue; record payments, export CSV.',
     icon: EuroIcon,
+  },
+  {
+    to: '/admin/events',
+    title: 'Events',
+    hint: 'Publish tournaments and get-togethers in the public list.',
+    icon: PartyPopperIcon,
   },
   {
     to: '/admin/settings',
