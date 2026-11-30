@@ -1,3 +1,8 @@
+import type { Widen } from './widen';
+import { accountEn } from './sections/account';
+import { publicEn } from './sections/public';
+import { memberEn } from './sections/member';
+
 /**
  * The English texts: the source catalogue. Plain strings, or functions where a text carries a value (counts take care
  * of their own plural). `pt.ts` must match this shape exactly; TypeScript fails the build when a key is missing.
@@ -72,6 +77,9 @@ export const en = {
     fieldNotValid: 'Check this field.',
     someNotValid: 'Some of the information is not valid. Check it and try again.',
   },
+  ...memberEn,
+  ...accountEn,
+  ...publicEn,
   form: {
     checkTheFollowing: 'Please check the following:',
   },
@@ -79,9 +87,3 @@ export const en = {
 
 /** The shape every language provides: the English catalogue with its strings widened to `string`. */
 export type Catalog = Widen<typeof en>;
-
-type Widen<T> = T extends string
-  ? string
-  : T extends (...args: infer A) => string
-    ? (...args: A) => string
-    : { [K in keyof T]: Widen<T[K]> };

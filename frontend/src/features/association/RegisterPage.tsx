@@ -20,6 +20,7 @@ import { Label } from '@/components/ui/label';
 import { EMAIL_SHAPE } from '@/lib/email';
 import { POLICY_VERSION } from '@/lib/privacy';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { t } from '@/i18n';
 
 /** Limits of the API's request (docs/api/openapi.json): the inputs stop there, the API stays the authority. */
 const MAX = {
@@ -33,18 +34,19 @@ const MAX = {
   levels: 20,
 } as const;
 
-const LABELS: Record<string, string> = {
-  name: 'Association name',
-  shortName: 'Short name',
-  nif: 'NIF',
-  locality: 'Locality',
-  contactEmail: 'Contact email',
-  levels: 'Levels',
-  founderName: 'Your name',
-  founderEmail: 'Your email',
-  founderPhone: 'Your phone',
-  consent: 'Consent',
-};
+/** Read when rendering, so the summary follows the active language. */
+const labels = (): Record<string, string> => ({
+  name: t.register.name,
+  shortName: t.register.shortName,
+  nif: t.register.nif,
+  locality: t.register.locality,
+  contactEmail: t.register.contactEmail,
+  levels: t.register.levels,
+  founderName: t.register.founderName,
+  founderEmail: t.register.founderEmail,
+  founderPhone: t.register.founderPhone,
+  consent: t.register.consent,
+});
 
 /** The API names a field by the request property (400) or by the rule's label (422): both meet here. */
 const FIELD_MAP: FieldMap = {
@@ -74,7 +76,7 @@ const previewOf = (shortName: string) => shortName.trim().toLowerCase();
 /** Register an association (US-01): the founder becomes its first administrator once they activate their account. */
 export function RegisterPage() {
   const { publicApi } = useAuth();
-  usePageTitle('Register an association');
+  usePageTitle(t.register.title);
 
   const [values, setValues] = useState({
     name: '',
@@ -126,25 +128,22 @@ export function RegisterPage() {
   if (register.isSuccess) {
     const publicPage = register.data.shortName;
     return (
-      <Confirmation title="Check your email to activate your account">
-        <p>
-          We sent an activation link to the founder&apos;s email address. Open it to choose a
-          password and sign in.
-        </p>
+      <Confirmation title={t.register.doneTitle}>
+        <p>{t.register.doneBody}</p>
         {publicPage && (
           <p>
-            Meanwhile,{' '}
+            {t.register.meanwhile}{' '}
             <Link
               to={`/a/${encodeURIComponent(publicPage)}`}
               className="text-primary underline underline-offset-4"
             >
-              your public page
+              {t.register.yourPublicPage}
             </Link>{' '}
-            is already online.
+            {t.register.isOnline}
           </p>
         )}
         <Link to="/login" className="w-fit text-primary underline underline-offset-4">
-          Sign in
+          {t.register.signIn}
         </Link>
       </Confirmation>
     );
@@ -173,20 +172,19 @@ export function RegisterPage() {
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const missing: Record<string, string> = {};
-    if (!values.name.trim()) missing.name = 'Enter the association name';
-    if (!values.shortName.trim()) missing.shortName = 'Enter a short name';
-    if (!values.locality.trim()) missing.locality = 'Enter the locality';
-    if (!values.contactEmail.trim()) missing.contactEmail = 'Enter a contact email address';
+    if (!values.name.trim()) missing.name = t.register.enterName;
+    if (!values.shortName.trim()) missing.shortName = t.register.enterShortName;
+    if (!values.locality.trim()) missing.locality = t.register.enterLocality;
+    if (!values.contactEmail.trim()) missing.contactEmail = t.register.enterContactEmail;
     else if (!EMAIL_SHAPE.test(values.contactEmail.trim()))
-      missing.contactEmail = 'Enter a valid email address';
-    if (levels.some((level) => !level.name.trim()))
-      missing.levels = 'Give every level a name, or remove the empty ones';
-    if (!values.founderName.trim()) missing.founderName = 'Enter your name';
-    if (!values.founderEmail.trim()) missing.founderEmail = 'Enter your email address';
+      missing.contactEmail = t.register.enterValidEmail;
+    if (levels.some((level) => !level.name.trim())) missing.levels = t.register.nameEveryLevel;
+    if (!values.founderName.trim()) missing.founderName = t.register.enterYourName;
+    if (!values.founderEmail.trim()) missing.founderEmail = t.register.enterYourEmail;
     else if (!EMAIL_SHAPE.test(values.founderEmail.trim()))
-      missing.founderEmail = 'Enter a valid email address';
-    if (!values.founderPhone.trim()) missing.founderPhone = 'Enter your phone number';
-    if (!consent) missing.consent = 'Accept the privacy policy to register';
+      missing.founderEmail = t.register.enterValidEmail;
+    if (!values.founderPhone.trim()) missing.founderPhone = t.register.enterYourPhone;
+    if (!consent) missing.consent = t.register.acceptPolicy;
     if (Object.keys(missing).length > 0) {
       setProblems(fromClient(missing));
       return;
@@ -200,18 +198,15 @@ export function RegisterPage() {
   return (
     <section className="grid gap-4">
       <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold">Register an association</h1>
-        <p>
-          You become its first administrator once you activate your account from the email we send
-          you.
-        </p>
+        <h1 className="text-2xl font-semibold">{t.register.title}</h1>
+        <p>{t.register.intro}</p>
       </div>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={LABELS} />
+        <ErrorSummary problems={problems} labels={labels()} />
 
         <TextField
           id="name"
-          label="Association name"
+          label={t.register.name}
           autoComplete="organization"
           maxLength={MAX.name}
           required
@@ -221,7 +216,7 @@ export function RegisterPage() {
         />
         <TextField
           id="shortName"
-          label="Short name"
+          label={t.register.shortName}
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
@@ -229,16 +224,12 @@ export function RegisterPage() {
           required
           value={values.shortName}
           onChange={set('shortName')}
-          hint={
-            preview
-              ? `${window.location.origin}/a/${preview}`
-              : 'Lowercase letters, digits and hyphens. It becomes the address of your public page.'
-          }
+          hint={preview ? `${window.location.origin}/a/${preview}` : t.register.shortNameHint}
           error={problems?.fields.shortName}
         />
         <TextField
           id="nif"
-          label="NIF (optional)"
+          label={t.register.nifOptional}
           inputMode="numeric"
           maxLength={MAX.nif}
           value={values.nif}
@@ -247,7 +238,7 @@ export function RegisterPage() {
         />
         <TextField
           id="locality"
-          label="Locality"
+          label={t.register.locality}
           autoComplete="address-level2"
           maxLength={MAX.locality}
           required
@@ -257,13 +248,13 @@ export function RegisterPage() {
         />
         <TextField
           id="contactEmail"
-          label="Contact email"
+          label={t.register.contactEmail}
           type="email"
           maxLength={MAX.email}
           required
           value={values.contactEmail}
           onChange={set('contactEmail')}
-          hint="This address is shown publicly on your association's page."
+          hint={t.register.contactEmailHint}
           error={problems?.fields.contactEmail}
         />
 
@@ -273,14 +264,13 @@ export function RegisterPage() {
           aria-describedby="levels-hint"
           className="grid gap-3 outline-none"
         >
-          <legend className="mb-1 text-sm font-medium">Levels</legend>
+          <legend className="mb-1 text-sm font-medium">{t.register.levels}</legend>
           <p id="levels-hint" className="text-sm text-muted-foreground">
-            List the levels from the lowest to the highest. The first level is the entry level: new
-            members start there.
+            {t.register.levelsHint}
           </p>
           {levels.map((level, index) => (
             <div key={level.key} className="grid gap-2">
-              <Label htmlFor={`level-${String(level.key)}`}>{`Level ${String(index + 1)}`}</Label>
+              <Label htmlFor={`level-${String(level.key)}`}>{t.register.level(index + 1)}</Label>
               <div className="flex items-center gap-1">
                 <Input
                   id={`level-${String(level.key)}`}
@@ -300,7 +290,7 @@ export function RegisterPage() {
                   variant="outline"
                   size="icon"
                   className="size-10"
-                  aria-label={`Move level ${String(index + 1)} up`}
+                  aria-label={t.register.moveUp(index + 1)}
                   disabled={index === 0}
                   onClick={() => {
                     moveLevel(index, -1);
@@ -313,7 +303,7 @@ export function RegisterPage() {
                   variant="outline"
                   size="icon"
                   className="size-10"
-                  aria-label={`Move level ${String(index + 1)} down`}
+                  aria-label={t.register.moveDown(index + 1)}
                   disabled={index === levels.length - 1}
                   onClick={() => {
                     moveLevel(index, 1);
@@ -326,7 +316,7 @@ export function RegisterPage() {
                   variant="outline"
                   size="icon"
                   className="size-10"
-                  aria-label={`Remove level ${String(index + 1)}`}
+                  aria-label={t.register.remove(index + 1)}
                   disabled={levels.length === 1}
                   onClick={() => {
                     setLevels((current) => current.filter((item) => item.key !== level.key));
@@ -346,14 +336,14 @@ export function RegisterPage() {
             disabled={levels.length >= MAX.levels}
             onClick={addLevel}
           >
-            <Plus aria-hidden="true" /> Add level
+            <Plus aria-hidden="true" /> {t.register.addLevel}
           </Button>
         </fieldset>
 
-        <h2 className="mt-2 text-lg font-semibold">About you</h2>
+        <h2 className="mt-2 text-lg font-semibold">{t.register.aboutYou}</h2>
         <TextField
           id="founderName"
-          label="Your name"
+          label={t.register.founderName}
           autoComplete="name"
           maxLength={MAX.name}
           required
@@ -363,19 +353,19 @@ export function RegisterPage() {
         />
         <TextField
           id="founderEmail"
-          label="Your email"
+          label={t.register.founderEmail}
           type="email"
           autoComplete="email"
           maxLength={MAX.email}
           required
           value={values.founderEmail}
           onChange={set('founderEmail')}
-          hint="We send the activation link here."
+          hint={t.register.founderEmailHint}
           error={problems?.fields.founderEmail}
         />
         <TextField
           id="founderPhone"
-          label="Your phone"
+          label={t.register.founderPhone}
           type="tel"
           autoComplete="tel"
           maxLength={MAX.phone}
@@ -390,15 +380,15 @@ export function RegisterPage() {
           checked={consent}
           onChange={setConsent}
           error={problems?.fields.consent}
-          purpose="to run the association and contact me about it"
+          purpose={t.register.consentPurpose}
         />
         <Button type="submit" size="lg" className="h-11" disabled={register.isPending}>
-          {register.isPending ? 'Registering…' : 'Register'}
+          {register.isPending ? t.register.submitting : t.register.submit}
         </Button>
         <p className="text-sm">
-          Already registered?{' '}
+          {t.register.alreadyRegistered}{' '}
           <Link to="/login" className="text-primary underline underline-offset-4">
-            Sign in
+            {t.register.signIn}
           </Link>
         </p>
       </form>

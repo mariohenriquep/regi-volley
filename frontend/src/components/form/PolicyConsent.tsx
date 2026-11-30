@@ -1,6 +1,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { POLICY_VERSION } from '@/lib/privacy';
+import { t } from '@/i18n';
 
 /**
  * The RGPD consent checkbox (US-01, US-05): names the policy version being accepted. The policy opens in a new tab, so
@@ -35,16 +36,16 @@ export function PolicyConsent({
           className="mt-0.5"
         />
         <Label htmlFor={id} className="block text-sm leading-snug font-normal">
-          I agree that my personal data is processed {purpose}, as described in the{' '}
+          {t.consent.before(purpose)}{' '}
           <a
             href="/privacy"
             target="_blank"
             rel="noopener"
             className="text-primary underline underline-offset-4"
           >
-            privacy policy
+            {t.consent.policy}
           </a>{' '}
-          (version {POLICY_VERSION}).
+          {t.consent.after(POLICY_VERSION)}
         </Label>
       </div>
       {error && (

@@ -1,6 +1,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { QueryState } from '@/components/QueryState';
+import { labelOf, t } from '@/i18n';
 import { dayHeading, formatTime, lisbonDay } from '@/lib/lisbon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { History } from './entries';
@@ -8,22 +9,22 @@ import { useHistory } from './useHistory';
 
 type Variant = 'success' | 'warning' | 'destructive' | 'secondary';
 
-/** A Map, not an object: the status is the API's text, and `STATUS['constructor']` must not find anything. */
-const STATUS = new Map<string, { label: string; variant: Variant }>([
-  ['ATTENDED', { label: 'Attended', variant: 'success' }],
-  ['NO_SHOW', { label: 'No-show', variant: 'destructive' }],
-  ['CONFIRMED', { label: 'Confirmed', variant: 'secondary' }],
-  ['WAITLISTED', { label: 'Waitlisted', variant: 'warning' }],
+/** A Map, not an object: the status is the API's text, and `VARIANT['constructor']` must not find anything. */
+const VARIANT = new Map<string, Variant>([
+  ['ATTENDED', 'success'],
+  ['NO_SHOW', 'destructive'],
+  ['CONFIRMED', 'secondary'],
+  ['WAITLISTED', 'warning'],
 ]);
 
 /** My history (US-18): the last three months, newest first as the API sends them, and the no-show warning (RN-11). */
 export function MyHistoryPage() {
-  usePageTitle('History');
+  usePageTitle(t.history.title);
   const history = useHistory();
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">History</h1>
-      <QueryState query={history} loadingLabel="Loading your history">
+      <h1 className="text-2xl font-semibold">{t.history.title}</h1>
+      <QueryState query={history} loadingLabel={t.history.loading}>
         {(data) => <Entries history={data} />}
       </QueryState>
     </section>
@@ -36,27 +37,28 @@ function Entries({ history }: { history: History }) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        {noShowsThisMonth} of {noShowLimit} no-shows this month
+        {t.history.noShowsThisMonth(noShowsThisMonth, noShowLimit)}
       </p>
       {nearLimit && (
         <Alert variant="destructive">
           <AlertDescription>
             {reached
-              ? `You've reached this month's no-show limit (${String(noShowsThisMonth)} of ${String(noShowLimit)}).`
-              : `You're close to this month's no-show limit (${String(noShowsThisMonth)} of ${String(noShowLimit)}).`}{' '}
-            Please cancel in time when you cannot come.
+              ? t.history.limitReached(noShowsThisMonth, noShowLimit)
+              : t.history.limitNear(noShowsThisMonth, noShowLimit)}{' '}
+            {t.history.cancelInTime}
           </AlertDescription>
         </Alert>
       )}
       {entries.length === 0 ? (
         <div className="grid gap-1 py-8 text-center">
-          <p className="font-medium">No sessions in the last 3 months</p>
-          <p className="text-sm text-muted-foreground">Sessions you book will show up here.</p>
+          <p className="font-medium">{t.history.none}</p>
+          <p className="text-sm text-muted-foreground">{t.history.noneHint}</p>
         </div>
       ) : (
         <ul className="grid gap-3">
           {entries.map((entry) => {
-            const status = STATUS.get(entry.status);
+            const variant = VARIANT.get(entry.status);
+            const label = labelOf(t.history.status, entry.status);
             return (
               <li
                 key={entry.bookingId}
@@ -72,9 +74,7 @@ function Entries({ history }: { history: History }) {
                     <p className="text-sm text-muted-foreground">{entry.venueName}</p>
                   )}
                 </div>
-                <Badge variant={status?.variant ?? 'secondary'}>
-                  {status?.label ?? entry.status}
-                </Badge>
+                <Badge variant={variant ?? 'secondary'}>{label ?? entry.status}</Badge>
               </li>
             );
           })}

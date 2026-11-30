@@ -10,8 +10,9 @@ import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
 import { EMAIL_SHAPE } from '@/lib/email';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { t } from '@/i18n';
 
-const LABELS = { email: 'Email' };
+const labels = () => ({ email: t.forgot.email });
 const FIELD_MAP = { email: 'email' };
 
 /**
@@ -20,7 +21,7 @@ const FIELD_MAP = { email: 'email' };
  */
 export function ForgotPasswordPage() {
   const { publicApi } = useAuth();
-  usePageTitle('Forgot password');
+  usePageTitle(t.forgot.pageTitle);
   const [email, setEmail] = useState('');
   const [problems, setProblems] = useState<FormProblems | null>(null);
 
@@ -36,11 +37,11 @@ export function ForgotPasswordPage() {
 
   if (request.isSuccess) {
     return (
-      <Confirmation title="Check your email">
-        <p>If an account exists for this email, we have sent a link to reset the password.</p>
-        <p>The link works once and expires after 30 minutes.</p>
+      <Confirmation title={t.forgot.sentTitle}>
+        <p>{t.forgot.sentBody}</p>
+        <p>{t.forgot.sentExpiry}</p>
         <Link to="/login" className="w-fit text-primary underline underline-offset-4">
-          Back to sign in
+          {t.forgot.backToSignIn}
         </Link>
       </Confirmation>
     );
@@ -49,7 +50,7 @@ export function ForgotPasswordPage() {
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!EMAIL_SHAPE.test(email.trim())) {
-      setProblems(fromClient({ email: 'Enter a valid email address' }));
+      setProblems(fromClient({ email: t.forgot.enterValidEmail }));
       return;
     }
     setProblems(null);
@@ -58,13 +59,13 @@ export function ForgotPasswordPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Forgot your password?</h1>
-      <p>Enter your email address and we will send you a link to choose a new one.</p>
+      <h1 className="text-2xl font-semibold">{t.forgot.title}</h1>
+      <p>{t.forgot.intro}</p>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={LABELS} />
+        <ErrorSummary problems={problems} labels={labels()} />
         <TextField
           id="email"
-          label="Email"
+          label={t.forgot.email}
           type="email"
           autoComplete="username"
           maxLength={254}
@@ -76,10 +77,10 @@ export function ForgotPasswordPage() {
           error={problems?.fields.email}
         />
         <Button type="submit" size="lg" className="h-11" disabled={request.isPending}>
-          {request.isPending ? 'Sending…' : 'Send reset link'}
+          {request.isPending ? t.forgot.sending : t.forgot.send}
         </Button>
         <Link to="/login" className="w-fit text-sm text-primary underline underline-offset-4">
-          Back to sign in
+          {t.forgot.backToSignIn}
         </Link>
       </form>
     </section>

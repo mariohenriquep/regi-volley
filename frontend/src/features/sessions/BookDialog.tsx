@@ -16,6 +16,7 @@ import { dayHeading, formatTime, lisbonDay } from '@/lib/lisbon';
 import { adviceFor } from './bookingAdvice';
 import type { Session } from './model';
 import { type Placed, useBookSession } from './useSessionMutations';
+import { t } from '@/i18n';
 
 /**
  * Tap 2 of the two-tap booking. A single tap was rejected on purpose: a list that scrolls under a thumb books by
@@ -82,7 +83,7 @@ function BookSheet({
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <DialogHeader>
-        <DialogTitle>Book this session?</DialogTitle>
+        <DialogTitle>{t.sessions.bookTitle}</DialogTitle>
         <DialogDescription>
           <span className="block font-medium text-foreground">{session.groupName}</span>
           <span className="block">
@@ -93,9 +94,7 @@ function BookSheet({
       </DialogHeader>
 
       <div className="grid gap-2 text-sm">
-        {full && (
-          <p>This session is full. You&apos;ll join the waitlist and move up if a seat frees up.</p>
-        )}
+        {full && <p>{t.sessions.fullJoinWaitlist}</p>}
         {credit && <p>{credit}</p>}
         {book.error && (
           <>
@@ -105,7 +104,7 @@ function BookSheet({
                 {advice.text}{' '}
                 {advice.planLink && (
                   <Link to="/me/plan" className="text-primary underline underline-offset-4">
-                    See my plan
+                    {t.sessions.seeMyPlan}
                   </Link>
                 )}
               </p>
@@ -116,7 +115,7 @@ function BookSheet({
 
       <DialogFooter>
         <Button variant="outline" size="lg" className="h-11" onClick={onClose}>
-          Not now
+          {t.sessions.notNow}
         </Button>
         <Button
           ref={confirm}
@@ -131,7 +130,7 @@ function BookSheet({
             });
           }}
         >
-          {book.isPending ? 'Booking…' : 'Confirm booking'}
+          {book.isPending ? t.sessions.booking : t.sessions.confirmBooking}
         </Button>
       </DialogFooter>
     </DialogContent>

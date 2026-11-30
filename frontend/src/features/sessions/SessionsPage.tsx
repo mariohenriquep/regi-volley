@@ -14,6 +14,7 @@ import { groupByDay, resolveWeek, type Session } from './model';
 import { Notice } from './Notice';
 import { SessionCard } from './SessionCard';
 import { useWeek } from './useWeek';
+import { t } from '@/i18n';
 
 /** The API lists sessions the schedule has generated (four weeks by default); a week further out is simply empty. */
 const MAX_WEEKS_AHEAD = 8;
@@ -25,7 +26,7 @@ interface NoticeContent {
 
 /** Home: this week's sessions, book in two taps, cancel (US-13, US-14, US-15). */
 export function SessionsPage() {
-  usePageTitle('Sessions');
+  usePageTitle(t.sessions.title);
   const today = useLisbonToday();
   const [params, setParams] = useSearchParams();
   const thisWeek = mondayOf(today);
@@ -62,14 +63,14 @@ export function SessionsPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Sessions</h1>
+      <h1 className="text-2xl font-semibold">{t.sessions.title}</h1>
 
-      <nav aria-label="Week" className="flex items-center justify-between gap-2">
+      <nav aria-label={t.sessions.week} className="flex items-center justify-between gap-2">
         <Button
           variant="outline"
           size="icon-lg"
           className="size-11"
-          aria-label="Previous week"
+          aria-label={t.sessions.previousWeek}
           disabled={week <= thisWeek}
           onClick={() => {
             goToWeek(addDays(week, -7));
@@ -78,14 +79,14 @@ export function SessionsPage() {
           <ChevronLeftIcon aria-hidden="true" />
         </Button>
         <p className="text-center text-sm font-medium" aria-live="polite">
-          {week === thisWeek ? 'This week · ' : ''}
+          {week === thisWeek ? t.sessions.thisWeek : ''}
           {weekRange(week)}
         </p>
         <Button
           variant="outline"
           size="icon-lg"
           className="size-11"
-          aria-label="Next week"
+          aria-label={t.sessions.nextWeek}
           disabled={week >= lastWeek}
           onClick={() => {
             goToWeek(addDays(week, 7));
@@ -118,14 +119,14 @@ export function SessionsPage() {
               void sessions.refetch();
             }}
           >
-            Try again
+            {t.common.tryAgain}
           </Button>
         </div>
       )}
       {sessions.data?.length === 0 && (
         <div className="grid gap-1 py-8 text-center">
-          <p className="font-medium">No sessions this week</p>
-          <p className="text-sm text-muted-foreground">Try another week, or check back later.</p>
+          <p className="font-medium">{t.sessions.none}</p>
+          <p className="text-sm text-muted-foreground">{t.sessions.noneHint}</p>
         </div>
       )}
       {sessions.data && sessions.data.length > 0 && (
@@ -184,7 +185,7 @@ export function SessionsPage() {
 
 function SessionsSkeleton() {
   return (
-    <div role="status" aria-label="Loading sessions" aria-busy="true" className="grid gap-3">
+    <div role="status" aria-label={t.sessions.loading} aria-busy="true" className="grid gap-3">
       <Skeleton className="h-6 w-40" />
       <Skeleton className="h-36 w-full rounded-xl" />
       <Skeleton className="h-36 w-full rounded-xl" />

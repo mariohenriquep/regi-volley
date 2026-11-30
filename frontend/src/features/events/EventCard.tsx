@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { type EventView, eventWhen, isPlainEmail, isWebLink } from './model';
+import { t } from '@/i18n';
 
 /** One event: when, where, who organises it, what it is, and how to sign up (a link out or an email). */
 export function EventCard({
@@ -23,7 +24,7 @@ export function EventCard({
         <h3 id={titleId} className="text-base font-semibold">
           {title}
         </h3>
-        {cancelled && <Badge variant="destructive">Cancelled</Badge>}
+        {cancelled && <Badge variant="destructive">{t.events.cancelled}</Badge>}
       </div>
       <p className="text-sm font-medium">{eventWhen(event)}</p>
       <p className="text-sm text-muted-foreground">
@@ -31,7 +32,7 @@ export function EventCard({
       </p>
       {showOrganiser && association && (
         <p className="text-sm">
-          By{' '}
+          {t.events.by}{' '}
           <Link
             to={`/a/${encodeURIComponent(association.shortName)}`}
             className="text-primary underline underline-offset-4"
@@ -54,20 +55,20 @@ function SignUp({ event }: { event: EventView }) {
     return isWebLink(link) ? (
       <a href={link} target="_blank" rel="noopener noreferrer nofollow" className={look}>
         <ExternalLinkIcon aria-hidden="true" />
-        Sign up<span className="sr-only"> for {title} (opens another site)</span>
+        {t.events.signUp} <span className="sr-only">{t.events.signUpFor(title)}</span>
       </a>
     ) : (
-      <p className="text-sm">Sign up: {link}</p>
+      <p className="text-sm">{t.events.signUpText(link)}</p>
     );
   }
   if (email) {
     return isPlainEmail(email) ? (
       <a href={`mailto:${email}`} className={look}>
         <MailIcon aria-hidden="true" />
-        Sign up by email<span className="sr-only"> for {title}</span>
+        {t.events.signUpByEmail} <span className="sr-only">{t.events.signUpByEmailFor(title)}</span>
       </a>
     ) : (
-      <p className="text-sm">Sign up by email: {email}</p>
+      <p className="text-sm">{t.events.signUpByEmailText(email)}</p>
     );
   }
   return null;

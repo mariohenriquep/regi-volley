@@ -1,12 +1,4 @@
-const DAYS: Record<string, string> = {
-  MONDAY: 'Monday',
-  TUESDAY: 'Tuesday',
-  WEDNESDAY: 'Wednesday',
-  THURSDAY: 'Thursday',
-  FRIDAY: 'Friday',
-  SATURDAY: 'Saturday',
-  SUNDAY: 'Sunday',
-};
+import { labelOf, t } from '@/i18n';
 
 /** "90" becomes "1 h 30 min". */
 export function durationText(minutes: number): string {
@@ -22,7 +14,7 @@ export function slotText(slot: {
   startTime?: string;
   durationMinutes?: number;
 }): string {
-  const day = DAYS[slot.dayOfWeek ?? ''] ?? slot.dayOfWeek ?? '';
+  const day = labelOf(t.schedule.days, slot.dayOfWeek ?? '') ?? slot.dayOfWeek ?? '';
   const time = slot.startTime ?? '';
   const duration =
     slot.durationMinutes === undefined ? '' : `, ${durationText(slot.durationMinutes)}`;

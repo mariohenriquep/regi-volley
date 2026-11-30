@@ -1,4 +1,7 @@
 import type { Catalog } from './en';
+import { accountPt } from './sections/account';
+import { publicPt } from './sections/public';
+import { memberPt } from './sections/member';
 
 /** Os textos em português europeu. A mesma forma que `en.ts`; a compilação falha se faltar uma chave. */
 const plural = (count: number, one: string, other: string) =>
@@ -70,6 +73,9 @@ export const pt: Catalog = {
     fieldNotValid: 'Verifique este campo.',
     someNotValid: 'Alguns dados não são válidos. Verifique-os e tente de novo.',
   },
+  ...memberPt,
+  ...accountPt,
+  ...publicPt,
   form: {
     checkTheFollowing: 'Verifique o seguinte:',
   },

@@ -9,14 +9,16 @@ import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { type Profile, useDataExport, useProfile, useSaveProfile } from './useProfile';
+import { t } from '@/i18n';
 
-const DETAIL_LABELS = { name: 'Name', phone: 'Phone' };
+/** Labels are read when rendering, so they follow the active language. */
+const detailLabels = () => ({ name: t.account.name, phone: t.account.phone });
 const DETAIL_FIELDS = { name: 'name', phone: 'phone' };
-const PASSWORD_LABELS = {
-  currentPassword: 'Current password',
-  newPassword: 'New password',
-  confirm: 'Confirm new password',
-};
+const passwordLabels = () => ({
+  currentPassword: t.account.currentPassword,
+  newPassword: t.account.newPassword,
+  confirm: t.account.confirmPassword,
+});
 const PASSWORD_FIELDS = { currentpassword: 'currentPassword', newpassword: 'newPassword' };
 /** The API's request limits (`maxLength`); its own rules decide the rest. */
 const MAX_NAME = 100;
@@ -44,8 +46,8 @@ function DetailsForm({ profile }: { profile: Profile }) {
     event.preventDefault();
     setNotice(null);
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing.name = 'Enter your name';
-    if (!phone.trim()) missing.phone = 'Enter your phone number';
+    if (!name.trim()) missing.name = t.account.enterName;
+    if (!phone.trim()) missing.phone = t.account.enterPhone;
     if (Object.keys(missing).length > 0) {
       setProblems(fromClient(missing));
       return;
@@ -57,7 +59,7 @@ function DetailsForm({ profile }: { profile: Profile }) {
         onSuccess: (saved) => {
           setName(saved.name ?? name);
           setPhone(saved.phone ?? phone);
-          setNotice('Your details were saved.');
+          setNotice(t.account.detailsSaved);
         },
         onError: (error) => {
           setProblems(fromApiError(error, DETAIL_FIELDS));
@@ -69,13 +71,13 @@ function DetailsForm({ profile }: { profile: Profile }) {
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
       <h2 id={headingId} className="text-lg font-semibold">
-        Details
+        {t.account.details}
       </h2>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={DETAIL_LABELS} />
+        <ErrorSummary problems={problems} labels={detailLabels()} />
         <TextField
           id="name"
-          label="Name"
+          label={t.account.name}
           autoComplete="name"
           maxLength={MAX_NAME}
           required
@@ -87,7 +89,7 @@ function DetailsForm({ profile }: { profile: Profile }) {
         />
         <TextField
           id="phone"
-          label="Phone"
+          label={t.account.phone}
           type="tel"
           autoComplete="tel"
           inputMode="tel"
@@ -100,15 +102,13 @@ function DetailsForm({ profile }: { profile: Profile }) {
           error={problems?.fields.phone}
         />
         <div className="grid gap-1 text-sm">
-          <span className="font-medium">Email</span>
+          <span className="font-medium">{t.account.email}</span>
           <span>{profile.email}</span>
-          <span className="text-muted-foreground">
-            You sign in with this address. Ask your association to change it.
-          </span>
+          <span className="text-muted-foreground">{t.account.emailHint}</span>
         </div>
         <Notice text={notice} />
         <Button type="submit" size="lg" className="h-11" disabled={save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save details'}
+          {save.isPending ? t.account.saving : t.account.saveDetails}
         </Button>
       </form>
     </section>
@@ -129,7 +129,7 @@ function PasswordForm() {
       setCurrent('');
       setNext('');
       setConfirm('');
-      setNotice('Your password was changed. Other devices were signed out.');
+      setNotice(t.account.passwordChanged);
     },
     onError: (error) => {
       setProblems(fromApiError(error, PASSWORD_FIELDS));
@@ -140,11 +140,11 @@ function PasswordForm() {
     event.preventDefault();
     setNotice(null);
     if (!current) {
-      setProblems(fromClient({ currentPassword: 'Enter your current password' }));
+      setProblems(fromClient({ currentPassword: t.account.enterCurrentPassword }));
     } else if (!next) {
-      setProblems(fromClient({ newPassword: 'Enter a new password' }));
+      setProblems(fromClient({ newPassword: t.account.enterNewPassword }));
     } else if (next !== confirm) {
-      setProblems(fromClient({ confirm: 'The passwords do not match' }));
+      setProblems(fromClient({ confirm: t.account.passwordsDiffer }));
     } else {
       setProblems(null);
       change.mutate();
@@ -154,13 +154,13 @@ function PasswordForm() {
   return (
     <section aria-labelledby={headingId} className="grid gap-4">
       <h2 id={headingId} className="text-lg font-semibold">
-        Password
+        {t.account.password}
       </h2>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={PASSWORD_LABELS} />
+        <ErrorSummary problems={problems} labels={passwordLabels()} />
         <TextField
           id="currentPassword"
-          label="Current password"
+          label={t.account.currentPassword}
           type="password"
           autoComplete="current-password"
           maxLength={MAX_PASSWORD}
@@ -173,12 +173,12 @@ function PasswordForm() {
         />
         <TextField
           id="newPassword"
-          label="New password"
+          label={t.account.newPassword}
           type="password"
           autoComplete="new-password"
           maxLength={MAX_PASSWORD}
           required
-          hint="10 to 128 characters. A phrase you do not use anywhere else works well."
+          hint={t.account.passwordHint}
           value={next}
           onChange={(event) => {
             setNext(event.target.value);
@@ -187,7 +187,7 @@ function PasswordForm() {
         />
         <TextField
           id="confirm"
-          label="Confirm new password"
+          label={t.account.confirmPassword}
           type="password"
           autoComplete="new-password"
           maxLength={MAX_PASSWORD}
@@ -200,7 +200,7 @@ function PasswordForm() {
         />
         <Notice text={notice} />
         <Button type="submit" size="lg" className="h-11" disabled={change.isPending}>
-          {change.isPending ? 'Changing…' : 'Change password'}
+          {change.isPending ? t.account.changing : t.account.changePassword}
         </Button>
       </form>
     </section>
@@ -213,12 +213,9 @@ function DataSection() {
   return (
     <section aria-labelledby={headingId} className="grid gap-3">
       <h2 id={headingId} className="text-lg font-semibold">
-        Your data
+        {t.account.yourData}
       </h2>
-      <p className="text-sm text-muted-foreground">
-        A copy of everything your association holds about you: details, level, plans, payments and
-        bookings. To have your data erased, ask your association.
-      </p>
+      <p className="text-sm text-muted-foreground">{t.account.yourDataBody}</p>
       {download.error && <ErrorAlert error={download.error} />}
       <Button
         variant="outline"
@@ -228,7 +225,7 @@ function DataSection() {
           download.mutate();
         }}
       >
-        {download.isPending ? 'Preparing…' : 'Download my data'}
+        {download.isPending ? t.account.preparing : t.account.downloadData}
       </Button>
     </section>
   );
@@ -240,12 +237,12 @@ function DataSection() {
  * sign-in identity.
  */
 export function AccountPage() {
-  usePageTitle('My account');
+  usePageTitle(t.account.title);
   const profile = useProfile();
   return (
     <div className="grid gap-8">
-      <h1 className="text-2xl font-semibold">My account</h1>
-      <QueryState query={profile} loadingLabel="Loading your details">
+      <h1 className="text-2xl font-semibold">{t.account.title}</h1>
+      <QueryState query={profile} loadingLabel={t.account.loading}>
         {(data) => <DetailsForm profile={data} />}
       </QueryState>
       <PasswordForm />

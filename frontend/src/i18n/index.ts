@@ -35,3 +35,14 @@ export const t: Catalog = new Proxy({} as Catalog, {
 });
 
 export type { Catalog, Locale };
+
+/**
+ * The label for a value the API sends as text (a status, a plan type, a weekday), or `undefined` for one this version
+ * does not know. Own keys only: a lookup of "constructor" finds nothing.
+ */
+export function labelOf(
+  labels: Readonly<Record<string, string>>,
+  value: string,
+): string | undefined {
+  return Object.hasOwn(labels, value) ? labels[value] : undefined;
+}

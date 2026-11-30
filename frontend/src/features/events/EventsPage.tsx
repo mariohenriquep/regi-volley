@@ -6,6 +6,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import { EventCard } from './EventCard';
 import { DISTRICTS, isDistrict } from './model';
 import { usePublicEvents } from './usePublicEvents';
+import { t } from '@/i18n';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -15,7 +16,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
  * 90 days.
  */
 export function EventsPage() {
-  usePageTitle('Events');
+  usePageTitle(t.events.title);
   const [params, setParams] = useSearchParams();
   const district = params.get('district') ?? '';
   const from = params.get('from') ?? '';
@@ -35,13 +36,11 @@ export function EventsPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Events</h1>
-      <p className="text-muted-foreground">
-        Tournaments and get-togethers of volleyball associations. Sign up with the organiser.
-      </p>
+      <h1 className="text-2xl font-semibold">{t.events.title}</h1>
+      <p className="text-muted-foreground">{t.events.intro}</p>
       <form
         role="search"
-        aria-label="Find events"
+        aria-label={t.events.find}
         className="grid gap-3 sm:grid-cols-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -49,13 +48,13 @@ export function EventsPage() {
       >
         <SelectField
           id="events-district"
-          label="District"
+          label={t.events.district}
           value={isDistrict(district) ? district : ''}
           onChange={(event) => {
             change('district', event.target.value);
           }}
         >
-          <option value="">Anywhere</option>
+          <option value="">{t.events.anywhere}</option>
           {DISTRICTS.map(({ code, name }) => (
             <option key={code} value={code}>
               {name}
@@ -64,7 +63,7 @@ export function EventsPage() {
         </SelectField>
         <TextField
           id="events-from"
-          label="From"
+          label={t.events.from}
           type="date"
           value={from}
           onChange={(event) => {
@@ -73,7 +72,7 @@ export function EventsPage() {
         />
         <TextField
           id="events-to"
-          label="To"
+          label={t.events.to}
           type="date"
           value={to}
           onChange={(event) => {
@@ -82,23 +81,23 @@ export function EventsPage() {
         />
       </form>
 
-      <QueryState query={events} loadingLabel="Loading events">
+      <QueryState query={events} loadingLabel={t.events.loading}>
         {(rows) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">No events found</p>
-              <p className="text-sm text-muted-foreground">Try another district or other days.</p>
+              <p className="font-medium">{t.events.none}</p>
+              <p className="text-sm text-muted-foreground">{t.events.noneHint}</p>
             </div>
           ) : (
             <>
-              <ul aria-label="Events" className="grid gap-3">
+              <ul aria-label={t.events.list} className="grid gap-3">
                 {rows.map((event) => (
                   <li key={event.id}>
                     <EventCard event={event} />
                   </li>
                 ))}
               </ul>
-              <p className="text-sm text-muted-foreground">Times are Lisbon time.</p>
+              <p className="text-sm text-muted-foreground">{t.events.lisbonTime}</p>
             </>
           )
         }

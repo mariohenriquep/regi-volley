@@ -2,45 +2,37 @@ import { useId } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { QueryState } from '@/components/QueryState';
+import { labelOf, t } from '@/i18n';
 import { longDate } from '@/lib/lisbon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { Plan, Subscription } from './model';
 import { usePlan } from './usePlan';
 
-// Maps, not objects: the type and the status are the API's text, and a lookup of "constructor" must find nothing.
-const TYPE_LABELS = new Map([
-  ['MONTHLY_UNLIMITED', 'Monthly, unlimited'],
-  ['MONTHLY_N_PER_WEEK', 'Monthly, a fixed number of sessions a week'],
-  ['PACK', 'Pack of credits'],
-  ['SINGLE_SESSION', 'Single session'],
+// A Map, not an object: the status is the API's text, and a lookup of "constructor" must find nothing. Labels come
+// from `t.plan` (`labelOf` does the same own-key lookup).
+const PAYMENT_VARIANT = new Map<string, 'success' | 'warning' | 'destructive'>([
+  ['PAID', 'success'],
+  ['PENDING', 'warning'],
+  ['OVERDUE', 'destructive'],
 ]);
-
-const PAYMENT = new Map<string, { label: string; variant: 'success' | 'warning' | 'destructive' }>([
-  ['PAID', { label: 'Paid', variant: 'success' }],
-  ['PENDING', { label: 'Payment pending', variant: 'warning' }],
-  ['OVERDUE', { label: 'Overdue', variant: 'destructive' }],
-]);
-
-const plural = (count: number, one: string, many: string) =>
-  `${String(count)} ${count === 1 ? one : many}`;
 
 function balance(subscription: Subscription): string | null {
   const { type, remaining } = subscription;
-  if (type === 'MONTHLY_UNLIMITED') return 'Unlimited sessions';
+  if (type === 'MONTHLY_UNLIMITED') return t.plan.unlimited;
   if (remaining === undefined) return null;
   return type === 'MONTHLY_N_PER_WEEK'
-    ? `${plural(remaining, 'session', 'sessions')} left this week`
-    : `${plural(remaining, 'credit', 'credits')} left`;
+    ? t.plan.sessionsLeftThisWeek(remaining)
+    : t.plan.creditsLeft(remaining);
 }
 
 /** My plan (US-23): what the member holds, what is left, and whether the payment lets them book (RN-18). */
 export function MyPlanPage() {
-  usePageTitle('My plan');
+  usePageTitle(t.plan.title);
   const plan = usePlan();
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">My plan</h1>
-      <QueryState query={plan} loadingLabel="Loading your plan">
+      <h1 className="text-2xl font-semibold">{t.plan.title}</h1>
+      <QueryState query={plan} loadingLabel={t.plan.loading}>
         {(data) => <Subscriptions plan={data} />}
       </QueryState>
     </section>
@@ -51,10 +43,8 @@ function Subscriptions({ plan }: { plan: Plan }) {
   if (plan.subscriptions.length === 0) {
     return (
       <div className="grid gap-1 py-8 text-center">
-        <p className="font-medium">You have no current plan</p>
-        <p className="text-sm text-muted-foreground">
-          Ask your association to assign you one, then you can book.
-        </p>
+        <p className="font-medium">{t.plan.none}</p>
+        <p className="text-sm text-muted-foreground">{t.plan.noneHint}</p>
       </div>
     );
   }
@@ -69,7 +59,8 @@ function Subscriptions({ plan }: { plan: Plan }) {
 
 function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; asOf: string }) {
   const titleId = useId();
-  const payment = PAYMENT.get(subscription.paymentStatus);
+  const paymentLabel = labelOf(t.plan.payment, subscription.paymentStatus);
+  const paymentVariant = PAYMENT_VARIANT.get(subscription.paymentStatus);
   const left = balance(subscription);
   const upcoming = asOf !== '' && subscription.startDate > asOf;
   return (
@@ -80,11 +71,11 @@ function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; 
             {subscription.planName}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {TYPE_LABELS.get(subscription.type) ?? subscription.type}
+            {labelOf(t.plan.types, subscription.type) ?? subscription.type}
           </p>
         </div>
-        <Badge variant={payment?.variant ?? 'secondary'}>
-          {payment?.label ?? subscription.paymentStatus}
+        <Badge variant={paymentVariant ?? 'secondary'}>
+          {paymentLabel ?? subscription.paymentStatus}
         </Badge>
       </div>
       <p className="text-sm">
@@ -92,15 +83,13 @@ function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; 
       </p>
       {upcoming && (
         <p className="text-sm text-muted-foreground">
-          Starts on {longDate(subscription.startDate)}
+          {t.plan.startsOn(longDate(subscription.startDate))}
         </p>
       )}
       {left && <p className="text-lg font-semibold">{left}</p>}
       {subscription.paymentStatus === 'OVERDUE' && (
         <Alert variant="destructive">
-          <AlertDescription>
-            You can&apos;t book while your payment is overdue — contact your association.
-          </AlertDescription>
+          <AlertDescription>{t.plan.overdue}</AlertDescription>
         </Alert>
       )}
     </article>
