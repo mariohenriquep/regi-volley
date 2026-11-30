@@ -8,10 +8,12 @@ export function CoachingCard({
   session,
   onCancel,
   onChangeSeats,
+  onReschedule,
 }: {
   session: CoachingSession;
   onCancel: (session: CoachingSession, opener: HTMLElement) => void;
   onChangeSeats: (session: CoachingSession, opener: HTMLElement) => void;
+  onReschedule: (session: CoachingSession, opener: HTMLElement) => void;
 }) {
   const titleId = useId();
   return (
@@ -25,6 +27,7 @@ export function CoachingCard({
         label={sessionLabel(session)}
         onCancel={onCancel}
         onChangeSeats={onChangeSeats}
+        onReschedule={onReschedule}
         roster
       />
     </article>

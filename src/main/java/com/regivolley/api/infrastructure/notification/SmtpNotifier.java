@@ -23,6 +23,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
+import java.time.Instant;
+
 /**
  * {@link Notifier} over SMTP (issue #40): US-06 approved / rejected, US-16 / RN-09 promoted from the waitlist, US-11 / RN-04 session
  * cancelled, RN-11 no-show warning to the member and the administrators.
@@ -73,6 +75,13 @@ public final class SmtpNotifier implements Notifier {
         String shownReason = reason == null || reason.isBlank() ? "none given" : reason;
         memberNotice("session cancelled", associationId, sessionId, memberId, NoticeKind.SESSION_CANCELLED, facts -> Map.of(
                 "association", facts.association().name(), "when", MailFormats.lisbon(facts.session().startsAt()), "reason", shownReason));
+    }
+
+    @Override
+    public void sessionRescheduled(AssociationId associationId, SessionId sessionId, MemberId memberId, Instant previousStartsAt) {
+        memberNotice("session rescheduled", associationId, sessionId, memberId, NoticeKind.SESSION_RESCHEDULED, facts -> Map.of(
+                "association", facts.association().name(), "before", MailFormats.lisbon(previousStartsAt),
+                "when", MailFormats.lisbon(facts.session().startsAt())));
     }
 
     @Override

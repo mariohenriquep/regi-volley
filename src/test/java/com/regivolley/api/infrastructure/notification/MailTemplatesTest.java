@@ -19,7 +19,7 @@ class MailTemplatesTest {
     void everyNoticeHasASubjectATextAndAnHtmlBodyThatRenderWithTheirValues() {
         // Arrange
         Map<String, String> texts = Map.of("association", "Volley Club", "when", "12/10/2026 18:30", "reason", "Wet floor",
-                "count", "3", "member", "Ana Silva", "expires", "19/10/2026 10:00");
+                "count", "3", "member", "Ana Silva", "expires", "19/10/2026 10:00", "before", "11/10/2026 18:30");
         Map<String, String> links = Map.of("link", "https://app.example.org/activate#token=abc");
 
         for (NoticeKind kind : NoticeKind.values()) {

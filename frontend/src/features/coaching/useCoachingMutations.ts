@@ -77,6 +77,36 @@ export function useCancelSession() {
   });
 }
 
+export interface SessionRescheduled {
+  startsAt: string | undefined;
+}
+
+/** Moves one session; the bookings stay and the API emails everyone booked or waiting. */
+export function useRescheduleSession() {
+  const { api } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (target: {
+      sessionId: string;
+      date: string;
+      startTime: string;
+      durationMinutes: number;
+    }): Promise<SessionRescheduled> => {
+      const { sessionId, ...body } = target;
+      const session = await unwrap(
+        api.PUT('/api/v1/sessions/{sessionId}/schedule', {
+          params: { path: { sessionId } },
+          body,
+        }),
+      );
+      return { startsAt: session.startsAt };
+    },
+    onSettled: () => {
+      refresh(queryClient);
+    },
+  });
+}
+
 export interface CapacityChanged {
   capacity: number;
   promotedCount: number;

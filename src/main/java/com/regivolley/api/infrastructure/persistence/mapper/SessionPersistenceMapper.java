@@ -47,6 +47,7 @@ public final class SessionPersistenceMapper {
                 new MemberId(entity.getCoachId()),
                 entity.getStartsAt(),
                 entity.getEndsAt(),
+                entity.getOccurrenceStartsAt(),
                 entity.getCapacity(),
                 SessionStatus.valueOf(entity.getStatus()),
                 entity.getCancellationReason(),
@@ -78,6 +79,7 @@ public final class SessionPersistenceMapper {
         entity.setCoachId(session.coachId().value());
         entity.setStartsAt(session.startsAt());
         entity.setEndsAt(session.endsAt());
+        entity.setOccurrenceStartsAt(session.occurrenceStartsAt().orElse(null));
         entity.setCapacity(session.capacity());
         entity.setStatus(session.status().name());
         entity.setCancellationReason(session.cancellationReason().orElse(null));

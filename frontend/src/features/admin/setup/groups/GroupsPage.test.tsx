@@ -682,3 +682,127 @@ describe('archiving a training group', () => {
     expect(within(dialog).getByText('Reference: req-409')).toBeInTheDocument();
   });
 });
+
+describe('adding a session outside the weekly schedule', () => {
+  const sessionsUrl = `${GROUPS_URL}/${GROUP_ID}/sessions`;
+
+  async function openExtra() {
+    const opened = await openGroups();
+    await opened.user.click(
+      within(groupCard('Tuesday evening')).getByRole('button', {
+        name: 'Add session to Tuesday evening',
+      }),
+    );
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Add a session to Tuesday evening',
+    });
+    return { ...opened, dialog };
+  }
+
+  it('starts from the group’s first slot and sends the day, time, length and seats', async () => {
+    // Arrange
+    const { user, dialog } = await openExtra();
+    const { seen, record } = recorder();
+    server.use(
+      http.post(sessionsUrl, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json(
+          { id: 'a0000000-0000-0000-0000-0000000000aa', startsAt: '2026-10-17T09:00:00Z' },
+          { status: 201 },
+        );
+      }),
+    );
+    expect(within(dialog).getByLabelText('Start time')).toHaveValue('20:30');
+    expect(within(dialog).getByLabelText('Length in minutes')).toHaveValue(90);
+
+    // Act
+    await user.type(within(dialog).getByLabelText('Date'), '2026-10-17');
+    const time = within(dialog).getByLabelText('Start time');
+    await user.clear(time);
+    await user.type(time, '10:00');
+    await user.type(within(dialog).getByLabelText('Seats'), '6');
+    await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
+
+    // Assert
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'A session of Tuesday evening was added on Sat 17 Oct, 10:00. Members can book it now.',
+    );
+    expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
+      date: '2026-10-17',
+      startTime: '10:00',
+      durationMinutes: 90,
+      capacity: 6,
+    });
+  });
+
+  it('leaves the seats out when the field is empty, so the group’s own apply', async () => {
+    // Arrange
+    const { user, dialog } = await openExtra();
+    const { seen, record } = recorder();
+    server.use(
+      http.post(sessionsUrl, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({ id: 'x' }, { status: 201 });
+      }),
+    );
+
+    // Act
+    await user.type(within(dialog).getByLabelText('Date'), '2026-10-17');
+    await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
+
+    // Assert
+    await waitFor(() => {
+      expect(seen).toHaveLength(1);
+    });
+    expect(JSON.parse(seen[0]?.body ?? '{}')).not.toHaveProperty('capacity');
+    expect(dialog).toHaveTextContent("Leave empty to use the group's 12 seats.");
+  });
+
+  it('asks for the date before sending anything', async () => {
+    // Arrange
+    const { user, dialog } = await openExtra();
+    const { seen, record } = recorder();
+    server.use(
+      http.post(sessionsUrl, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
+
+    // Assert
+    expect(within(dialog).getByLabelText('Date')).toHaveAccessibleDescription('Enter the date');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('shows the API refusal of a time the group already uses', async () => {
+    // Arrange
+    const { user, dialog } = await openExtra();
+    server.use(
+      http.post(sessionsUrl, () =>
+        apiError(422, 'BUSINESS_RULE_VIOLATION', 'The group already has a session at that time'),
+      ),
+    );
+
+    // Act
+    await user.type(within(dialog).getByLabelText('Date'), '2026-10-20');
+    await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
+
+    // Assert
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The group already has a session at that time',
+    );
+  });
+
+  it('is not offered for an archived group', async () => {
+    // Arrange / Act
+    await openGroups(undefined, '/admin/setup/groups?archived=1');
+
+    // Assert
+    expect(
+      within(groupCard('Old Friday')).queryByRole('button', { name: /^Add session/ }),
+    ).not.toBeInTheDocument();
+  });
+});

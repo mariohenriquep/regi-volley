@@ -77,6 +77,8 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
             row("GET /api/v1/sessions/{sessionId}/roster", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/roster", (own, other) -> NO_BODY),
             row("POST /api/v1/sessions/{sessionId}/cancellation", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/cancellation",
                     (own, other) -> "{\"reason\":\"closed\"}"),
+            row("PUT /api/v1/sessions/{sessionId}/schedule", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/schedule",
+                    (own, other) -> "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60}"),
             row("PUT /api/v1/sessions/{sessionId}/capacity", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/capacity",
                     (own, other) -> "{\"capacity\":5}"),
             row("PUT /api/v1/sessions/{sessionId}/attendance", Caller.STAFF, "session and booking of another association",
@@ -110,6 +112,8 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
                     (own, other) -> groupEditBody(other.entryLevelId(), own.adminId()), 404),
             row("PUT /api/v1/training-groups/{groupId}", Caller.ADMIN, "coach of another association", (own, other) -> "/api/v1/training-groups/" + own.groupId(),
                     (own, other) -> groupEditBody(own.entryLevelId(), other.adminId()), 422),
+            row("POST /api/v1/training-groups/{groupId}/sessions", Caller.ADMIN, (own, other) -> "/api/v1/training-groups/" + other.groupId() + "/sessions",
+                    (own, other) -> "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60}"),
             row("POST /api/v1/training-groups/{groupId}/archival", Caller.ADMIN, (own, other) -> "/api/v1/training-groups/" + other.groupId() + "/archival", (own, other) -> NO_BODY),
             // plans
             row("POST /api/v1/plans", Caller.ADMIN, "level of another association", (own, other) -> "/api/v1/plans",

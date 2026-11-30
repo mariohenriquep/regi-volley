@@ -1,5 +1,7 @@
 import { unwrap } from '@/api/errors';
 import type { components } from '@/api/schema.gen';
+import { coachingKey } from '@/features/coaching/useCoaching';
+import { sessionsKey } from '@/features/sessions/useWeek';
 import { groupsKey, venuesKey } from '../keys';
 import { useSetupMutation } from '../useSetupMutation';
 
@@ -46,4 +48,23 @@ export function useArchiveGroup() {
       api.POST('/api/v1/training-groups/{groupId}/archival', { params: { path: { groupId } } }),
     );
   }, REFRESH);
+}
+
+/** One session outside the weekly schedule; the member week and the coaching week show it, so both are read again. */
+export function useAddExtraSession() {
+  return useSetupMutation(
+    async (
+      api,
+      { groupId, body }: { groupId: string; body: Schemas['ExtraSessionRequest'] },
+    ): Promise<string | undefined> => {
+      const session = await unwrap(
+        api.POST('/api/v1/training-groups/{groupId}/sessions', {
+          params: { path: { groupId } },
+          body,
+        }),
+      );
+      return session.startsAt;
+    },
+    [coachingKey, sessionsKey],
+  );
 }

@@ -2,8 +2,9 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Notice } from '@/features/sessions/Notice';
 import { CancelSessionDialog } from './CancelSessionDialog';
 import { ChangeSeatsDialog } from './ChangeSeatsDialog';
-import { cancelledNotice, capacityNotice } from './messages';
+import { cancelledNotice, capacityNotice, rescheduledNotice } from './messages';
 import type { CoachingSession } from './model';
+import { RescheduleDialog } from './RescheduleSheet';
 
 interface NoticeContent {
   text: string;
@@ -11,7 +12,7 @@ interface NoticeContent {
 }
 
 /**
- * What the Coaching screens share: the two staff dialogs, the notice that reports an outcome and the focus rules around
+ * What the Coaching screens share: the three staff dialogs, the notice that reports an outcome and the focus rules around
  * them. The dialogs have no Radix trigger, so the control that opened one is remembered and gets focus back when the
  * dialog closes; after an outcome the notice gets it instead (the control may be gone: a cancelled session has no
  * buttons left). Render `notice` where messages go and `dialogs` once.
@@ -19,6 +20,7 @@ interface NoticeContent {
 export function useStaffActions() {
   const [cancelling, setCancelling] = useState<CoachingSession | null>(null);
   const [changing, setChanging] = useState<CoachingSession | null>(null);
+  const [moving, setMoving] = useState<CoachingSession | null>(null);
   const [notice, setNotice] = useState<NoticeContent | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -74,6 +76,17 @@ export function useStaffActions() {
         }}
         onCloseAutoFocus={handleCloseAutoFocus}
       />
+      <RescheduleDialog
+        session={moving}
+        onClose={() => {
+          setMoving(null);
+        }}
+        onRescheduled={(outcome) => {
+          announce({ text: rescheduledNotice(outcome), tone: 'info' });
+          setMoving(null);
+        }}
+        onCloseAutoFocus={handleCloseAutoFocus}
+      />
     </>
   );
 
@@ -93,6 +106,11 @@ export function useStaffActions() {
       opener.current = button;
       setNotice(null);
       setChanging(session);
+    },
+    openReschedule: (session: CoachingSession, button: HTMLElement) => {
+      opener.current = button;
+      setNotice(null);
+      setMoving(session);
     },
   };
 }

@@ -8,10 +8,12 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { plural } from '@/features/coaching/model';
+import { formatDateTime } from '@/lib/lisbon';
 import { ConfirmDialog } from '../../ConfirmDialog';
 import { isForbidden } from '../../forbidden';
 import { useAdminNotice } from '../../useAdminNotice';
 import { SetupScreen } from '../SetupScreen';
+import { ExtraSessionSheet } from './ExtraSessionSheet';
 import { GroupSheet } from './GroupSheet';
 import { type Group, isArchived, slotText } from './model';
 import { useArchiveGroup } from './useGroupMutations';
@@ -34,6 +36,7 @@ export function GroupsPage() {
   const notice = useAdminNotice();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [archiving, setArchiving] = useState<Group | null>(null);
+  const [adding, setAdding] = useState<Group | null>(null);
   const archive = useArchiveGroup();
 
   return (
@@ -85,6 +88,10 @@ export function GroupsPage() {
                       notice.remember(button);
                       setEditing({ group });
                     }}
+                    onAddSession={(button) => {
+                      notice.remember(button);
+                      setAdding(group);
+                    }}
                     onArchive={(button) => {
                       notice.remember(button);
                       archive.reset();
@@ -117,6 +124,30 @@ export function GroupsPage() {
             }}
             onClose={() => {
               setEditing(null);
+            }}
+            onCloseAutoFocus={notice.onCloseAutoFocus}
+          />
+        )}
+      </Dialog>
+
+      <Dialog
+        open={adding !== null}
+        onOpenChange={(open) => {
+          if (!open) setAdding(null);
+        }}
+      >
+        {adding && (
+          <ExtraSessionSheet
+            key={adding.id}
+            group={adding}
+            onAdded={(startsAt) => {
+              setAdding(null);
+              notice.announce({
+                text: `A session of ${adding.name} was added${startsAt ? ` on ${formatDateTime(startsAt)}` : ''}. Members can book it now.`,
+              });
+            }}
+            onClose={() => {
+              setAdding(null);
             }}
             onCloseAutoFocus={notice.onCloseAutoFocus}
           />
@@ -156,10 +187,12 @@ export function GroupsPage() {
 function GroupCard({
   group,
   onEdit,
+  onAddSession,
   onArchive,
 }: {
   group: Group;
   onEdit: (button: HTMLElement) => void;
+  onAddSession: (button: HTMLElement) => void;
   onArchive: (button: HTMLElement) => void;
 }) {
   const id = useId();
@@ -203,6 +236,15 @@ function GroupCard({
             }}
           >
             Edit <span className="sr-only">{group.name}</span>
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 px-4"
+            onClick={(event) => {
+              onAddSession(event.currentTarget);
+            }}
+          >
+            Add session <span className="sr-only">to {group.name}</span>
           </Button>
           <Button
             variant="outline"

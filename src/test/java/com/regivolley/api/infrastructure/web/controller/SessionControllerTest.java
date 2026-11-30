@@ -5,6 +5,7 @@ import com.regivolley.api.application.command.BookSessionCommand;
 import com.regivolley.api.application.command.CancelBookingCommand;
 import com.regivolley.api.application.command.CancelSessionCommand;
 import com.regivolley.api.application.command.ChangeSessionCapacityCommand;
+import com.regivolley.api.application.command.RescheduleSessionCommand;
 import com.regivolley.api.application.command.GetSessionRosterQuery;
 import com.regivolley.api.application.command.ListBookableSessionsQuery;
 import com.regivolley.api.application.command.MarkAttendanceCommand;
@@ -284,6 +285,55 @@ class SessionControllerTest extends AbstractControllerWebTest {
     }
 
     @Test
+    void reschedulingPassesTheLisbonDayTimeAndLengthAndShowsTheSession() throws Exception {
+        // Arrange
+        when(rescheduleSessionUseCase.execute(any())).thenReturn(session);
+
+        // Act
+        var result = authenticated(HttpMethod.PUT, "/api/v1/sessions/" + session.id() + "/schedule",
+                "{\"date\":\"2026-10-24\",\"startTime\":\"10:30\",\"durationMinutes\":75}");
+
+        // Assert
+        result.andExpect(status().isOk()).andExpect(jsonPath("$.id").value(session.id().value().toString()));
+        ArgumentCaptor<RescheduleSessionCommand> command = ArgumentCaptor.forClass(RescheduleSessionCommand.class);
+        verify(rescheduleSessionUseCase).execute(command.capture());
+        assertThat(command.getValue().sessionId()).isEqualTo(session.id());
+        assertThat(command.getValue().date()).isEqualTo(java.time.LocalDate.of(2026, 10, 24));
+        assertThat(command.getValue().startTime()).isEqualTo(java.time.LocalTime.of(10, 30));
+        assertThat(command.getValue().durationMinutes()).isEqualTo(75);
+        assertThat(command.getValue().actor()).isEqualTo(expectedActor());
+    }
+
+    @Test
+    void aRescheduleWithoutATimeOrTooLongIs400() throws Exception {
+        // Arrange
+        String path = "/api/v1/sessions/" + session.id() + "/schedule";
+
+        // Act
+        var missing = authenticated(HttpMethod.PUT, path, "{\"date\":\"2026-10-24\",\"durationMinutes\":60}");
+        var tooLong = authenticated(HttpMethod.PUT, path, "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":241}");
+
+        // Assert
+        missing.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields[0]").value("startTime"));
+        tooLong.andExpect(status().isBadRequest()).andExpect(jsonPath("$.fields[0]").value("durationMinutes"));
+        verifyNoInteractions(rescheduleSessionUseCase);
+    }
+
+    @Test
+    void aTimeTheGroupAlreadyUsesIs422() throws Exception {
+        // Arrange
+        when(rescheduleSessionUseCase.execute(any())).thenThrow(new com.regivolley.api.domain.exception.SessionTimeTakenException());
+
+        // Act
+        var result = authenticated(HttpMethod.PUT, "/api/v1/sessions/" + session.id() + "/schedule",
+                "{\"date\":\"2026-10-24\",\"startTime\":\"10:00\",\"durationMinutes\":60}");
+
+        // Assert
+        result.andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.message").value("The group already has a session at that time"));
+    }
+
+    @Test
     void aCapacityOfZeroOrNothingIs400() throws Exception {
         // Arrange
         String path = "/api/v1/sessions/" + session.id() + "/capacity";
@@ -343,7 +393,7 @@ class SessionControllerTest extends AbstractControllerWebTest {
         MemberId waitingMember = MemberId.generate();
         CoachingSession line = new CoachingSession(session.id(), session.trainingGroupId(), Optional.of("Wednesday Beginners"),
                 Optional.of("Pavilhao Central"), coach.id(), start, start.plusSeconds(5400), SessionStatus.SCHEDULED, 12, 9, 2, 1, 3, 5,
-                true, false, true);
+                true, false, true, true, false, false);
         when(getSessionRosterUseCase.execute(any())).thenReturn(new SessionRoster(line,
                 List.of(new RosterEntry(booking.id(), member.id(), "Ana Silva", BookingStatus.CONFIRMED)),
                 List.of(new RosterEntry(waiting, waitingMember, "Bruno Reis", BookingStatus.WAITLISTED))));

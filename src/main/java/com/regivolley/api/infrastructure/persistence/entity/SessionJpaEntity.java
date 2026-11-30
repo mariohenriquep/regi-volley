@@ -42,6 +42,9 @@ public class SessionJpaEntity {
     @Column(name = "ends_at", nullable = false)
     private Instant endsAt;
 
+    @Column(name = "occurrence_starts_at")
+    private Instant occurrenceStartsAt;
+
     @Column(name = "capacity", nullable = false)
     private int capacity;
 
@@ -108,6 +111,14 @@ public class SessionJpaEntity {
 
     public void setEndsAt(Instant endsAt) {
         this.endsAt = endsAt;
+    }
+
+    public Instant getOccurrenceStartsAt() {
+        return occurrenceStartsAt;
+    }
+
+    public void setOccurrenceStartsAt(Instant occurrenceStartsAt) {
+        this.occurrenceStartsAt = occurrenceStartsAt;
     }
 
     public int getCapacity() {

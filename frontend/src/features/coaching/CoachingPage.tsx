@@ -68,6 +68,7 @@ export function CoachingPage() {
                           session={session}
                           onCancel={actions.openCancel}
                           onChangeSeats={actions.openChangeSeats}
+                          onReschedule={actions.openReschedule}
                         />
                       ))}
                     </section>

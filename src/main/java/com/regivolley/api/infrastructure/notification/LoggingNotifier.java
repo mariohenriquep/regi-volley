@@ -8,6 +8,8 @@ import com.regivolley.api.domain.port.Notifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.time.Instant;
+
 /**
  * Stand-in {@link Notifier} used when no SMTP host is configured (profiles dev and test only; the SMTP adapter is {@code SmtpNotifier}): records that a notification is due,
  * with ids only - never a name, address or phone number (architecture.md section 11, NFR "Operacao").
@@ -26,6 +28,12 @@ public class LoggingNotifier implements Notifier {
     @Override
     public void sessionCancelled(AssociationId associationId, SessionId sessionId, MemberId memberId, String reason) {
         LOG.info("Notification due: session cancelled (association={}, session={}, member={})",
+                associationId, sessionId, memberId);
+    }
+
+    @Override
+    public void sessionRescheduled(AssociationId associationId, SessionId sessionId, MemberId memberId, Instant previousStartsAt) {
+        LOG.info("Notification due: session rescheduled (association={}, session={}, member={})",
                 associationId, sessionId, memberId);
     }
 

@@ -1,5 +1,11 @@
 import { plural } from './model';
-import type { AttendanceSaved, CapacityChanged, SessionCancelled } from './useCoachingMutations';
+import { formatDateTime } from '@/lib/lisbon';
+import type {
+  AttendanceSaved,
+  CapacityChanged,
+  SessionCancelled,
+  SessionRescheduled,
+} from './useCoachingMutations';
 
 /** What the API did when a session was cancelled, in its numbers. */
 export function cancelledNotice({ bookingsCancelled, creditsRefunded }: SessionCancelled): string {
@@ -13,6 +19,12 @@ export function capacityNotice({ capacity, promotedCount }: CapacityChanged): st
   const head = `Seats changed to ${String(capacity)}.`;
   if (promotedCount === 0) return `${head} Nobody moved up.`;
   return `${head} ${promotedCount === 1 ? '1 person moved' : `${String(promotedCount)} people moved`} up from the waitlist.`;
+}
+
+/** Where the session went; the API told the members. */
+export function rescheduledNotice({ startsAt }: SessionRescheduled): string {
+  const when = startsAt ? ` to ${formatDateTime(startsAt)}` : '';
+  return `Session moved${when}. Everyone booked or waiting was emailed the new time.`;
 }
 
 /** What was saved, and how many members this batch brought to the no-show limit. */

@@ -34,6 +34,8 @@ public class SessionRepositoryAdapter implements SessionRepository {
     private static final String LIVE_BOOKING_INDEX = "uq_bookings_live_member_session";
     /** The same occurrence of a group generated twice by concurrent runs. */
     private static final String GENERATED_START_INDEX = "uq_sessions_group_starts_at";
+    /** The same regular occurrence generated again while a moved session stands for it. */
+    private static final String OCCURRENCE_INDEX = "uq_sessions_group_occurrence";
 
     private final SessionJpaRepository sessions;
     private final EntityManager entityManager;
@@ -85,7 +87,8 @@ public class SessionRepositoryAdapter implements SessionRepository {
                             SessionJpaEntity::getVersion, () -> conflict(session))),
                     () -> conflict(session));
         } catch (DataIntegrityViolationException e) {
-            if (WriteSupport.violates(e, LIVE_BOOKING_INDEX) || WriteSupport.violates(e, GENERATED_START_INDEX)) {
+            if (WriteSupport.violates(e, LIVE_BOOKING_INDEX) || WriteSupport.violates(e, GENERATED_START_INDEX)
+                    || WriteSupport.violates(e, OCCURRENCE_INDEX)) {
                 SessionModifiedConcurrentlyException conflict = conflict(session);
                 conflict.initCause(e);
                 throw conflict;

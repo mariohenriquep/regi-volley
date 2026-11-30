@@ -31,7 +31,7 @@ class CoachingControllerTest extends AbstractControllerWebTest {
 
     private static CoachingSession line(Optional<String> group, Optional<String> venue) {
         return new CoachingSession(SessionId.generate(), TrainingGroupId.generate(), group, venue, MemberId.generate(), START,
-                START.plusSeconds(5400), SessionStatus.SCHEDULED, 12, 9, 2, 1, 3, 5, true, false, true);
+                START.plusSeconds(5400), SessionStatus.SCHEDULED, 12, 9, 2, 1, 3, 5, true, false, true, true, false, true);
     }
 
     @Test

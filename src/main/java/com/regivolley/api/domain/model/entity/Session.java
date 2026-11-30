@@ -12,7 +12,9 @@ import com.regivolley.api.domain.exception.DuplicateBookingException;
 import com.regivolley.api.domain.exception.InvalidCapacityException;
 import com.regivolley.api.domain.exception.InvalidSessionException;
 import com.regivolley.api.domain.exception.InvalidSessionStatusTransitionException;
+import com.regivolley.api.domain.exception.InvalidFieldException;
 import com.regivolley.api.domain.exception.SessionAlreadyStartedException;
+import com.regivolley.api.domain.exception.SessionTimeTakenException;
 import com.regivolley.api.domain.exception.SessionNotScheduledException;
 import com.regivolley.api.domain.exception.SessionNotStartedException;
 import com.regivolley.api.domain.model.result.BookingCancellation;
@@ -79,6 +81,7 @@ public final class Session implements AggregateRoot {
     private final MemberId coachId;
     private final Instant startsAt;
     private final Instant endsAt;
+    private final Instant occurrenceStartsAt;
     private final int capacity;
     private final SessionStatus status;
     private final String cancellationReason;
@@ -92,6 +95,19 @@ public final class Session implements AggregateRoot {
      */
     public Session(SessionId id, AssociationId associationId, TrainingGroupId trainingGroupId,
                    MemberId coachId, Instant startsAt, Instant endsAt, int capacity,
+                   SessionStatus status, String cancellationReason, List<Booking> bookings,
+                   long version) {
+        this(id, associationId, trainingGroupId, coachId, startsAt, endsAt, startsAt, capacity, status, cancellationReason, bookings,
+                version);
+    }
+
+    /**
+     * As above, for a session that may have been moved or added: {@code occurrenceStartsAt} is the start of the group's regular
+     * occurrence it stands for (its own start unless it was rescheduled), or null for an extra session that stands for none.
+     * Generation reads it so a moved occurrence is never generated again (RN-01).
+     */
+    public Session(SessionId id, AssociationId associationId, TrainingGroupId trainingGroupId,
+                   MemberId coachId, Instant startsAt, Instant endsAt, Instant occurrenceStartsAt, int capacity,
                    SessionStatus status, String cancellationReason, List<Booking> bookings,
                    long version) {
         Objects.requireNonNull(id, "id must not be null");
@@ -123,6 +139,7 @@ public final class Session implements AggregateRoot {
         this.coachId = coachId;
         this.startsAt = startsAt;
         this.endsAt = endsAt;
+        this.occurrenceStartsAt = occurrenceStartsAt;
         this.capacity = capacity;
         this.status = status;
         this.cancellationReason = cancellationReason;
@@ -260,7 +277,7 @@ public final class Session implements AggregateRoot {
             throw new CapacityBelowConfirmedException(newCapacity, confirmed);
         }
         Promotion promotion = promote(bookings, newCapacity, eligibleForPromotion, now);
-        Session updated = new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, newCapacity,
+        Session updated = new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, occurrenceStartsAt, newCapacity,
                 status, cancellationReason, promotion.bookings(), version);
         return new CapacityChange(updated, promotion.promoted());
     }
@@ -279,6 +296,69 @@ public final class Session implements AggregateRoot {
         }
         Promotion promotion = promote(bookings, capacity, eligibleForPromotion, now);
         return new WaitlistPromotion(withBookings(promotion.bookings()), promotion.promoted());
+    }
+
+    // ------------------------------------------------------------- schedule
+
+    /**
+     * Moves this one session to another time, keeping its bookings and waitlist (the coach of the group or an administrator, for a
+     * one-off change of a single date). The regular occurrence it stands for does not change, so generation never makes it again.
+     * Only a SCHEDULED session that has not started can move, and only to a start still in the future.
+     *
+     * @throws SessionAlreadyStartedException if the session started
+     * @throws InvalidFieldException           if the new start is not in the future
+     * @throws InvalidSessionException         if the new end is not after the new start
+     */
+    public Session reschedule(Instant newStartsAt, Instant newEndsAt, Clock clock) {
+        Objects.requireNonNull(newStartsAt, "newStartsAt must not be null");
+        Objects.requireNonNull(newEndsAt, "newEndsAt must not be null");
+        requireScheduled();
+        Instant now = clock.instant();
+        if (!now.isBefore(startsAt)) {
+            throw new SessionAlreadyStartedException(startsAt);
+        }
+        if (!now.isBefore(newStartsAt)) {
+            throw new InvalidFieldException("date", "The new time must be in the future");
+        }
+        return new Session(id, associationId, trainingGroupId, coachId, newStartsAt, newEndsAt, occurrenceStartsAt, capacity, status,
+                cancellationReason, bookings, version);
+    }
+
+    /**
+     * A group holds one session at a time: this session must not overlap another live session of its group, nor start when any
+     * other of its sessions starts (a cancelled one keeps its place). Sessions of other groups are ignored.
+     *
+     * @throws SessionTimeTakenException if it clashes
+     */
+    public void requireFreeTimeAmong(Collection<Session> sessionsOfTheGroup) {
+        for (Session other : sessionsOfTheGroup) {
+            if (other.id.equals(id) || !other.trainingGroupId.equals(trainingGroupId)) {
+                continue;
+            }
+            if (other.startsAt.equals(startsAt) || (other.status != SessionStatus.CANCELLED && overlaps(other))) {
+                throw new SessionTimeTakenException();
+            }
+        }
+    }
+
+    /** Whether {@link #reschedule} would be accepted by status and time: the session is SCHEDULED and has not started. */
+    public boolean acceptsReschedule(Clock clock) {
+        return acceptsCapacityChange(clock);
+    }
+
+    /** Whether this session is an extra one, added on its own and standing for no regular occurrence of the group. */
+    public boolean isExtra() {
+        return occurrenceStartsAt == null;
+    }
+
+    /** The start of the group's regular occurrence this session stands for; empty for an extra session. */
+    public Optional<Instant> occurrenceStartsAt() {
+        return Optional.ofNullable(occurrenceStartsAt);
+    }
+
+    /** Whether this session was moved from its regular time. */
+    public boolean isRescheduled() {
+        return occurrenceStartsAt != null && !occurrenceStartsAt.equals(startsAt);
     }
 
     // ------------------------------------------------------------- lifecycle
@@ -301,7 +381,7 @@ public final class Session implements AggregateRoot {
         List<Booking> updated = bookings.stream()
                 .map(b -> b.isActive() ? b.cancel(CancellationKind.BY_SESSION) : b)
                 .toList();
-        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, capacity,
+        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, occurrenceStartsAt, capacity,
                 SessionStatus.CANCELLED, reason, updated, version);
     }
 
@@ -316,7 +396,7 @@ public final class Session implements AggregateRoot {
         List<Booking> updated = bookings.stream()
                 .map(b -> b.status() == BookingStatus.WAITLISTED ? b.cancel(CancellationKind.NOT_PROMOTED) : b)
                 .toList();
-        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, capacity,
+        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, occurrenceStartsAt, capacity,
                 SessionStatus.COMPLETED, null, updated, version);
     }
 
@@ -518,7 +598,7 @@ public final class Session implements AggregateRoot {
     }
 
     private Session withBookings(List<Booking> newBookings) {
-        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, capacity, status,
+        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, occurrenceStartsAt, capacity, status,
                 cancellationReason, List.copyOf(newBookings), version);
     }
 

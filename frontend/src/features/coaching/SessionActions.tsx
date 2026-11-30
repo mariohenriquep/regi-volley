@@ -10,6 +10,7 @@ export function SessionActions({
   label,
   onCancel,
   onChangeSeats,
+  onReschedule,
   roster,
 }: {
   session: CoachingSession;
@@ -17,11 +18,12 @@ export function SessionActions({
   label: string;
   onCancel: (session: CoachingSession, opener: HTMLElement) => void;
   onChangeSeats: (session: CoachingSession, opener: HTMLElement) => void;
+  onReschedule: (session: CoachingSession, opener: HTMLElement) => void;
   /** The card links to the detail page, which has this very screen already. */
   roster?: boolean;
 }) {
   if (session.status === 'CANCELLED') return null;
-  const { canMarkAttendance, canChangeCapacity, canCancel } = session;
+  const { canMarkAttendance, canChangeCapacity, canReschedule, canCancel } = session;
   return (
     <div className="grid grid-cols-2 gap-2">
       {roster && (
@@ -41,6 +43,17 @@ export function SessionActions({
           }}
         >
           Change seats<span className="sr-only"> {label}</span>
+        </Button>
+      )}
+      {canReschedule && (
+        <Button
+          variant="outline"
+          className={action}
+          onClick={(event) => {
+            onReschedule(session, event.currentTarget);
+          }}
+        >
+          Change time<span className="sr-only"> {label}</span>
         </Button>
       )}
       {canCancel && (

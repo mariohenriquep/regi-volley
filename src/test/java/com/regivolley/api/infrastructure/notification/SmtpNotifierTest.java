@@ -145,6 +145,24 @@ class SmtpNotifierTest {
     }
 
     @Test
+    void aMovedSessionTellsTheMemberTheOldAndTheNewTime() {
+        // Arrange
+        Member ana = member("Ana Silva", "ana.silva@example.com");
+        Session session = session();
+        java.time.Instant before = SESSION_START.minus(Duration.ofDays(1));
+
+        // Act
+        notifier.sessionRescheduled(association.id(), session.id(), ana.id(), before);
+
+        // Assert
+        SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
+        assertThat(mail.to()).containsExactly("ana.silva@example.com");
+        assertThat(mail.subject()).isEqualTo("A session you signed up for was moved");
+        assertThat(mail.text()).contains("Volley Club", "Was: 13/10/2026 18:30", "Now: 14/10/2026 18:30", "Your booking stays");
+        assertThat(mail.html()).contains("<strong>14/10/2026 18:30</strong>");
+    }
+
+    @Test
     void theNoShowWarningGoesToTheMemberAndToEveryActiveAdministratorOnce() {
         // Arrange
         Member ana = member("Ana Silva", "ana.silva@example.com");

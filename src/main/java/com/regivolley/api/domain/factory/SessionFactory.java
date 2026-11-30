@@ -44,6 +44,20 @@ public final class SessionFactory {
     }
 
     /**
+     * An extra session of an active group on a day outside its schedule (a make-up session, a tournament practice): SCHEDULED, no
+     * bookings, the group's coach, and {@code capacity} seats (the group's default when null). It stands for no regular
+     * occurrence, so generation neither counts it nor replaces it.
+     *
+     * @throws com.regivolley.api.domain.exception.TrainingGroupArchivedException if the group is archived
+     */
+    public static Session createExtra(TrainingGroup group, Instant startsAt, Instant endsAt, Integer capacity) {
+        Objects.requireNonNull(group, "group must not be null");
+        group.requireActiveForNewSessions();
+        return new Session(SessionId.generate(), group.associationId(), group.id(), group.coachId(), startsAt, endsAt, null,
+                capacity == null ? group.defaultCapacity() : capacity, SessionStatus.SCHEDULED, null, List.of(), 0L);
+    }
+
+    /**
      * The sessions a group still needs for the window {@code [from, from + policy.windowWeeks())} (RN-01, US-10),
      * oldest first. The group decides which occurrences are missing (an archived group has none; one that already has a
      * session at that start, whatever its status, is skipped, so a cancelled session is never resurrected and running
@@ -73,6 +87,15 @@ public final class SessionFactory {
      * @param bookings the session's bookings, themselves reconstituted with {@link #reconstituteBooking}
      * @param version  the optimistic-lock version it was loaded with (architecture.md section 10)
      */
+    public static Session reconstitute(SessionId id, AssociationId associationId, TrainingGroupId trainingGroupId,
+                                       MemberId coachId, Instant startsAt, Instant endsAt, Instant occurrenceStartsAt, int capacity,
+                                       SessionStatus status, String cancellationReason, List<Booking> bookings,
+                                       long version) {
+        return new Session(id, associationId, trainingGroupId, coachId, startsAt, endsAt, occurrenceStartsAt, capacity, status,
+                cancellationReason, bookings, version);
+    }
+
+    /** As above for a session at its regular time (its occurrence starts when it does). */
     public static Session reconstitute(SessionId id, AssociationId associationId, TrainingGroupId trainingGroupId,
                                        MemberId coachId, Instant startsAt, Instant endsAt, int capacity,
                                        SessionStatus status, String cancellationReason, List<Booking> bookings,

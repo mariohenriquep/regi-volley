@@ -66,6 +66,7 @@ function RosterBody({ sessionId, roster }: { sessionId: string; roster: Roster }
               label={sessionLabel(line)}
               onCancel={actions.openCancel}
               onChangeSeats={actions.openChangeSeats}
+              onReschedule={actions.openReschedule}
             />
           </>
         ) : (
