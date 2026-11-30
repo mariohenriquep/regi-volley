@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, GENERIC_ERROR_MESSAGE } from '@/api/errors';
+import { ApiError } from '@/api/errors';
+import { t } from '@/i18n';
 import { fromApiError, fromClient, normaliseFieldName, waitText } from './problems';
 
 const FIELD_MAP = { shortname: 'shortName', name: 'founderName', levelnames: 'levels' };
@@ -114,7 +115,7 @@ describe('fromApiError', () => {
     const problems = fromApiError(new TypeError('boom'), FIELD_MAP);
 
     // Assert
-    expect(problems.general).toEqual([GENERIC_ERROR_MESSAGE]);
+    expect(problems.general).toEqual([t.errors.generic]);
   });
 });
 

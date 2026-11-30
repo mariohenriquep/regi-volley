@@ -1,7 +1,6 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { ErrorAlert } from '@/components/ErrorAlert';
-import { FIELD_NOT_VALID } from '@/components/form/problems';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,6 +13,7 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import type { JoinRequest } from './model';
+import { t } from '@/i18n';
 
 /** The API's limit for a rejection reason (`RejectionRequest`). */
 const MAX_REASON = 500;
@@ -84,7 +84,7 @@ function RejectSheet({
   const fieldError = apiNamesReason
     ? apiError?.status === 422
       ? apiError.message
-      : FIELD_NOT_VALID
+      : t.errors.fieldNotValid
     : undefined;
 
   useEffect(() => {

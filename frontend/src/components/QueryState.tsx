@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { t } from '@/i18n';
 
 /** Loading skeleton, or the error with a retry, or the data: the three states every member screen shares. */
 export function QueryState<T>({
@@ -34,7 +35,7 @@ export function QueryState<T>({
             void query.refetch();
           }}
         >
-          Try again
+          {t.common.tryAgain}
         </Button>
       </div>
     );

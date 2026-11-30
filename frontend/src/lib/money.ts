@@ -1,11 +1,20 @@
+import { currentLocale } from '@/i18n';
+
 /**
  * The API states money in cents and names no currency. The product serves Portuguese associations (Lisbon time, PT-PT
  * requirements), so amounts are shown in euros; a second currency would need the API to say which.
  */
-const euro = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
+const EURO_TAG = { en: 'en-IE', pt: 'pt-PT' } as const;
+const euros = new Map<string, Intl.NumberFormat>();
 
-/** "€50.00" for 5000 cents. */
+/** "€50.00" for 5000 cents (Portuguese: "50,00 €"). */
 export function formatCents(cents: number): string {
+  const tag = EURO_TAG[currentLocale()];
+  let euro = euros.get(tag);
+  if (!euro) {
+    euro = new Intl.NumberFormat(tag, { style: 'currency', currency: 'EUR' });
+    euros.set(tag, euro);
+  }
   return euro.format(cents / 100);
 }
 

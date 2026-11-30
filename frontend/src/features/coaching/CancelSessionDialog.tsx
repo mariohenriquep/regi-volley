@@ -1,7 +1,6 @@
 import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/api/errors';
 import { ErrorAlert } from '@/components/ErrorAlert';
-import { FIELD_NOT_VALID } from '@/components/form/problems';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -17,6 +16,7 @@ import { dayHeading, formatTime, lisbonDay } from '@/lib/lisbon';
 import { cancellationWarning } from './messages';
 import type { CoachingSession } from './model';
 import { type SessionCancelled, useCancelSession } from './useCoachingMutations';
+import { t } from '@/i18n';
 
 /** The API's limit for a cancellation reason. */
 const MAX_REASON = 500;
@@ -81,7 +81,7 @@ function CancelSheet({
     : apiNamesReason
       ? apiError?.status === 422
         ? apiError.message
-        : FIELD_NOT_VALID
+        : t.errors.fieldNotValid
       : undefined;
 
   const { error } = cancel;

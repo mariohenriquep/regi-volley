@@ -762,6 +762,7 @@ or a version.
 | `src/pwa/` | the service-worker update store, its "reload" notice and the registration glue |
 | `src/lib/` | small helpers (`fragment.ts`, `email.ts`, `privacy.ts`, `usePageTitle.ts`, `utils.ts`) |
 | `src/styles/shadcn.css` | shadcn's stylesheet, vendored (see *Dependencies*) |
+| `src/i18n/` | the two language catalogues (`en.ts`, `pt.ts`), the `t` proxy, the provider and the language switch (see *Languages*) |
 | `src/index.css` | the theme: design tokens of the "Rede" identity (colours, Archivo, radius) for light and dark mode (see *Visual identity*) |
 | `src/test/` | the MSW server, handlers and the `renderApp` helper |
 | `e2e/` | Playwright specs against the real backend |
@@ -778,6 +779,17 @@ session availability is shown by `components/SeatsMeter.tsx`, a decorative bar o
 **Wide screens.** From the `md` breakpoint (768 px) the sections bar moves from the bottom edge into the header (the same
 `<nav aria-label="Sections">` element, restyled, so there is one landmark at every width), the header content is
 centred in a `max-w-5xl` row, and the reading column widens from `max-w-md` to `max-w-xl`.
+
+**Languages (i18n).** The app is in English and European Portuguese (NFR *Usabilidade*). No library: `src/i18n/en.ts`
+is the source catalogue (nested plain strings, functions for texts that carry a value or a plural), `pt.ts` is typed
+`Catalog`, so a missing or misshapen key fails `tsc`. Code reads texts through the `t` proxy (`t.nav.sessions`,
+`t.errors.minutes(15)`), from components and plain functions alike. The language is the saved choice, else the
+browser's (`pt*` gives Portuguese), else English (`i18n/locale.ts`); it is kept in localStorage (`regivolley.locale`,
+a language code and nothing personal: the one exception to the no-storage lint rule). `I18nProvider` switches it:
+it sets `<html lang>`, saves the choice and remounts the app under a new key, so every text is read again. The footer
+has the switch (`LanguageSwitch`). Dates keep Lisbon time and follow the language for words (`lib/lisbon.ts`: "Terça-feira,
+14 de julho"); euros follow it too (`lib/money.ts`: "50,00 €"). Tests run in English: `test/setup.ts` resets the language
+after each test. The API's own 4xx messages and the emails are still English.
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,

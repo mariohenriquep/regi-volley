@@ -1,4 +1,5 @@
-import { ApiError, GENERIC_ERROR_MESSAGE } from '@/api/errors';
+import { ApiError } from '@/api/errors';
+import { t } from '@/i18n';
 
 /**
  * What a form shows after a failed attempt, whether found in the browser or answered by the API: messages attached
@@ -27,19 +28,15 @@ export function normaliseFieldName(name: string): string {
 
 /** "15 minutes": how long a 429's `Retry-After` asks the user to wait (rounded up, never zero). */
 export function waitText(seconds: number | undefined): string {
-  if (seconds === undefined || seconds <= 0) return 'a little while';
-  const plural = (count: number, unit: string) =>
-    `${String(count)} ${unit}${count === 1 ? '' : 's'}`;
-  if (seconds < 60) return plural(seconds, 'second');
-  if (seconds < 3600) return plural(Math.ceil(seconds / 60), 'minute');
-  return plural(Math.ceil(seconds / 3600), 'hour');
+  if (seconds === undefined || seconds <= 0) return t.errors.aLittleWhile;
+  if (seconds < 60) return t.errors.seconds(seconds);
+  if (seconds < 3600) return t.errors.minutes(Math.ceil(seconds / 60));
+  return t.errors.hours(Math.ceil(seconds / 3600));
 }
 
 /** What a 429 says: the API's `Retry-After`, in words. */
 export const rateLimitText = (seconds: number | undefined) =>
-  `Too many attempts. Please wait ${waitText(seconds)} and try again.`;
-
-export const FIELD_NOT_VALID = 'Check this field.';
+  t.errors.rateLimited(waitText(seconds));
 
 export function fromClient(fields: Record<string, string>): FormProblems {
   return { fields, general: [] };
@@ -51,7 +48,7 @@ export function fromClient(fields: Record<string, string>): FormProblems {
  * the API's shape is generic text. A field the form has no control for goes to the general messages.
  */
 export function fromApiError(error: unknown, fieldMap: FieldMap): FormProblems {
-  if (!(error instanceof ApiError)) return { fields: {}, general: [GENERIC_ERROR_MESSAGE] };
+  if (!(error instanceof ApiError)) return { fields: {}, general: [t.errors.generic] };
   const problems: FormProblems = { fields: {}, general: [], requestId: error.requestId };
 
   if (error.status === 429) {
@@ -64,11 +61,11 @@ export function fromApiError(error: unknown, fieldMap: FieldMap): FormProblems {
     for (const field of error.fields) {
       const control = fieldMap[normaliseFieldName(field)];
       if (control)
-        problems.fields[control] = error.status === 422 ? error.message : FIELD_NOT_VALID;
+        problems.fields[control] = error.status === 422 ? error.message : t.errors.fieldNotValid;
       else if (error.status === 422) problems.general.push(error.message);
     }
     if (error.status === 400 && Object.keys(problems.fields).length === 0) {
-      problems.general.push('Some of the information is not valid. Check it and try again.');
+      problems.general.push(t.errors.someNotValid);
     }
     return problems;
   }

@@ -1,6 +1,7 @@
 import { XIcon } from 'lucide-react';
 import type { ReactNode, Ref } from 'react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 /**
@@ -29,7 +30,7 @@ export function Notice({
       )}
     >
       <p>{children}</p>
-      <Button variant="ghost" size="icon-sm" aria-label="Dismiss" onClick={onDismiss}>
+      <Button variant="ghost" size="icon-sm" aria-label={t.common.dismiss} onClick={onDismiss}>
         <XIcon aria-hidden="true" />
       </Button>
     </div>

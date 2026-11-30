@@ -2,6 +2,7 @@ import { type QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { AuthProvider } from '@/auth/AuthProvider';
 import type { AuthSession } from '@/auth/session';
+import { I18nProvider } from '@/i18n/I18nProvider';
 import { UpdateContext } from '@/pwa/context';
 import type { UpdateStore } from '@/pwa/store';
 
@@ -18,14 +19,16 @@ export function AppProviders({
   children: ReactNode;
 }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider session={session}>
-        {updates ? (
-          <UpdateContext.Provider value={updates}>{children}</UpdateContext.Provider>
-        ) : (
-          children
-        )}
-      </AuthProvider>
-    </QueryClientProvider>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider session={session}>
+          {updates ? (
+            <UpdateContext.Provider value={updates}>{children}</UpdateContext.Provider>
+          ) : (
+            children
+          )}
+        </AuthProvider>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }
