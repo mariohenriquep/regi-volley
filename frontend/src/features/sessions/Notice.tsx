@@ -25,7 +25,7 @@ export function Notice({
       tabIndex={-1}
       className={cn(
         'flex items-start justify-between gap-2 rounded-lg border p-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-        tone === 'warning' ? 'border-amber-300 bg-amber-50 text-amber-950' : 'bg-card',
+        tone === 'warning' ? 'border-warning/40 bg-warning-soft text-foreground' : 'bg-card',
       )}
     >
       <p>{children}</p>
