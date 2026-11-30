@@ -40,7 +40,18 @@ public final class MemberFactory {
                                 Set<MemberRole> roles, Clock clock) {
         Objects.requireNonNull(association, "association must not be null");
         Objects.requireNonNull(clock, "clock must not be null");
+        Objects.requireNonNull(consent, "consent must not be null");
         return newMember(association, contact, consent, roles, clock.instant());
+    }
+
+    /**
+     * A member an administrator adds directly (#41): ACTIVE at the association's entry level (RN-20), with no RGPD consent yet. The
+     * person gives it when they activate their account; the administrator never consents on their behalf.
+     */
+    public static Member addedByAdministrator(Association association, ContactDetails contact, Set<MemberRole> roles, Clock clock) {
+        Objects.requireNonNull(association, "association must not be null");
+        Objects.requireNonNull(clock, "clock must not be null");
+        return newMember(association, contact, null, roles, clock.instant());
     }
 
     /**

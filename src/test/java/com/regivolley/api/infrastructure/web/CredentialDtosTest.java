@@ -22,7 +22,7 @@ class CredentialDtosTest {
 
         // Act
         String text = String.join("|", new LoginRequest("ana@example.com", secret).toString(),
-                new ActivateAccountRequest(secret, secret).toString(), new ResetPasswordRequest(secret, secret).toString(),
+                new ActivateAccountRequest(secret, secret, null).toString(), new ResetPasswordRequest(secret, secret).toString(),
                 new ForgotPasswordRequest("ana@example.com").toString(), new AccessTokenResponse(secret, "Bearer", 600).toString());
 
         // Assert

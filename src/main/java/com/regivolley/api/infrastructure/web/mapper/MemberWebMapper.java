@@ -2,7 +2,9 @@ package com.regivolley.api.infrastructure.web.mapper;
 
 import com.regivolley.api.application.command.Actor;
 import com.regivolley.api.application.command.ChangeMemberLevelCommand;
+import com.regivolley.api.application.command.AddMemberCommand;
 import com.regivolley.api.application.command.DeactivateMemberCommand;
+import com.regivolley.api.application.command.ReactivateMemberCommand;
 import com.regivolley.api.application.command.GetMemberDetailQuery;
 import com.regivolley.api.application.command.GrantRoleCommand;
 import com.regivolley.api.application.command.ListMembersQuery;
@@ -22,6 +24,7 @@ import com.regivolley.api.domain.model.valueobject.MemberRole;
 import com.regivolley.api.domain.model.valueobject.MemberStatus;
 import com.regivolley.api.domain.model.valueobject.PhoneNumber;
 import com.regivolley.api.domain.model.valueobject.SessionId;
+import com.regivolley.api.infrastructure.web.dto.AddMemberRequest;
 import com.regivolley.api.infrastructure.web.dto.LevelIdRequest;
 import com.regivolley.api.infrastructure.web.dto.MemberDeactivationResponse;
 import com.regivolley.api.infrastructure.web.dto.MemberDetailResponse;
@@ -51,6 +54,15 @@ public final class MemberWebMapper {
 
     public static RevokeRoleCommand revokeRoleCommand(Actor actor, UUID memberId, MemberRoleName role) {
         return new RevokeRoleCommand(actor, MemberId.of(memberId), toDomain(role));
+    }
+
+    public static AddMemberCommand addCommand(Actor actor, AddMemberRequest body) {
+        return new AddMemberCommand(actor, body.name(), body.email(), body.phone(), body.levelId() == null ? null : new LevelId(body.levelId()),
+                Boolean.TRUE.equals(body.coach()));
+    }
+
+    public static ReactivateMemberCommand reactivateCommand(Actor actor, UUID memberId) {
+        return new ReactivateMemberCommand(actor, MemberId.of(memberId));
     }
 
     public static DeactivateMemberCommand deactivateCommand(Actor actor, UUID memberId) {

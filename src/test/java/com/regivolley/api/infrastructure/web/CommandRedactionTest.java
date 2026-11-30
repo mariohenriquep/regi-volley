@@ -21,7 +21,7 @@ class CommandRedactionTest {
         // Act
         String text = String.join("|", new LoginCommand("ana@example.com", secret, "203.0.113.5").toString(),
                 new RefreshSessionCommand(secret).toString(), new LogoutCommand(secret).toString(),
-                new ActivateAccountCommand(secret, secret).toString(), new ResetPasswordCommand(secret, secret).toString(),
+                new ActivateAccountCommand(secret, secret, "2026-01").toString(), new ResetPasswordCommand(secret, secret).toString(),
                 new RequestPasswordResetCommand("ana@example.com").toString());
 
         // Assert

@@ -40,7 +40,7 @@ class MemberDataExportControllerTest extends AbstractControllerWebTest {
                 .andExpect(jsonPath("$.association").value("Club"))
                 .andExpect(jsonPath("$.profile.memberId").value(member.id().value().toString()))
                 .andExpect(jsonPath("$.profile.email").value(member.email().value()))
-                .andExpect(jsonPath("$.consent.policyVersion").value(member.consent().policyVersion()))
+                .andExpect(jsonPath("$.consent.policyVersion").value(member.consent().orElseThrow().policyVersion()))
                 .andExpect(jsonPath("$.level").value("Beginner"))
                 .andExpect(jsonPath("$.levelHistory[0].to").value("Intermediate"))
                 .andExpect(jsonPath("$.subscriptions").isEmpty())

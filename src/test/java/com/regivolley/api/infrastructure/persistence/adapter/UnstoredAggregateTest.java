@@ -164,7 +164,7 @@ class UnstoredAggregateTest extends AbstractPostgresIntegrationTest {
         // Arrange
         Association a = association();
         Member fresh = Fixtures.member(a, "Ana");
-        Member loaded = MemberFactory.reconstitute(fresh.id(), a.id(), fresh.contact(), fresh.consent(), MemberStatus.ACTIVE,
+        Member loaded = MemberFactory.reconstitute(fresh.id(), a.id(), fresh.contact(), fresh.consent().orElse(null), MemberStatus.ACTIVE,
                 fresh.levelId(), fresh.roles(), List.of(), fresh.joinedAt(), null, 1L);
         Executable act = () -> members.save(loaded);
 

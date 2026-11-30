@@ -52,8 +52,8 @@ export function DeactivateSection({
               waitlist move up.
             </span>
             <span className="block">
-              They can no longer sign in or book. Their history is kept. The app cannot reactivate a
-              member yet.
+              They can no longer sign in or book. Their history is kept. You can reactivate them
+              later.
             </span>
           </>
         }

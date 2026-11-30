@@ -51,7 +51,7 @@ public final class MemberDataWebMapper {
                 export.generatedAt(),
                 export.associationName(),
                 new ExportedProfile(member.id().value(), member.name(), member.email().value(), member.phone().map(PhoneNumber::value).orElse(null)),
-                new ExportedConsent(member.consent().givenAt(), member.consent().policyVersion()),
+                member.consent().map(consent -> new ExportedConsent(consent.givenAt(), consent.policyVersion())).orElse(null),
                 member.status().name(),
                 member.roles().stream().sorted(Comparator.naturalOrder()).map(MemberRole::name).toList(),
                 member.joinedAt(),

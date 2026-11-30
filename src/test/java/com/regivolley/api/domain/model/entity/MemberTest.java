@@ -486,11 +486,63 @@ class MemberTest {
             Member erased = member().anonymise(LATER_CLOCK);
 
             // Act
-            Member rebuilt = MemberFactory.reconstitute(erased.id(), erased.associationId(), erased.contact(), erased.consent(), erased.status(), erased.levelId(), erased.roles(),
+            Member rebuilt = MemberFactory.reconstitute(erased.id(), erased.associationId(), erased.contact(), erased.consent().orElse(null), erased.status(), erased.levelId(), erased.roles(),
                     erased.levelChanges(), erased.joinedAt(), erased.anonymisedAt().orElseThrow(), erased.version());
 
             // Assert
             assertThat(rebuilt.isAnonymised()).isTrue();
+        }
+    }
+
+    @Nested
+    class ConsentAtActivation {
+        private Member added() {
+            return MemberFactory.addedByAdministrator(ASSOCIATION, CONTACT, Set.of(MemberRole.MEMBER), JOIN_CLOCK);
+        }
+
+        @Test
+        void aMemberAddedByAnAdministratorHasNoConsentYet() {
+            // Arrange / Act
+            Member added = added();
+
+            // Assert
+            assertThat(added.consent()).isEmpty();
+            assertThat(added.isActive()).isTrue();
+            assertThat(added.levelId()).isEqualTo(ASSOCIATION.entryLevelId());
+        }
+
+        @Test
+        void theConsentThePersonGivesIsRecorded() {
+            // Arrange
+            GdprConsent given = new GdprConsent(LATER, "2026-11");
+
+            // Act
+            Member consented = added().recordConsent(given);
+
+            // Assert
+            assertThat(consented.consent()).contains(given);
+        }
+
+        @Test
+        void theFirstConsentStands() {
+            // Arrange
+            Member consented = member();
+
+            // Act
+            Member again = consented.recordConsent(new GdprConsent(LATER, "2026-11"));
+
+            // Assert
+            assertThat(again).isSameAs(consented);
+            assertThat(again.consent()).contains(CONSENT);
+        }
+
+        @Test
+        void anErasedMemberCannotConsent() {
+            // Arrange
+            Member erased = added().anonymise(LATER_CLOCK);
+
+            // Act / Assert
+            assertThrows(MemberAnonymisedException.class, () -> erased.recordConsent(new GdprConsent(LATER, "2026-11")));
         }
     }
 

@@ -18,7 +18,7 @@ final class LinkTestSupport {
     final InMemoryCredentialStores.Links links = spy(h.stores.links);
     final CommonPasswordList common = password -> Set.of("password123").contains(password.toLowerCase());
     final EmailLinkIssuer issuer = new EmailLinkIssuer(links, h.secrets, h.clock);
-    final ActivateAccountService activate = new ActivateAccountService(links, h.stores.users, h.stores.memberships, h.associations, common,
+    final ActivateAccountService activate = new ActivateAccountService(links, h.stores.users, h.stores.memberships, h.members, h.associations, common,
             h.hasher, h.stores.refreshTokens, h.secrets, h.transactions, h.clock);
     final ResetPasswordService reset = new ResetPasswordService(links, h.stores.users, h.stores.memberships, h.associations, common,
             h.hasher, h.stores.refreshTokens, h.secrets, h.transactions, h.clock);
@@ -35,7 +35,11 @@ final class LinkTestSupport {
     }
 
     void activate(String token, String password) {
-        activate.execute(new com.regivolley.api.application.command.ActivateAccountCommand(token, password));
+        activate(token, password, null);
+    }
+
+    void activate(String token, String password, String acceptedPolicyVersion) {
+        activate.execute(new com.regivolley.api.application.command.ActivateAccountCommand(token, password, acceptedPolicyVersion));
     }
 
     void reset(String token, String password) {

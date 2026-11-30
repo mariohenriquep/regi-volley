@@ -5,10 +5,12 @@ import { ApiError, unwrap } from '@/api/errors';
 import { useAuth } from '@/auth/context';
 import { Confirmation } from '@/components/Confirmation';
 import { ErrorSummary } from '@/components/form/ErrorSummary';
+import { PolicyConsent } from '@/components/form/PolicyConsent';
 import { type FormProblems, fromApiError, fromClient } from '@/components/form/problems';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
 import { takeFragmentToken, tokenFromHash } from '@/lib/fragment';
+import { POLICY_VERSION } from '@/lib/privacy';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { type AccountLinkData, createTokenHolder, type TokenHolder } from '@/pages/accountLink';
 import type { ApiClient } from '@/auth/session';
@@ -22,8 +24,18 @@ export interface PasswordLinkConfig {
   doneText: string;
   /** What to do with a link that does not work. */
   deadLinkHelp: ReactNode;
-  /** POSTs the single-use token and the new password to the API. */
-  send: (api: ApiClient, token: string, password: string) => Promise<unknown>;
+  /**
+   * When set, the form asks the person to accept the privacy policy for this purpose (activation: a member an administrator added
+   * has not consented yet). The accepted version is passed to `send`.
+   */
+  consentPurpose?: string;
+  /** POSTs the single-use token, the new password and the accepted policy version (when asked) to the API. */
+  send: (
+    api: ApiClient,
+    token: string,
+    password: string,
+    policyVersion?: string,
+  ) => Promise<unknown>;
 }
 
 /** The fragment of an address, or '' when it is not one (an event without a URL). */
@@ -35,8 +47,8 @@ function hashOf(url: string): string {
   }
 }
 
-const LABELS = { password: 'New password', confirm: 'Confirm new password' };
-const FIELD_MAP = { password: 'password' };
+const LABELS = { password: 'New password', confirm: 'Confirm new password', consent: 'Consent' };
+const FIELD_MAP = { password: 'password', consent: 'consent', policyversion: 'consent' };
 /** The API's request limit (`maxLength` of `password`); its own policy (10 to 128 characters) decides the rest. */
 const MAX_PASSWORD = 1000;
 
@@ -109,13 +121,19 @@ function PasswordLinkForm({
   const [token, setToken] = useState(() => link.take());
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
+  const [consent, setConsent] = useState(false);
   const [problems, setProblems] = useState<FormProblems | null>(null);
   const [linkIsDead, setLinkIsDead] = useState(false);
 
   const send = useMutation({
     mutationFn: () => {
       if (!token) throw new Error('The link carries no token');
-      return config.send(publicApi, token, password);
+      return config.send(
+        publicApi,
+        token,
+        password,
+        config.consentPurpose ? POLICY_VERSION : undefined,
+      );
     },
     onSuccess: () => {
       setToken(null);
@@ -173,6 +191,8 @@ function PasswordLinkForm({
       setProblems(fromClient({ password: 'Enter a new password' }));
     } else if (password !== confirm) {
       setProblems(fromClient({ confirm: 'The passwords do not match' }));
+    } else if (config.consentPurpose && !consent) {
+      setProblems(fromClient({ consent: 'Accept the privacy policy to activate your account' }));
     } else {
       setProblems(null);
       send.mutate();
@@ -212,6 +232,15 @@ function PasswordLinkForm({
           }}
           error={problems?.fields.confirm}
         />
+        {config.consentPurpose && (
+          <PolicyConsent
+            id="consent"
+            checked={consent}
+            onChange={setConsent}
+            error={problems?.fields.consent}
+            purpose={config.consentPurpose}
+          />
+        )}
         <Button type="submit" size="lg" className="h-11" disabled={send.isPending}>
           {send.isPending ? config.pendingLabel : config.submitLabel}
         </Button>
@@ -233,8 +262,9 @@ export function ActivatePage() {
           'Your account is ready. Sign in with your email address and the password you just chose.',
         deadLinkHelp:
           'Activation links work once and expire after a few days. Ask your association to resend it.',
-        send: (api, token, password) =>
-          unwrap(api.POST('/api/v1/auth/activate', { body: { token, password } })),
+        consentPurpose: 'to manage my membership of the association',
+        send: (api, token, password, policyVersion) =>
+          unwrap(api.POST('/api/v1/auth/activate', { body: { token, password, policyVersion } })),
       }}
     />
   );

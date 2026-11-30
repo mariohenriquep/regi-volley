@@ -15,6 +15,7 @@ import { EraseSection } from './EraseSection';
 import { backToList } from './listState';
 import { LevelSection } from './LevelSection';
 import type { MemberDetail } from './model';
+import { ReactivateSection } from './ReactivateSection';
 import { RolesSection } from './RolesSection';
 import { SubscriptionsSection } from './SubscriptionsSection';
 import { useDeactivation } from './useDeactivation';
@@ -111,6 +112,7 @@ function MemberBody({ member }: { member: MemberDetail }) {
       {!member.anonymised && (
         <DeactivateSection member={member} notice={notice} deactivation={deactivation} />
       )}
+      <ReactivateSection member={member} notice={notice} />
       <EraseSection member={member} notice={notice} />
     </>
   );

@@ -2,16 +2,19 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 import {
+  INTERMEDIATE_ID,
+  LEVELS_URL,
   levelsAnswer,
   MEMBER_ID,
   MEMBERS_URL,
   meAs,
+  memberAnswer,
   memberDetail,
   memberEntry,
   memberList,
   signedIn,
 } from '@/test/fixtures';
-import { apiError } from '@/test/handlers';
+import { apiError, recorder } from '@/test/handlers';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
 
@@ -334,5 +337,103 @@ describe('searching and filtering', () => {
     await waitFor(() => {
       expect(screen.getByLabelText('Search members')).toHaveValue('bruno');
     });
+  });
+});
+
+describe('adding a member', () => {
+  async function openSheet() {
+    serveMembers();
+    server.use(
+      http.get(LEVELS_URL, () => HttpResponse.json(levelsAnswer())),
+      http.get(`${MEMBERS_URL}/${NEW_ID}`, () =>
+        HttpResponse.json(memberDetail({ name: 'Rita Costa' })),
+      ),
+    );
+    const rendered = renderApp('/admin/members');
+    await rendered.user.click(await screen.findByRole('button', { name: 'Add member' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Add a member' });
+    return { ...rendered, sheet };
+  }
+
+  const NEW_ID = 'c0000000-0000-0000-0000-0000000000aa';
+
+  it('sends the details, level and coach flag, then opens the new member', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const { user, sheet } = await openSheet();
+    server.use(
+      http.post(MEMBERS_URL, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json(memberAnswer({ id: NEW_ID, name: 'Rita Costa' }), { status: 201 });
+      }),
+    );
+    await user.type(within(sheet).getByLabelText('Name'), ' Rita Costa ');
+    await user.type(within(sheet).getByLabelText('Email'), 'rita@example.com');
+    await user.type(within(sheet).getByLabelText('Phone'), '912345678');
+    await user.selectOptions(
+      within(sheet).getByLabelText('Level'),
+      await within(sheet).findByRole('option', { name: 'Intermediate' }),
+    );
+    await user.click(within(sheet).getByLabelText(/Also a coach/));
+
+    // Act
+    await user.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Rita Costa' }),
+    ).toBeInTheDocument();
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      name: 'Rita Costa',
+      email: 'rita@example.com',
+      phone: '912345678',
+      levelId: INTERMEDIATE_ID,
+      coach: true,
+    });
+  });
+
+  it('starts at the entry level and asks for the details before sending anything', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const { user, sheet } = await openSheet();
+    server.use(
+      http.post(MEMBERS_URL, async ({ request }) => {
+        await record(request);
+        return HttpResponse.json(memberAnswer({ id: NEW_ID }), { status: 201 });
+      }),
+    );
+
+    // Act
+    await user.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    // Assert
+    expect(within(sheet).getByLabelText('Level')).toHaveValue('');
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent('Enter the name');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('shows that another member already uses the address', async () => {
+    // Arrange
+    const { user, sheet } = await openSheet();
+    server.use(
+      http.post(MEMBERS_URL, () =>
+        apiError(
+          409,
+          'CONFLICT',
+          'Another member of this association already uses this email address',
+        ),
+      ),
+    );
+    await user.type(within(sheet).getByLabelText('Name'), 'Rita');
+    await user.type(within(sheet).getByLabelText('Email'), 'ana@example.com');
+    await user.type(within(sheet).getByLabelText('Phone'), '912345678');
+
+    // Act
+    await user.click(within(sheet).getByRole('button', { name: 'Add member' }));
+
+    // Assert
+    expect(await within(sheet).findByRole('alert')).toHaveTextContent(
+      'Another member of this association already uses this email address',
+    );
   });
 });

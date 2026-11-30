@@ -610,6 +610,56 @@ describe('deactivating', () => {
   });
 });
 
+describe('reactivating', () => {
+  it('is not offered while the member is active', async () => {
+    // Arrange / Act
+    await openMember();
+
+    // Assert
+    expect(screen.queryByRole('button', { name: 'Reactivate member' })).not.toBeInTheDocument();
+  });
+
+  it('brings a deactivated member back and says so', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    const { user, state } = await openMember(memberDetail({ status: 'INACTIVE' }));
+    server.use(
+      http.post(`${memberUrl}/reactivation`, async ({ request }) => {
+        await record(request);
+        state.detail = memberDetail({ status: 'ACTIVE' });
+        return HttpResponse.json(memberAnswer({ status: 'ACTIVE' }));
+      }),
+    );
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Reactivate member' }));
+
+    // Assert
+    expect(await screen.findByRole('status')).toHaveTextContent('Ana Silva was reactivated.');
+    expect(seen).toHaveLength(1);
+    expect(await screen.findByRole('button', { name: 'Deactivate member' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reactivate member' })).not.toBeInTheDocument();
+  });
+
+  it('shows why the member could not be reactivated', async () => {
+    // Arrange
+    const { user } = await openMember(memberDetail({ status: 'INACTIVE' }));
+    server.use(
+      http.post(`${memberUrl}/reactivation`, () =>
+        apiError(422, 'BUSINESS_RULE_VIOLATION', 'An anonymised member cannot be changed'),
+      ),
+    );
+
+    // Act
+    await user.click(screen.getByRole('button', { name: 'Reactivate member' }));
+
+    // Assert
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'An anonymised member cannot be changed',
+    );
+  });
+});
+
 describe('erasing personal data', () => {
   const erased = memberDetail({
     name: 'Anonymised member',

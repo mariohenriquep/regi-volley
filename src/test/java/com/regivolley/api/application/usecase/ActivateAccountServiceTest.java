@@ -9,20 +9,30 @@ import com.regivolley.api.application.identity.AccountLinkPurpose;
 import com.regivolley.api.application.identity.EmailLinkPolicy;
 import com.regivolley.api.application.identity.MembershipStatus;
 import com.regivolley.api.domain.exception.InvalidFieldException;
+import com.regivolley.api.domain.factory.MemberFactory;
+import com.regivolley.api.domain.model.entity.Member;
+import com.regivolley.api.domain.model.valueobject.GdprConsent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EmptySource;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
 import org.slf4j.LoggerFactory;
+import java.util.Optional;
 
 import static com.regivolley.api.application.usecase.LinkTestSupport.NEW_PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /** Threat model D-11 and D-8: a password is set only by consuming a valid single-use link, and doing so ends every session. */
 class ActivateAccountServiceTest {
@@ -239,5 +249,63 @@ class ActivateAccountServiceTest {
         // Assert
         assertThat(logText()).contains("ACTIVATION").contains(t.user.id().toString())
                 .doesNotContain(link.token()).doesNotContain(NEW_PASSWORD).doesNotContain(CredentialsHarness.EMAIL);
+    }
+
+    /** The seeded member as an administrator added them: same id, no consent yet. */
+    private Member addedWithoutConsent() {
+        Member m = t.h.member;
+        Member added = MemberFactory.reconstitute(m.id(), m.associationId(), m.contact(), null, m.status(), m.levelId(), m.roles(),
+                m.levelChanges(), m.joinedAt(), null, m.version());
+        when(t.h.members.findById(m.associationId(), m.id())).thenReturn(Optional.of(added));
+        when(t.h.members.save(any(Member.class))).thenAnswer(returnsFirstArg());
+        return added;
+    }
+
+    @Test
+    void aMemberAddedByAnAdministratorConsentsWhenActivating() {
+        // Arrange
+        Member added = addedWithoutConsent();
+        AccountLink link = t.activationLinkForPendingUser();
+
+        // Act
+        t.activate(link.token(), NEW_PASSWORD, "2026-01");
+
+        // Assert
+        ArgumentCaptor<Member> saved = ArgumentCaptor.forClass(Member.class);
+        verify(t.h.members).save(saved.capture());
+        assertThat(saved.getValue().id()).isEqualTo(added.id());
+        assertThat(saved.getValue().consent()).contains(new GdprConsent(t.h.clock.instant(), "2026-01"));
+        assertThat(t.h.membershipOf(t.user).status()).isEqualTo(MembershipStatus.CONFIRMED);
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {" "})
+    void aMemberWithoutConsentCannotActivateWithoutAcceptingThePolicyAndKeepsTheLink(String policyVersion) {
+        // Arrange
+        addedWithoutConsent();
+        AccountLink link = t.activationLinkForPendingUser();
+
+        // Act
+        InvalidFieldException refused = assertThrows(InvalidFieldException.class, () -> t.activate(link.token(), NEW_PASSWORD, policyVersion));
+
+        // Assert
+        assertThat(refused.field()).isEqualTo("consent");
+        assertThat(t.h.membershipOf(t.user).status()).isEqualTo(MembershipStatus.PENDING);
+        assertThat(t.h.stores.links.findByTokenHash(t.h.secrets.hash(link.token())).orElseThrow().consumedAt()).isNull();
+        verify(t.h.members, never()).save(any(Member.class));
+    }
+
+    @Test
+    void aMemberWhoAlreadyConsentedKeepsThatConsent() {
+        // Arrange
+        AccountLink link = t.activationLinkForPendingUser();
+
+        // Act
+        t.activate(link.token(), NEW_PASSWORD, "2027-01");
+
+        // Assert
+        verify(t.h.members, never()).save(any(Member.class));
+        assertThat(t.h.membershipOf(t.user).status()).isEqualTo(MembershipStatus.CONFIRMED);
     }
 }
