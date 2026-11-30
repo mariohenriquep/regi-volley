@@ -53,6 +53,12 @@ public final class Association implements AggregateRoot {
 
     public static final int MAX_NAME_LENGTH = 100;
     public static final int MAX_LOCALITY_LENGTH = 100;
+    /** The furthest ahead bookings may open (RN-03): about two months. */
+    public static final int MAX_BOOKING_WINDOW_DAYS = 60;
+    /** The longest free-cancellation notice (RN-10): one week. */
+    public static final int MAX_FREE_CANCELLATION_HOURS = 168;
+    /** The highest monthly no-show limit (RN-11): one a day. */
+    public static final int MAX_NO_SHOW_LIMIT = 31;
 
     private final AssociationId id;
     private final String name;
@@ -146,6 +152,22 @@ public final class Association implements AggregateRoot {
     public Association changeBookingPolicy(BookingPolicy newPolicy) {
         return new Association(id, name, shortName, nif, locality, contactEmail, newPolicy, sessionGenerationPolicy,
                 noShowPolicy, levels, entryLevelId, version);
+    }
+
+    /**
+     * RN-01, RN-03, RN-10, RN-11: the timing rules an administrator may change, all at once. Each value is a whole number the
+     * administrator typed, so a value out of range is an {@link InvalidFieldException} naming the rule, never the
+     * {@link IllegalArgumentException} the value objects keep for programming errors. The new rules apply from now on: a
+     * session already generated keeps its seats, and the deadlines of existing bookings follow the new values.
+     */
+    public Association changeRules(int bookingWindowDays, int freeCancellationHours, int noShowLimit, int sessionGenerationWeeks) {
+        FieldRules.requireBetween("booking window days", bookingWindowDays, 1, MAX_BOOKING_WINDOW_DAYS);
+        FieldRules.requireBetween("free cancellation hours", freeCancellationHours, 0, MAX_FREE_CANCELLATION_HOURS);
+        FieldRules.requireBetween("no show limit", noShowLimit, 1, MAX_NO_SHOW_LIMIT);
+        FieldRules.requireBetween("session generation weeks", sessionGenerationWeeks, 1, SessionGenerationPolicy.MAX_WINDOW_WEEKS);
+        return new Association(id, name, shortName, nif, locality, contactEmail,
+                new BookingPolicy(bookingWindowDays, freeCancellationHours), new SessionGenerationPolicy(sessionGenerationWeeks),
+                new NoShowPolicy(noShowLimit), levels, entryLevelId, version);
     }
 
     /** RN-11: how many no-shows in a month trigger the warning to the member and the administrators. */
@@ -281,11 +303,7 @@ public final class Association implements AggregateRoot {
         return bookingPolicy;
     }
 
-    /**
-     * How far ahead this association's sessions are generated (RN-01); 4 weeks unless changed. Not
-     * editable yet: when it becomes so, an out-of-range value must be a BusinessRuleException
-     * (architecture.md section 12), not the IllegalArgumentException the value object throws today.
-     */
+    /** How far ahead this association's sessions are generated (RN-01); 4 weeks unless changed ({@link #changeRules}). */
     public SessionGenerationPolicy sessionGenerationPolicy() {
         return sessionGenerationPolicy;
     }

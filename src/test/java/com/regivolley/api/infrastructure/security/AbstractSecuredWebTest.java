@@ -27,6 +27,8 @@ import com.regivolley.api.application.usecase.GrantRoleUseCase;
 import com.regivolley.api.application.usecase.ListBookableSessionsUseCase;
 import com.regivolley.api.application.usecase.ListCoachingSessionsUseCase;
 import com.regivolley.api.application.usecase.ListLevelsUseCase;
+import com.regivolley.api.application.usecase.GetAssociationSettingsUseCase;
+import com.regivolley.api.application.usecase.UpdateAssociationSettingsUseCase;
 import com.regivolley.api.application.usecase.ListMembersUseCase;
 import com.regivolley.api.application.usecase.ListPlansUseCase;
 import com.regivolley.api.application.usecase.ListSubscriptionPaymentsUseCase;
@@ -205,6 +207,11 @@ public abstract class AbstractSecuredWebTest {
     protected ListPlansUseCase listPlansUseCase;
     @MockitoBean
     protected ListSubscriptionPaymentsUseCase listSubscriptionPaymentsUseCase;
+    // The association's settings.
+    @MockitoBean
+    protected GetAssociationSettingsUseCase getAssociationSettingsUseCase;
+    @MockitoBean
+    protected UpdateAssociationSettingsUseCase updateAssociationSettingsUseCase;
 
     protected Association association;
     protected Member member;

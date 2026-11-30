@@ -2,6 +2,22 @@
 // CI runs `npm run api:check`, which fails when this file no longer matches the contract.
 
 export interface paths {
+    "/api/v1/association": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["associationGet"];
+        put: operations["associationUpdate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/activate": {
         parameters: {
             query?: never;
@@ -788,6 +804,37 @@ export interface components {
             /** Format: date */
             startDate?: string;
         };
+        AssociationSettingsRequest: {
+            /** Format: int32 */
+            bookingWindowDays: number;
+            contactEmail: string;
+            /** Format: int32 */
+            freeCancellationHours: number;
+            locality: string;
+            name: string;
+            nif?: string;
+            /** Format: int32 */
+            noShowLimit: number;
+            /** Format: int32 */
+            sessionGenerationWeeks: number;
+        };
+        AssociationSettingsResponse: {
+            /** Format: int32 */
+            bookingWindowDays?: number;
+            contactEmail?: string;
+            /** Format: int32 */
+            freeCancellationHours?: number;
+            /** Format: uuid */
+            id?: string;
+            locality?: string;
+            name?: string;
+            nif?: string;
+            /** Format: int32 */
+            noShowLimit?: number;
+            /** Format: int32 */
+            sessionGenerationWeeks?: number;
+            shortName?: string;
+        };
         AttendanceEntryRequest: {
             /** Format: uuid */
             bookingId: string;
@@ -1510,6 +1557,62 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    associationGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssociationSettingsResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    associationUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssociationSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssociationSettingsResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     authActivate: {
         parameters: {
             query?: never;

@@ -23,4 +23,11 @@ public final class FieldRules {
             throw new InvalidFieldException(field, "The " + field + " must have at most " + maxLength + " characters");
         }
     }
+
+    /** A whole number the user typed must lie between {@code min} and {@code max}, both included. */
+    public static void requireBetween(String field, int value, int min, int max) {
+        if (value < min || value > max) {
+            throw new InvalidFieldException(field, "The " + field + " must be between " + min + " and " + max);
+        }
+    }
 }
