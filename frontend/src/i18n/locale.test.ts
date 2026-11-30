@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserLocale, initialLocale, saveLocale, savedLocale, STORAGE_KEY } from './locale';
+import { browserLocale, clearSavedLocale, initialLocale, saveLocale, savedLocale } from './locale';
 
 afterEach(() => {
   vi.restoreAllMocks();
-  window.localStorage.removeItem(STORAGE_KEY);
+  clearSavedLocale();
 });
 
 describe('browserLocale', () => {
@@ -37,7 +37,7 @@ describe('saved choice', () => {
 
   it('ignores a value that is not a language of the app', () => {
     // Arrange
-    window.localStorage.setItem(STORAGE_KEY, 'de');
+    vi.spyOn(Storage.prototype, 'getItem').mockReturnValue('de');
 
     // Act
     const result = savedLocale();

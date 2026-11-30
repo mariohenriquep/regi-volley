@@ -38,6 +38,16 @@ export function saveLocale(locale: Locale): void {
   }
 }
 
+/** Forgets the saved choice (tests start from a clean slate with it). */
+export function clearSavedLocale(): void {
+  try {
+    // eslint-disable-next-line no-restricted-properties -- a language code, not personal data (see STORAGE_KEY)
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing saved where storage is blocked.
+  }
+}
+
 /** The browser's preference: Portuguese when any listed language is Portuguese, English otherwise. */
 export function browserLocale(languages: readonly string[]): Locale {
   return languages.some((language) => language.toLowerCase().startsWith('pt')) ? 'pt' : 'en';
