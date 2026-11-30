@@ -15,10 +15,7 @@ export function JoinRequestCard({
 }) {
   const titleId = useId();
   return (
-    <article
-      aria-labelledby={titleId}
-      className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-    >
+    <article aria-labelledby={titleId} className="grid gap-3 surface p-4">
       <div className="grid gap-0.5">
         <h2 id={titleId} className="text-base font-semibold">
           {request.name}

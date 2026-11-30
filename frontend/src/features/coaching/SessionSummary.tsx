@@ -1,3 +1,4 @@
+import { SeatsMeter } from '@/components/SeatsMeter';
 import { Badge } from '@/components/ui/badge';
 import { durationText } from '@/features/association/schedule';
 import { durationMinutes, formatTime } from '@/lib/lisbon';
@@ -49,12 +50,14 @@ export function SessionSummary({
         </div>
       </div>
       {status !== 'CANCELLED' && (
-        <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-          <p>
-            {confirmedCount} of {capacity} confirmed
-          </p>
-          {waitlistCount > 0 && <p>{waitlistCount} on the waitlist</p>}
-        </div>
+        <SeatsMeter taken={confirmedCount} capacity={capacity}>
+          <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+            <p>
+              {confirmedCount} of {capacity} confirmed
+            </p>
+            {waitlistCount > 0 && <p>{waitlistCount} on the waitlist</p>}
+          </div>
+        </SeatsMeter>
       )}
       {attendance && <p className="text-sm font-medium">{attendance}</p>}
     </>

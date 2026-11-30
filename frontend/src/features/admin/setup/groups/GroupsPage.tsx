@@ -198,10 +198,7 @@ function GroupCard({
   const id = useId();
   const archived = isArchived(group);
   return (
-    <article
-      aria-labelledby={id}
-      className="grid gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10"
-    >
+    <article aria-labelledby={id} className="grid gap-3 surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id={id} className="text-base font-semibold">
           {group.name}

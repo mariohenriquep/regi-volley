@@ -140,7 +140,7 @@ function SubscriptionRow({
         backLabel: 'Back to Payments',
       }}
       aria-label={planName ? `${name}, ${planName}` : name}
-      className="flex items-center gap-3 rounded-xl bg-card p-4 text-card-foreground ring-1 ring-foreground/10 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="flex items-center gap-3 surface p-4 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className="grid flex-1 gap-1">
         <span className="flex flex-wrap items-center justify-between gap-2">
