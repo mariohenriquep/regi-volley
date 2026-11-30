@@ -21,21 +21,24 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { t } from '@/i18n';
+import { LanguageSwitch } from '@/i18n/LanguageSwitch';
 import { cn } from '@/lib/utils';
 import { UpdatePrompt } from '@/pwa/UpdatePrompt';
 
 const navLink = 'rounded-sm px-1 py-1 whitespace-nowrap underline-offset-4 hover:underline';
 
+/** Each `label` is a key of `t.nav`, read when rendering so it follows the active language. */
 const SECTIONS = [
-  { to: '/', label: 'Sessions', icon: CalendarDaysIcon, end: true },
-  { to: '/me/plan', label: 'My plan', icon: TicketIcon, end: false },
-  { to: '/me/history', label: 'History', icon: HistoryIcon, end: false },
+  { to: '/', label: 'sessions', icon: CalendarDaysIcon, end: true },
+  { to: '/me/plan', label: 'myPlan', icon: TicketIcon, end: false },
+  { to: '/me/history', label: 'history', icon: HistoryIcon, end: false },
 ] as const;
 
 /** Only for coaches and administrators: shown when `GET /me` lists one of those roles (see `useIsStaff`). */
 const COACHING = {
   to: '/coaching',
-  label: 'Coaching',
+  label: 'coaching',
   icon: ClipboardCheckIcon,
   end: false,
 } as const;
@@ -43,7 +46,7 @@ const COACHING = {
 /** Only for administrators: shown when `GET /me` lists ADMIN (see `useIsAdmin`). */
 const ADMIN = {
   to: '/admin',
-  label: 'Admin',
+  label: 'admin',
   icon: ShieldCheckIcon,
   end: false,
 } as const;
@@ -82,7 +85,7 @@ export function AppLayout() {
           </Link>
           {signedIn && settled && (
             <nav
-              aria-label="Sections"
+              aria-label={t.nav.sections}
               className={cn(
                 'fixed inset-x-0 bottom-0 z-40 grid border-t bg-card pb-[env(safe-area-inset-bottom)]',
                 'md:static md:z-auto md:flex md:flex-1 md:gap-1 md:border-0 md:bg-transparent md:pb-0',
@@ -105,13 +108,13 @@ export function AppLayout() {
                   }
                 >
                   <Icon className="size-5 md:size-4" aria-hidden="true" />
-                  {label}
+                  {t.nav[label]}
                 </NavLink>
               ))}
             </nav>
           )}
           <nav
-            aria-label="Main"
+            aria-label={t.nav.main}
             className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm"
           >
             {signedIn && (
@@ -123,19 +126,19 @@ export function AppLayout() {
                     className="h-9 border-white/20 bg-white/10 px-3 text-header-foreground hover:bg-white/20 aria-expanded:bg-white/20 aria-expanded:text-header-foreground"
                   >
                     <UserRoundIcon aria-hidden="true" />
-                    Account
+                    {t.nav.account}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   <DropdownMenuItem asChild>
-                    <Link to="/account">My account</Link>
+                    <Link to="/account">{t.nav.myAccount}</Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     onSelect={() => {
                       void logout();
                     }}
                   >
-                    Sign out
+                    {t.nav.signOut}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     disabled={signOutEverywhere.isPending}
@@ -143,7 +146,7 @@ export function AppLayout() {
                       signOutEverywhere.mutate();
                     }}
                   >
-                    Sign out on all devices
+                    {t.nav.signOutEverywhere}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -151,13 +154,13 @@ export function AppLayout() {
             {status === 'anonymous' && (
               <>
                 <Link to="/events" className={navLink}>
-                  Events
+                  {t.nav.events}
                 </Link>
                 <Link to="/login" className={navLink}>
-                  Sign in
+                  {t.nav.signIn}
                 </Link>
                 <Link to="/register" className={navLink}>
-                  Register an association
+                  {t.nav.registerAssociation}
                 </Link>
               </>
             )}
@@ -180,16 +183,17 @@ export function AppLayout() {
       </main>
       <footer
         className={cn(
-          'mx-auto flex w-full max-w-md gap-4 px-4 pb-6 text-sm md:max-w-xl',
+          'mx-auto flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-6 text-sm md:max-w-xl',
           signedIn && 'pb-24 md:pb-6',
         )}
       >
         <Link to="/events" className="text-primary underline underline-offset-4">
-          Volleyball events
+          {t.nav.volleyballEvents}
         </Link>
         <Link to="/privacy" className="text-primary underline underline-offset-4">
-          Privacy policy
+          {t.nav.privacyPolicy}
         </Link>
+        <LanguageSwitch />
       </footer>
     </div>
   );

@@ -1,12 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ApiError,
-  GENERIC_ERROR_MESSAGE,
-  NETWORK_ERROR_MESSAGE,
-  networkError,
-  toApiError,
-  unwrap,
-} from './errors';
+import { ApiError, networkError, toApiError, unwrap } from './errors';
+import { t } from '@/i18n';
 
 const response = (status: number, headers: Record<string, string> = {}) =>
   new Response(null, { status, headers });
@@ -90,7 +84,7 @@ describe('toApiError', () => {
 
     // Assert
     expect(error.code).toBe('INTERNAL_ERROR');
-    expect(error.message).toBe(GENERIC_ERROR_MESSAGE);
+    expect(error.message).toBe(t.errors.generic);
     expect(error.requestId).toBe('req-9');
   });
 
@@ -104,7 +98,7 @@ describe('toApiError', () => {
     // Assert
     expect(error.status).toBe(502);
     expect(error.code).toBe('HTTP_502');
-    expect(error.message).toBe(GENERIC_ERROR_MESSAGE);
+    expect(error.message).toBe(t.errors.generic);
     expect(error.requestId).toBeUndefined();
   });
 
@@ -143,7 +137,7 @@ describe('networkError', () => {
     // Assert
     expect(error.status).toBe(0);
     expect(error.code).toBe('NETWORK_ERROR');
-    expect(error.message).toBe(NETWORK_ERROR_MESSAGE);
+    expect(error.message).toBe(t.errors.network);
   });
 });
 

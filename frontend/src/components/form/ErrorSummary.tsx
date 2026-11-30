@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { FormProblems } from './problems';
+import { t } from '@/i18n';
 
 /**
  * The error summary of a form: it takes keyboard focus whenever a new set of problems arrives (screen readers read it,
@@ -34,7 +35,7 @@ export function ErrorSummary({
       ))}
       {fields.length > 0 && (
         <>
-          <p className="font-medium">Please check the following:</p>
+          <p className="font-medium">{t.form.checkTheFollowing}</p>
           <ul className="grid gap-1">
             {fields.map(([id, message]) => (
               <li key={id}>
@@ -52,7 +53,7 @@ export function ErrorSummary({
           </ul>
         </>
       )}
-      {problems.requestId && <p className="text-xs">Reference: {problems.requestId}</p>}
+      {problems.requestId && <p className="text-xs">{t.common.reference(problems.requestId)}</p>}
     </div>
   );
 }

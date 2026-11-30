@@ -1,4 +1,5 @@
 import type { components } from './schema.gen';
+import { t } from '@/i18n';
 
 /** The one error body of the API: `{code, message, requestId[, fields]}` (docs/architecture.md section 11, "Errors"). */
 export type ApiErrorBody = components['schemas']['ApiError'];
@@ -6,12 +7,8 @@ export type ApiErrorBody = components['schemas']['ApiError'];
 /** Why a booking or its cancellation was refused (`reason` of the error body); stable, unlike the message. */
 export type RefusalReason = NonNullable<ApiErrorBody['reason']>;
 
-export const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
-export const NETWORK_ERROR_MESSAGE =
-  'Cannot reach the server. Check your connection and try again.';
-
 /**
- * A failed API call. `message` is safe to show: the API's own English message for a 4xx (its messages never quote
+ * A failed API call. `message` is safe to show: the API's own message for a 4xx (its messages never quote
  * input, threat model section 7), generic text for a 5xx or anything that is not the API's error body. `requestId`
  * ties what the user saw to the server's log line.
  */
@@ -77,9 +74,7 @@ export function toApiError(response: Response, body: unknown): ApiError {
   const parsed = asErrorBody(body);
   const serverError = response.status >= 500;
   const message =
-    !serverError && parsed.message && parsed.message.length > 0
-      ? parsed.message
-      : GENERIC_ERROR_MESSAGE;
+    !serverError && parsed.message && parsed.message.length > 0 ? parsed.message : t.errors.generic;
   return new ApiError(
     response.status,
     parsed.code ?? `HTTP_${String(response.status)}`,
@@ -93,7 +88,7 @@ export function toApiError(response: Response, body: unknown): ApiError {
 
 /** The request never got an answer (offline, DNS, the proxy cannot reach the API...). */
 export function networkError(cause: unknown): ApiError {
-  const error = new ApiError(0, 'NETWORK_ERROR', NETWORK_ERROR_MESSAGE);
+  const error = new ApiError(0, 'NETWORK_ERROR', t.errors.network);
   error.cause = cause;
   return error;
 }

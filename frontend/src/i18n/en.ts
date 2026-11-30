@@ -1,0 +1,87 @@
+/**
+ * The English texts: the source catalogue. Plain strings, or functions where a text carries a value (counts take care
+ * of their own plural). `pt.ts` must match this shape exactly; TypeScript fails the build when a key is missing.
+ */
+const plural = (count: number, one: string, other: string) =>
+  `${String(count)} ${count === 1 ? one : other}`;
+
+export const en = {
+  common: {
+    tryAgain: 'Try again',
+    loading: 'Loading…',
+    reference: (id: string) => `Reference: ${id}`,
+    dismiss: 'Dismiss',
+  },
+  language: {
+    /** The switch shows the other language, in that language. */
+    switchTo: 'Português',
+    switchLabel: 'Mudar para português',
+  },
+  nav: {
+    main: 'Main',
+    sections: 'Sections',
+    sessions: 'Sessions',
+    myPlan: 'My plan',
+    history: 'History',
+    coaching: 'Coaching',
+    admin: 'Admin',
+    account: 'Account',
+    myAccount: 'My account',
+    signOut: 'Sign out',
+    signOutEverywhere: 'Sign out on all devices',
+    events: 'Events',
+    signIn: 'Sign in',
+    registerAssociation: 'Register an association',
+    volleyballEvents: 'Volleyball events',
+    privacyPolicy: 'Privacy policy',
+  },
+  login: {
+    title: 'Sign in',
+    email: 'Email',
+    password: 'Password',
+    submit: 'Sign in',
+    submitting: 'Signing in…',
+    forgotPassword: 'Forgot password?',
+    registerAssociation: 'Register an association',
+    signOutFailed: 'Could not sign out on the server — try again.',
+  },
+  notFound: {
+    title: 'Page not found',
+    body: 'This page does not exist.',
+    home: 'Go to the home page',
+  },
+  routeError: {
+    title: 'Something went wrong',
+    body: 'The page could not be shown. Reload the app to try again.',
+    reload: 'Reload the app',
+  },
+  update: {
+    available:
+      'A new version is available — reload when you are ready. Unsent input is lost on reload.',
+    reload: 'Reload',
+    later: 'Later',
+  },
+  errors: {
+    generic: 'Something went wrong. Please try again.',
+    network: 'Cannot reach the server. Check your connection and try again.',
+    aLittleWhile: 'a little while',
+    seconds: (n: number) => plural(n, 'second', 'seconds'),
+    minutes: (n: number) => plural(n, 'minute', 'minutes'),
+    hours: (n: number) => plural(n, 'hour', 'hours'),
+    rateLimited: (wait: string) => `Too many attempts. Please wait ${wait} and try again.`,
+    fieldNotValid: 'Check this field.',
+    someNotValid: 'Some of the information is not valid. Check it and try again.',
+  },
+  form: {
+    checkTheFollowing: 'Please check the following:',
+  },
+};
+
+/** The shape every language provides: the English catalogue with its strings widened to `string`. */
+export type Catalog = Widen<typeof en>;
+
+type Widen<T> = T extends string
+  ? string
+  : T extends (...args: infer A) => string
+    ? (...args: A) => string
+    : { [K in keyof T]: Widen<T[K]> };
