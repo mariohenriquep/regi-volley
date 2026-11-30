@@ -16,7 +16,12 @@ import com.regivolley.api.application.usecase.RescheduleSessionUseCase;
 import com.regivolley.api.application.usecase.AddExtraSessionUseCase;
 import com.regivolley.api.application.usecase.CreatePlanUseCase;
 import com.regivolley.api.application.usecase.CreateTrainingGroupUseCase;
+import com.regivolley.api.application.usecase.CancelEventUseCase;
 import com.regivolley.api.application.usecase.CreateVenueUseCase;
+import com.regivolley.api.application.usecase.EditEventUseCase;
+import com.regivolley.api.application.usecase.ListEventsUseCase;
+import com.regivolley.api.application.usecase.ListPublicEventsUseCase;
+import com.regivolley.api.application.usecase.PublishEventUseCase;
 import com.regivolley.api.application.usecase.DeactivateMemberUseCase;
 import com.regivolley.api.application.usecase.DeleteVenueUseCase;
 import com.regivolley.api.application.usecase.EditPlanUseCase;
@@ -239,6 +244,17 @@ public abstract class AbstractSecuredWebTest {
     protected GetAssociationSettingsUseCase getAssociationSettingsUseCase;
     @MockitoBean
     protected UpdateAssociationSettingsUseCase updateAssociationSettingsUseCase;
+    // Public events (US-25, US-26).
+    @MockitoBean
+    protected ListEventsUseCase listEventsUseCase;
+    @MockitoBean
+    protected PublishEventUseCase publishEventUseCase;
+    @MockitoBean
+    protected EditEventUseCase editEventUseCase;
+    @MockitoBean
+    protected CancelEventUseCase cancelEventUseCase;
+    @MockitoBean
+    protected ListPublicEventsUseCase listPublicEventsUseCase;
 
     protected Association association;
     protected Member member;

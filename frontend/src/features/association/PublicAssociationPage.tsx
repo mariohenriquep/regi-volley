@@ -4,6 +4,8 @@ import { ErrorAlert } from '@/components/ErrorAlert';
 import { Loading } from '@/components/Loading';
 import { buttonVariants } from '@/components/ui/button';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { EventCard } from '@/features/events/EventCard';
+import { usePublicEvents } from '@/features/events/usePublicEvents';
 import { AssociationNotFound } from './AssociationNotFound';
 import { slotText } from './schedule';
 import { usePublicAssociation } from './usePublicAssociation';
@@ -20,6 +22,30 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </h2>
       {children}
     </section>
+  );
+}
+
+/** The association's upcoming events (US-25); quiet while loading, and left out if they cannot be read. */
+function AssociationEvents({ shortName }: { shortName: string }) {
+  const events = usePublicEvents({ association: shortName });
+  if (!events.isSuccess) return null;
+  return (
+    <Section title="Events">
+      {events.data.length === 0 ? (
+        <p>No upcoming events.</p>
+      ) : (
+        <ul aria-label="Upcoming events" className="grid gap-3">
+          {events.data.map((event) => (
+            <li key={event.id}>
+              <EventCard event={event} showOrganiser={false} />
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link to="/events" className="w-fit text-sm text-primary underline underline-offset-4">
+        Events of every association
+      </Link>
+    </Section>
   );
 }
 
@@ -90,6 +116,8 @@ export function PublicAssociationPage() {
           <p className="text-sm text-muted-foreground">Times are Lisbon time.</p>
         )}
       </Section>
+
+      <AssociationEvents shortName={shortName} />
 
       <Section title="Venues">
         {venues.length === 0 && <p>No venues yet.</p>}

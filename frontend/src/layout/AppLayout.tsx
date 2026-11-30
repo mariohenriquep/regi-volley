@@ -105,6 +105,9 @@ export function AppLayout() {
           )}
           {status === 'anonymous' && (
             <>
+              <Link to="/events" className={navLink}>
+                Events
+              </Link>
               <Link to="/login" className={navLink}>
                 Sign in
               </Link>
@@ -124,7 +127,12 @@ export function AppLayout() {
       <main className={cn('mx-auto w-full max-w-md flex-1 p-4', signedIn && 'pb-28')}>
         <Outlet />
       </main>
-      <footer className={cn('mx-auto w-full max-w-md px-4 pb-6 text-sm', signedIn && 'pb-24')}>
+      <footer
+        className={cn('mx-auto flex w-full max-w-md gap-4 px-4 pb-6 text-sm', signedIn && 'pb-24')}
+      >
+        <Link to="/events" className="text-primary underline underline-offset-4">
+          Volleyball events
+        </Link>
         <Link to="/privacy" className="text-primary underline underline-offset-4">
           Privacy policy
         </Link>

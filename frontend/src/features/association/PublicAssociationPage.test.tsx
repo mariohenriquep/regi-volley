@@ -197,3 +197,60 @@ describe('association public page', () => {
     expect(screen.getByText('a@b.c?cc=evil@x.y')).toBeInTheDocument();
   });
 });
+
+describe('the association’s events', () => {
+  it('lists its upcoming events and links the events of every association', async () => {
+    // Arrange
+    const asked: (string | null)[] = [];
+    server.use(
+      refreshRejected,
+      page(),
+      http.get('/api/v1/public/events', ({ request }) => {
+        asked.push(new URL(request.url).searchParams.get('association'));
+        return HttpResponse.json([
+          {
+            id: 'e1',
+            title: 'Christmas cup',
+            startsAt: '2026-12-12T10:00:00Z',
+            endsAt: '2026-12-12T18:00:00Z',
+            location: 'Pavilhão Central',
+            districtName: 'Lisboa',
+            registrationLink: 'https://example.org/cup',
+            status: 'PUBLISHED',
+            associationName: 'Lisbon Spikers',
+            associationShortName: 'lisbon-spikers',
+          },
+        ]);
+      }),
+    );
+
+    // Act
+    renderApp('/a/lisbon-spikers');
+
+    // Assert
+    const events = await screen.findByRole('region', { name: 'Events' });
+    expect(within(events).getByRole('article', { name: 'Christmas cup' })).toBeInTheDocument();
+    expect(within(events).queryByRole('link', { name: 'Lisbon Spikers' })).not.toBeInTheDocument();
+    expect(
+      within(events).getByRole('link', { name: 'Events of every association' }),
+    ).toHaveAttribute('href', '/events');
+    expect(asked).toEqual(['lisbon-spikers']);
+  });
+
+  it('says when there are none', async () => {
+    // Arrange
+    server.use(
+      refreshRejected,
+      page(),
+      http.get('/api/v1/public/events', () => HttpResponse.json([])),
+    );
+
+    // Act
+    renderApp('/a/lisbon-spikers');
+
+    // Assert
+    expect(await screen.findByRole('region', { name: 'Events' })).toHaveTextContent(
+      'No upcoming events.',
+    );
+  });
+});

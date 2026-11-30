@@ -9,7 +9,7 @@ import java.util.UUID;
 record TenantWorld(AbstractApiIntegrationTest.Tenant tenant, AbstractApiIntegrationTest.Person member, AbstractApiIntegrationTest.Person spare,
                    String entryLevelId, String secondLevelId, String thirdLevelId, String venueId, String groupId, String planId,
                    String subscriptionId, String paymentId, String sessionId, String bookingId, String approvableRequestId,
-                   String rejectableRequestId) {
+                   String rejectableRequestId, String eventId) {
 
     String adminToken() {
         return tenant.admin().token();
@@ -21,7 +21,7 @@ record TenantWorld(AbstractApiIntegrationTest.Tenant tenant, AbstractApiIntegrat
 
     /** The same shape, with ids that exist nowhere. */
     static TenantWorld ghost() {
-        return new TenantWorld(tenant("ghost"), person(), person(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id());
+        return new TenantWorld(tenant("ghost"), person(), person(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id(), id());
     }
 
     private static AbstractApiIntegrationTest.Tenant tenant(String name) {

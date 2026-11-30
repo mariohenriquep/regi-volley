@@ -7,6 +7,10 @@ import com.regivolley.api.domain.exception.PaymentNotFoundException;
 import com.regivolley.api.domain.exception.PlanNotFoundException;
 import com.regivolley.api.domain.exception.SubscriptionNotFoundException;
 import com.regivolley.api.domain.exception.VenueNotFoundException;
+import com.regivolley.api.domain.exception.EventNotFoundException;
+import com.regivolley.api.domain.model.entity.Event;
+import com.regivolley.api.domain.model.valueobject.EventId;
+import com.regivolley.api.domain.repository.EventRepository;
 import com.regivolley.api.domain.model.entity.JoinRequest;
 import com.regivolley.api.domain.model.entity.Payment;
 import com.regivolley.api.domain.model.entity.Plan;
@@ -83,6 +87,10 @@ final class Lookups {
 
     static Venue venue(VenueRepository venues, AssociationId associationId, VenueId id) {
         return venues.findById(associationId, id).orElseThrow(() -> new VenueNotFoundException(id));
+    }
+
+    static Event event(EventRepository events, AssociationId associationId, EventId id) {
+        return events.findById(associationId, id).orElseThrow(() -> new EventNotFoundException(id));
     }
 
     static Payment payment(PaymentRepository payments, AssociationId associationId, PaymentId id) {

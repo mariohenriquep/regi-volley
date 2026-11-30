@@ -48,7 +48,8 @@ final class RateLimitFilter extends OncePerRequestFilter {
             limit(HttpMethod.POST, "/api/v1/auth/password-reset-requests", RateLimitRule.RESET_IP),
             limit(HttpMethod.POST, "/api/v1/public/associations", RateLimitRule.REGISTER_IP),
             limit(HttpMethod.POST, "/api/v1/public/associations/{shortName}/join-requests", RateLimitRule.JOIN_IP),
-            limit(HttpMethod.GET, "/api/v1/public/associations/{shortName}", RateLimitRule.PUBLIC_PAGE_IP));
+            limit(HttpMethod.GET, "/api/v1/public/associations/{shortName}", RateLimitRule.PUBLIC_PAGE_IP),
+            limit(HttpMethod.GET, "/api/v1/public/events", RateLimitRule.PUBLIC_PAGE_IP));
 
     private final RateLimiter limiter;
     private final ApiErrorWriter writer;

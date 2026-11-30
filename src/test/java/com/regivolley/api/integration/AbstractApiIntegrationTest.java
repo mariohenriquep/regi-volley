@@ -141,8 +141,8 @@ public abstract class AbstractApiIntegrationTest extends AbstractPostgresIntegra
 
     /**
      * Seeds a tenant over HTTP with one of everything: three levels, a venue, a group coached by the administrator, a pack plan, a
-     * member with a subscription, a part payment, a generated session with the member's booking, a second member (also a coach, of no group) and two pending
-     * join requests.
+     * member with a subscription, a part payment, a generated session with the member's booking, a second member (also a coach, of no group), two pending
+     * join requests and a published event.
      */
     protected TenantWorld seedWorld() throws Exception {
         Tenant tenant = registerTenant();
@@ -171,8 +171,11 @@ public abstract class AbstractApiIntegrationTest extends AbstractPostgresIntegra
         String booking = read(expect(201, HttpMethod.POST, "/api/v1/sessions/" + session + "/bookings", member.token(), null), "$.bookingId");
         String approvable = pendingRequest(tenant, "Ines Lopes");
         String rejectable = pendingRequest(tenant, "Tiago Matos");
+        String event = read(expect(201, HttpMethod.POST, "/api/v1/events", admin, "{\"title\":\"Autumn tournament\",\"date\":\"2026-11-14\","
+                + "\"startTime\":\"10:00\",\"endTime\":\"18:00\",\"location\":\"Pavilion\",\"district\":\"LISBOA\","
+                + "\"registrationLink\":\"https://example.org/autumn\"}"), "$.id");
         return new TenantWorld(tenant, member, spare, entry, second, third, venue, group, plan, subscription, payment, session, booking,
-                approvable, rejectable);
+                approvable, rejectable, event);
     }
 
     // ---- people ------------------------------------------------------------------------------------------------
