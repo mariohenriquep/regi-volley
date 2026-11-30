@@ -72,6 +72,19 @@ export const routes: RouteObject[] = [
                     .MemberDetailPage,
                 }),
               },
+              {
+                path: 'admin/payments',
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/payments/PaymentsPage')).PaymentsPage,
+                }),
+              },
+              {
+                path: 'admin/subscriptions/:subscriptionId',
+                lazy: async () => ({
+                  Component: (await import('@/features/admin/payments/SubscriptionPaymentsPage'))
+                    .SubscriptionPaymentsPage,
+                }),
+              },
               // No page of its own: the setup screens are linked from the Admin home.
               { path: 'admin/setup', loader: () => redirect('/admin') },
               {

@@ -7,10 +7,13 @@ import {
   LEVELS_URL,
   MEMBER_ID,
   MEMBERS_URL,
+  PLAN_ID,
+  PLANS_URL,
   levelsAnswer,
   meAs,
   memberAnswer,
   memberDetail,
+  planEntry,
   signedIn,
   subscriptionSummary,
 } from '@/test/fixtures';
@@ -92,7 +95,7 @@ describe('the member', () => {
     expect(items[1]).toHaveTextContent('Beginner → Intermediate');
   });
 
-  it('shows the subscriptions read-only, with what is paid and left', async () => {
+  it('shows the subscriptions, each opening its payments, with what is paid and left', async () => {
     // Arrange / Act
     await openMember(
       memberDetail({
@@ -116,17 +119,21 @@ describe('the member', () => {
 
     // Assert
     const section = screen.getByRole('region', { name: 'Subscriptions' });
-    const pack = within(section).getByRole('article', { name: 'Pack of 10' });
+    const pack = within(section).getByRole('link', { name: 'Pack of 10' });
+    expect(pack).toHaveAttribute(
+      'href',
+      '/admin/subscriptions/66666666-6666-6666-6666-666666666666',
+    );
     expect(pack).toHaveTextContent('1 July 2026 – 29 September 2026');
     expect(pack).toHaveTextContent('Paid');
     expect(pack).toHaveTextContent('€50.00 of €50.00 paid');
     expect(pack).toHaveTextContent('7 credits left');
-    const monthly = within(section).getByRole('article', { name: 'Monthly' });
+    const monthly = within(section).getByRole('link', { name: 'Monthly' });
     expect(monthly).toHaveTextContent('Overdue');
     expect(monthly).toHaveTextContent('€10.00 of €35.00 paid');
     expect(monthly).not.toHaveTextContent('credits left');
     expect(section).toHaveTextContent('Only the most recent subscriptions are shown.');
-    expect(within(section).queryByRole('button')).not.toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Assign plan' })).toBeInTheDocument();
   });
 
   it('says so when there are no subscriptions', async () => {
@@ -675,5 +682,101 @@ describe('the activation link', () => {
     // Assert
     const alert = await within(screen.getByRole('region', { name: 'Account' })).findByRole('alert');
     expect(alert).toHaveTextContent('Please wait 30 minutes and try again.');
+  });
+});
+
+describe('assigning a plan', () => {
+  const assignUrl = `${memberUrl}/subscriptions`;
+
+  function servePlansAndAssign(answer: () => Response | Promise<Response>) {
+    const { seen, record } = recorder();
+    server.use(
+      http.get(PLANS_URL, () => HttpResponse.json([planEntry()])),
+      http.post(assignUrl, async ({ request }) => {
+        await record(request);
+        return answer();
+      }),
+    );
+    return seen;
+  }
+
+  it('is not offered to an inactive member', async () => {
+    // Arrange / Act
+    await openMember(memberDetail({ status: 'INACTIVE' }));
+
+    // Assert
+    expect(screen.queryByRole('button', { name: 'Assign plan' })).not.toBeInTheDocument();
+  });
+
+  it('sends the chosen plan and start day, reports it and reads the member again', async () => {
+    // Arrange
+    const { user, state } = await openMember();
+    const seen = servePlansAndAssign(() => {
+      state.detail = memberDetail({
+        subscriptions: [subscriptionSummary({ paidCents: 0, paymentStatus: 'PENDING' })],
+      });
+      return HttpResponse.json({ id: '66666666-6666-6666-6666-666666666666' }, { status: 201 });
+    });
+    await user.click(screen.getByRole('button', { name: 'Assign plan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Assign a plan to Ana Silva' });
+    await within(dialog).findByRole('option', { name: 'Pack of 10' });
+
+    // Act
+    await user.selectOptions(within(dialog).getByLabelText('Plan'), 'Pack of 10');
+    expect(dialog).toHaveTextContent('10 credits, valid for 90 days · €50.00');
+    const start = within(dialog).getByLabelText('Starts on');
+    await user.clear(start);
+    await user.type(start, '2026-12-01');
+    await user.click(within(dialog).getByRole('button', { name: 'Assign plan' }));
+
+    // Assert
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Pack of 10 was assigned to Ana Silva.',
+    );
+    expect(seen).toHaveLength(1);
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({ planId: PLAN_ID, startDate: '2026-12-01' });
+    const section = screen.getByRole('region', { name: 'Subscriptions' });
+    expect(await within(section).findByRole('link', { name: 'Pack of 10' })).toHaveTextContent(
+      'Payment pending',
+    );
+  });
+
+  it('asks for a plan before sending anything', async () => {
+    // Arrange
+    const { user } = await openMember();
+    const seen = servePlansAndAssign(() => HttpResponse.json({}, { status: 201 }));
+    await user.click(screen.getByRole('button', { name: 'Assign plan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Assign a plan to Ana Silva' });
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Assign plan' }));
+
+    // Assert
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Choose a plan');
+    expect(seen).toHaveLength(0);
+  });
+
+  it('shows the overlap refusal of the API in the sheet', async () => {
+    // Arrange
+    const { user } = await openMember();
+    servePlansAndAssign(() =>
+      apiError(
+        409,
+        'CONFLICT',
+        'The member already has a subscription from 01/07/2026 to 29/09/2026',
+      ),
+    );
+    await user.click(screen.getByRole('button', { name: 'Assign plan' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Assign a plan to Ana Silva' });
+    await within(dialog).findByRole('option', { name: 'Pack of 10' });
+    await user.selectOptions(within(dialog).getByLabelText('Plan'), 'Pack of 10');
+
+    // Act
+    await user.click(within(dialog).getByRole('button', { name: 'Assign plan' }));
+
+    // Assert
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'The member already has a subscription from 01/07/2026 to 29/09/2026',
+    );
   });
 });

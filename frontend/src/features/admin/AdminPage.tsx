@@ -1,6 +1,7 @@
 import {
   BuildingIcon,
   CalendarRangeIcon,
+  EuroIcon,
   ChevronRightIcon,
   LayersIcon,
   TicketIcon,
@@ -33,6 +34,12 @@ const SCREENS: {
     icon: UsersIcon,
   },
   {
+    to: '/admin/payments',
+    title: 'Payments',
+    hint: 'Who has paid, who is overdue; record payments, export CSV.',
+    icon: EuroIcon,
+  },
+  {
     to: '/admin/setup/levels',
     title: 'Levels',
     hint: 'Name and order the levels, choose the entry level.',
@@ -58,7 +65,7 @@ const SCREENS: {
   },
 ];
 
-/** The administrator's home: one link to each admin screen. Payments join the list in the next step. */
+/** The administrator's home: one link to each admin screen. */
 export function AdminPage() {
   usePageTitle('Admin');
   const { settled, admin } = useIsAdmin();
