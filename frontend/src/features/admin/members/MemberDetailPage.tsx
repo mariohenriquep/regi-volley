@@ -36,7 +36,7 @@ function BackToMembers() {
 
 /**
  * One member for the administrator (US-04, US-07, US-08, US-20): contact, level and its history, roles, whether the account
- * is activated, the subscriptions (read-only here) and deactivation. An anonymised member (RGPD erasure) is read-only.
+ * is activated, the subscriptions (each opens its payments; an active member can be given a plan) and deactivation. An anonymised member (RGPD erasure) is read-only.
  */
 export function MemberDetailPage() {
   const { memberId = '' } = useParams();
@@ -105,10 +105,7 @@ function MemberBody({ member }: { member: MemberDetail }) {
           <AccountSection member={member} notice={notice} />
         </>
       )}
-      <SubscriptionsSection
-        subscriptions={member.subscriptions}
-        truncated={member.subscriptionsTruncated}
-      />
+      <SubscriptionsSection member={member} notice={notice} />
       {!member.anonymised && (
         <DeactivateSection member={member} notice={notice} deactivation={deactivation} />
       )}

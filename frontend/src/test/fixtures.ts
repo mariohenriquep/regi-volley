@@ -237,3 +237,109 @@ export function memberAnswer(overrides: Partial<Schemas['MemberResponse']> = {})
     ...overrides,
   } satisfies Schemas['MemberResponse'];
 }
+
+export const VENUES_URL = '/api/v1/venues';
+export const GROUPS_URL = '/api/v1/training-groups';
+export const PLANS_URL = '/api/v1/plans';
+
+export const VENUE_ID = 'e0000000-0000-0000-0000-000000000001';
+export const OTHER_VENUE_ID = 'e0000000-0000-0000-0000-000000000002';
+export const GROUP_ID = 'f0000000-0000-0000-0000-000000000001';
+export const COACH_ID = '22222222-2222-2222-2222-222222222223';
+export const PLAN_ID = 'a1000000-0000-0000-0000-000000000001';
+
+/** A row of the venue list. The address is made up. */
+export function venueEntry(overrides: Partial<Schemas['VenueEntryResponse']> = {}) {
+  return {
+    id: VENUE_ID,
+    name: 'Pavilhão Central',
+    address: 'Rua da Bola 1, Lisbon',
+    courts: 2,
+    inUseByActiveGroup: false,
+    ...overrides,
+  } satisfies Schemas['VenueEntryResponse'];
+}
+
+/** A row of the training-group list: Tuesday 20:30 for 90 minutes and Thursday 21:00 for 60, 12 seats. */
+export function groupEntry(overrides: Partial<Schemas['TrainingGroupEntryResponse']> = {}) {
+  return {
+    id: GROUP_ID,
+    name: 'Tuesday evening',
+    status: 'ACTIVE',
+    acceptedLevels: [
+      { id: BEGINNER_ID, name: 'Beginner' },
+      { id: INTERMEDIATE_ID, name: 'Intermediate' },
+    ],
+    venue: { id: VENUE_ID, name: 'Pavilhão Central' },
+    coach: { id: COACH_ID, name: 'Rui Coach' },
+    capacity: 12,
+    schedule: [
+      { dayOfWeek: 'TUESDAY', startTime: '20:30', durationMinutes: 90 },
+      { dayOfWeek: 'THURSDAY', startTime: '21:00', durationMinutes: 60 },
+    ],
+    ...overrides,
+  } satisfies Schemas['TrainingGroupEntryResponse'];
+}
+
+/** A row of the plan list: a pack of 10 credits, valid 90 days, €50.00, for every level. */
+export function planEntry(overrides: Partial<Schemas['PlanEntryResponse']> = {}) {
+  return {
+    id: PLAN_ID,
+    name: 'Pack of 10',
+    type: 'PACK',
+    priceCents: 5000,
+    credits: 10,
+    validityDays: 90,
+    allowedLevels: [],
+    ...overrides,
+  } satisfies Schemas['PlanEntryResponse'];
+}
+
+export const SUBSCRIPTIONS_URL = '/api/v1/subscriptions';
+export const SUBSCRIPTION_ID = '66666666-6666-6666-6666-666666666666';
+export const PAYMENT_ID = '77777777-7777-7777-7777-777777777771';
+
+/** A row of the payment-status list: Ana's pack, pending. */
+export function subscriptionEntry(
+  overrides: Partial<Schemas['SubscriptionPaymentEntryResponse']> = {},
+) {
+  return {
+    subscriptionId: SUBSCRIPTION_ID,
+    memberId: MEMBER_ID,
+    memberName: 'Ana Silva',
+    planId: PLAN_ID,
+    type: 'PACK',
+    startDate: '2026-11-01',
+    endDate: '2027-01-29',
+    priceCents: 5000,
+    paymentStatus: 'PENDING',
+    ...overrides,
+  } satisfies Schemas['SubscriptionPaymentEntryResponse'];
+}
+
+/** One line of a ledger: a €20.00 cash payment recorded by Rui. */
+export function paymentLine(overrides: Partial<Schemas['PaymentLineView']> = {}) {
+  return {
+    id: PAYMENT_ID,
+    amountCents: 2000,
+    paidOn: '2026-11-02',
+    method: 'CASH',
+    recordedAt: '2026-11-02T19:00:00Z',
+    recordedBy: '22222222-2222-2222-2222-222222222222',
+    recordedByName: 'Rui Costa',
+    ...overrides,
+  } satisfies Schemas['PaymentLineView'];
+}
+
+/** A subscription's ledger: €50.00, €20.00 paid, €30.00 due. */
+export function ledgerAnswer(overrides: Partial<Schemas['SubscriptionPaymentsResponse']> = {}) {
+  return {
+    subscriptionId: SUBSCRIPTION_ID,
+    paymentStatus: 'PENDING',
+    priceCents: 5000,
+    paidCents: 2000,
+    outstandingCents: 3000,
+    payments: [paymentLine()],
+    ...overrides,
+  } satisfies Schemas['SubscriptionPaymentsResponse'];
+}
