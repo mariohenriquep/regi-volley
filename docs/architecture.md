@@ -762,8 +762,17 @@ or a version.
 | `src/pwa/` | the service-worker update store, its "reload" notice and the registration glue |
 | `src/lib/` | small helpers (`fragment.ts`, `email.ts`, `privacy.ts`, `usePageTitle.ts`, `utils.ts`) |
 | `src/styles/shadcn.css` | shadcn's stylesheet, vendored (see *Dependencies*) |
+| `src/index.css` | the theme: design tokens of the "Rede" identity (colours, Archivo, radius) for light and dark mode (see *Visual identity*) |
 | `src/test/` | the MSW server, handlers and the `renderApp` helper |
 | `e2e/` | Playwright specs against the real backend |
+
+**Visual identity ("Rede").** Deep blue and the yellow of an indoor ball. Every colour is a CSS custom property in
+`src/index.css`, defined once on `:root` and redefined under `prefers-color-scheme: dark` (dark mode follows the OS; the
+`dark:` variant is that media query). Components use the tokens only (`bg-primary`, `text-success`, `bg-warning-soft`, ...),
+never Tailwind palette colours, so a change of identity is a change of one file. Beyond shadcn's set: `header` (the app bar,
+deep blue in both modes), `highlight` (ball yellow: the brand mark and the active tab, never body text) and
+`success`/`warning`/`danger-soft` for booking states. Type is Archivo (variable, self-hosted). Buttons are pills; cards
+use the larger radius. The mark is `components/BrandMark.tsx`, also drawn in `public/favicon.svg`.
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,
@@ -831,7 +840,7 @@ body.
   does not update it, and a hash-only navigation sets it). The page therefore replaces its location with the bare path
   (a hash removal runs no loader), so no token survives in the router; a test pins this.
 - `index.html` sets `<meta name="referrer" content="no-referrer">`, and the app loads no third-party resource at all (the font is
-  self-hosted from `@fontsource-variable/geist`).
+  self-hosted from `@fontsource-variable/archivo`).
 - The forms (`features/account/PasswordLinkPage.tsx`) POST the token in the **body** only, through the public client. It is never
   in a URL, a query key or the DOM, and is cleared from the form's state once the API accepted it or answered `INVALID_LINK`.
   Every form is `method="post"` as insurance: if one were ever submitted without the script, nothing typed would reach an address.
@@ -1050,7 +1059,7 @@ and an *Account* menu (*Sign out*, *Sign out on all devices*) to signed-in membe
   (D-7b).
 
 **PWA** (`pwa.config.ts`, vite-plugin-pwa with Workbox `generateSW`).
-- **Manifest:** RegiVolley, standalone, theme `#0f3d75`, with 192 and 512 icons plus a maskable 512 (placeholders from
+- **Manifest:** RegiVolley, standalone, theme `#0b3d91`, with 192 and 512 icons plus a maskable 512 (placeholders from
   `npm run icons:generate`).
 - **Precache:** the built app shell only (scripts, styles, `index.html`, images, the manifest, fonts).
 - **No runtime caching:** no API response, and so no personal data, is ever stored by the service worker. Its navigation

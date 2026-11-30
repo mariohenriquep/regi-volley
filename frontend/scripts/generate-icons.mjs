@@ -1,10 +1,10 @@
-// Writes the placeholder PWA icons (a white ball on the theme colour) into public/. No image library: a tiny PNG
+// Writes the placeholder PWA icons (a yellow ball on the theme colour) into public/. No image library: a tiny PNG
 // encoder over node:zlib. Run `npm run icons:generate` after changing the design; the PNGs are committed.
 import { writeFile } from 'node:fs/promises';
 import { deflateSync } from 'node:zlib';
 
-const THEME = [0x0f, 0x3d, 0x75];
-const WHITE = [0xff, 0xff, 0xff];
+const THEME = [0x0b, 0x3d, 0x91];
+const BALL = [0xff, 0xc9, 0x28];
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -37,9 +37,9 @@ function icon(size, ballRadius) {
       const dx = x + 0.5 - centre;
       const dy = y + 0.5 - centre;
       const d = Math.hypot(dx, dy);
-      // a white ball with two seams in the theme colour
+      // a yellow ball with two seams in the theme colour
       const onSeam = Math.abs(dy) < seam || Math.abs(Math.hypot(dx - r, dy) - r * 0.9) < seam;
-      const colour = d <= r && !onSeam ? WHITE : THEME;
+      const colour = d <= r && !onSeam ? BALL : THEME;
       row.set(colour, 1 + x * 3);
     }
     rows.push(row);

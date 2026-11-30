@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, Outlet } from 'react-router';
 import { useAuth } from '@/auth/context';
+import { BrandMark } from '@/components/BrandMark';
 import { ErrorAlert } from '@/components/ErrorAlert';
 import { useIsAdmin } from '@/features/admin/useIsAdmin';
 import { useIsStaff } from '@/features/coaching/useIsStaff';
@@ -23,7 +24,7 @@ import {
 import { cn } from '@/lib/utils';
 import { UpdatePrompt } from '@/pwa/UpdatePrompt';
 
-const navLink = 'rounded-sm px-1 py-1 underline-offset-4 hover:underline';
+const navLink = 'rounded-sm px-1 py-1 whitespace-nowrap underline-offset-4 hover:underline';
 
 const SECTIONS = [
   { to: '/', label: 'Sessions', icon: CalendarDaysIcon, end: true },
@@ -68,15 +69,26 @@ export function AppLayout() {
   }, [status, clearSignOutError]);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center justify-between gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
-        <Link to="/" className="text-lg font-semibold">
+      <header className="flex items-center justify-between gap-3 bg-header px-4 py-3 text-header-foreground">
+        <Link
+          to="/"
+          className="flex items-center gap-2 rounded-sm text-lg font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-highlight/60"
+        >
+          <BrandMark />
           RegiVolley
         </Link>
-        <nav aria-label="Main" className="flex items-center gap-3 text-sm">
+        <nav
+          aria-label="Main"
+          className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm"
+        >
           {signedIn && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="secondary" size="sm" className="h-9 px-3">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="h-9 border-white/20 bg-white/10 px-3 text-header-foreground hover:bg-white/20 aria-expanded:bg-white/20 aria-expanded:text-header-foreground"
+                >
                   <UserRoundIcon aria-hidden="true" />
                   Account
                 </Button>
@@ -141,7 +153,7 @@ export function AppLayout() {
         <nav
           aria-label="Sections"
           className={cn(
-            'fixed inset-x-0 bottom-0 z-40 grid border-t bg-background pb-[env(safe-area-inset-bottom)]',
+            'fixed inset-x-0 bottom-0 z-40 grid border-t bg-card pb-[env(safe-area-inset-bottom)]',
             BAR_COLUMNS[sections.length],
           )}
         >
@@ -152,8 +164,10 @@ export function AppLayout() {
               end={end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50',
-                  isActive ? 'text-primary' : 'text-muted-foreground',
+                  'relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50',
+                  isActive
+                    ? 'font-semibold text-primary before:absolute before:inset-x-1/4 before:top-0 before:h-[3px] before:rounded-b-full before:bg-highlight'
+                    : 'text-muted-foreground',
                 )
               }
             >

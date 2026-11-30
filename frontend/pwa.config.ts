@@ -1,6 +1,6 @@
 import type { VitePWAOptions } from 'vite-plugin-pwa';
 
-export const THEME_COLOR = '#0f3d75';
+export const THEME_COLOR = '#0b3d91';
 
 /**
  * The PWA (vite-plugin-pwa, Workbox generateSW). The service worker precaches the built app shell and nothing else:
@@ -26,7 +26,7 @@ export const pwaOptions: Partial<VitePWAOptions> = {
     display: 'standalone',
     orientation: 'portrait',
     theme_color: THEME_COLOR,
-    background_color: '#ffffff',
+    background_color: '#f3f6fb',
     icons: [
       { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
       { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
