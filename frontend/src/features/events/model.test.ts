@@ -5,10 +5,10 @@ describe('event model', () => {
   it('says when an event runs past midnight', () => {
     // Arrange / Act / Assert
     expect(eventWhen({ startsAt: '2026-11-14T21:00:00Z', endsAt: '2026-11-15T02:00:00Z' })).toBe(
-      'Sat 14 Nov, 21:00 – 02:00 (next day)',
+      'Sat 14/11/2026, 21:00 – 02:00 (next day)',
     );
     expect(eventWhen({ startsAt: '2027-07-03T09:00:00Z', endsAt: '2027-07-03T11:00:00Z' })).toBe(
-      'Sat 3 Jul, 10:00 – 12:00',
+      'Sat 03/07/2027, 10:00 – 12:00',
     );
   });
 

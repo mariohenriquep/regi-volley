@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { SelectField } from '@/components/form/SelectField';
-import { TextField } from '@/components/form/TextField';
 import { useLisbonToday } from '@/lib/useLisbonToday';
 import { usePlans } from '../setup/plans/usePlans';
 import { priceText, termsText } from '../setup/plans/model';
 import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { useAssignPlan } from '../payments/usePayments';
+import { DateField } from '@/components/form/DateField';
 
 const LABELS = { 'assign-plan': 'Plan', 'assign-start': 'Starts on' };
 const FIELD_MAP = { planid: 'assign-plan', plan: 'assign-plan', startdate: 'assign-start' };
@@ -95,16 +95,13 @@ export function AssignPlanSheet({
           </option>
         ))}
       </SelectField>
-      <TextField
+      <DateField
         id="assign-start"
         label="Starts on"
-        type="date"
         required
         value={startDate}
         error={problems?.fields['assign-start']}
-        onChange={(event) => {
-          setStartDate(event.target.value);
-        }}
+        onChange={setStartDate}
       />
     </FormSheet>
   );

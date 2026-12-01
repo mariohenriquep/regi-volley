@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { formatCents } from '@/lib/money';
-import { longDate } from '@/lib/lisbon';
+import { formatDay } from '@/lib/lisbon';
 import { plural } from '@/features/coaching/model';
 import { paymentBadge } from '../payments/model';
 import type { AdminNotice } from '../useAdminNotice';
@@ -119,7 +119,7 @@ function SubscriptionCard({
         </span>
         {startDate && endDate && (
           <span className="text-sm">
-            {longDate(startDate)} – {longDate(endDate)}
+            {formatDay(startDate)} – {formatDay(endDate)}
           </span>
         )}
         {paidCents !== undefined && priceCents !== undefined && (

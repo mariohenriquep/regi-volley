@@ -6,7 +6,7 @@ import {
   formatDateTime,
   formatTime,
   lisbonDay,
-  longDate,
+  formatDay,
   mondayOf,
   weekRange,
 } from './lisbon';
@@ -45,12 +45,13 @@ describe('Lisbon time', () => {
 
   it('names the day and the date', () => {
     // Arrange / Act / Assert
-    expect(dayHeading('2026-07-14')).toBe('Tuesday 14 July');
+    expect(dayHeading('2026-07-14')).toBe('Tuesday 14/07/2026');
   });
 
   it('formats a date and time with the weekday, for "booking opens at"', () => {
     // Arrange / Act / Assert
-    expect(formatDateTime('2026-07-14T19:30:00Z')).toBe('Tue 14 Jul, 20:30');
+    expect(formatDateTime('2026-07-14T19:30:00Z')).toBe('Tue 14/07/2026, 20:30');
+    expect(formatDateTime('2026-07-14T23:30:00Z')).toBe('Wed 15/07/2026, 00:30');
   });
 
   it('measures a duration in minutes', () => {
@@ -84,16 +85,17 @@ describe('calendar days', () => {
 });
 
 describe('week range', () => {
-  it('names a week inside a month and a week across two months', () => {
+  it('names a week by its first and last day, also across two months and two years', () => {
     // Arrange / Act / Assert
-    expect(weekRange('2026-07-13')).toBe('13 – 19 July');
-    expect(weekRange('2026-06-29')).toBe('29 June – 5 July');
+    expect(weekRange('2026-07-13')).toBe('13/07/2026 – 19/07/2026');
+    expect(weekRange('2026-06-29')).toBe('29/06/2026 – 05/07/2026');
+    expect(weekRange('2026-12-28')).toBe('28/12/2026 – 03/01/2027');
   });
 });
 
-describe('long date', () => {
-  it('writes a calendar day in full', () => {
+describe('date', () => {
+  it('writes a calendar day as dd/mm/yyyy', () => {
     // Arrange / Act / Assert
-    expect(longDate('2026-07-01')).toBe('1 July 2026');
+    expect(formatDay('2026-07-01')).toBe('01/07/2026');
   });
 });

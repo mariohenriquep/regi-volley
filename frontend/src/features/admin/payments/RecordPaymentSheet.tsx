@@ -7,6 +7,7 @@ import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { isPaymentMethod, PAYMENT_METHODS, type PaymentMethod } from './model';
 import { useRecordPayment } from './usePayments';
+import { DateField } from '@/components/form/DateField';
 
 const LABELS = {
   'payment-amount': 'Amount (€)',
@@ -121,17 +122,13 @@ export function RecordPaymentSheet({
           </option>
         ))}
       </SelectField>
-      <TextField
+      <DateField
         id="payment-date"
         label="Paid on"
-        type="date"
-        max={today}
         required
         value={paidOn}
         error={problems?.fields['payment-date']}
-        onChange={(event) => {
-          setPaidOn(event.target.value);
-        }}
+        onChange={setPaidOn}
       />
     </FormSheet>
   );

@@ -716,7 +716,7 @@ describe('adding a session outside the weekly schedule', () => {
     expect(within(dialog).getByLabelText('Length in minutes')).toHaveValue(90);
 
     // Act
-    await user.type(within(dialog).getByLabelText('Date'), '2026-10-17');
+    await user.type(within(dialog).getByLabelText('Date'), '17/10/2026');
     const time = within(dialog).getByLabelText('Start time');
     await user.clear(time);
     await user.type(time, '10:00');
@@ -725,7 +725,7 @@ describe('adding a session outside the weekly schedule', () => {
 
     // Assert
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'A session of Tuesday evening was added on Sat 17 Oct, 10:00. Members can book it now.',
+      'A session of Tuesday evening was added on Sat 17/10/2026, 10:00. Members can book it now.',
     );
     expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
       date: '2026-10-17',
@@ -747,7 +747,7 @@ describe('adding a session outside the weekly schedule', () => {
     );
 
     // Act
-    await user.type(within(dialog).getByLabelText('Date'), '2026-10-17');
+    await user.type(within(dialog).getByLabelText('Date'), '17/10/2026');
     await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
 
     // Assert
@@ -773,7 +773,7 @@ describe('adding a session outside the weekly schedule', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
 
     // Assert
-    expect(within(dialog).getByLabelText('Date')).toHaveAccessibleDescription('Enter the date');
+    expect(within(dialog).getByLabelText('Date')).toHaveAccessibleDescription(/Enter the date/);
     expect(seen).toHaveLength(0);
   });
 
@@ -787,7 +787,7 @@ describe('adding a session outside the weekly schedule', () => {
     );
 
     // Act
-    await user.type(within(dialog).getByLabelText('Date'), '2026-10-20');
+    await user.type(within(dialog).getByLabelText('Date'), '20/10/2026');
     await user.click(within(dialog).getByRole('button', { name: 'Add session' }));
 
     // Assert

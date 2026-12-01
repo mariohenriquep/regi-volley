@@ -9,7 +9,7 @@ import { server } from '@/test/server';
 type Line = ReturnType<typeof coaching>;
 
 beforeEach(() => {
-  // Wednesday 15 July 2026, 11:00 in Lisbon: this week's Monday is 13 July.
+  // Wednesday 15/07/2026, 11:00 in Lisbon: this week's Monday is 13 July.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-07-15T10:00:00Z'));
 });
@@ -217,9 +217,11 @@ describe('the week', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Coaching' })).toBeInTheDocument();
     expect(
-      await screen.findByRole('heading', { level: 2, name: 'Wednesday 15 July' }),
+      await screen.findByRole('heading', { level: 2, name: 'Wednesday 15/07/2026' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Thursday 16 July' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Thursday 16/07/2026' }),
+    ).toBeInTheDocument();
     const evening = screen.getByRole('article', { name: 'Thursday evening' });
     expect(evening).toHaveTextContent('20:30 – 22:00');
     expect(evening).toHaveTextContent('Pavilhão Central');
@@ -751,7 +753,7 @@ describe('change the time of a session', () => {
     const { dialog } = await openReschedule();
 
     // Assert
-    expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-07-16');
+    expect(within(dialog).getByLabelText('Date')).toHaveValue('16/07/2026');
     expect(within(dialog).getByLabelText('Start time')).toHaveValue('20:30');
     expect(within(dialog).getByLabelText('Length in minutes')).toHaveValue(90);
     expect(dialog).toHaveTextContent(
@@ -776,7 +778,7 @@ describe('change the time of a session', () => {
     // Act
     const date = within(dialog).getByLabelText('Date');
     await user.clear(date);
-    await user.type(date, '2026-07-17');
+    await user.type(date, '17/07/2026');
     const time = within(dialog).getByLabelText('Start time');
     await user.clear(time);
     await user.type(time, '19:00');
@@ -787,7 +789,7 @@ describe('change the time of a session', () => {
 
     // Assert
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Session moved to Fri 17 Jul, 19:00. Everyone booked or waiting was emailed the new time.',
+      'Session moved to Fri 17/07/2026, 19:00. Everyone booked or waiting was emailed the new time.',
     );
     expect(JSON.parse(seen[0]?.body ?? '{}')).toEqual({
       date: '2026-07-17',
@@ -849,7 +851,7 @@ describe('change the time of a session', () => {
     await waitFor(() => {
       expect(date).toBeInvalid();
     });
-    expect(date).toHaveAccessibleDescription('The new time must be in the future');
+    expect(date).toHaveAccessibleDescription(/The new time must be in the future/);
   });
 });
 

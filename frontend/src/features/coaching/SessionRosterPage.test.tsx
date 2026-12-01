@@ -17,7 +17,7 @@ type Line = ReturnType<typeof coaching>;
 type Roster = ReturnType<typeof rosterOf>;
 
 beforeEach(() => {
-  // Thursday 16 July 2026, 22:00 in Lisbon: the 20:30 session has started
+  // Thursday 16/07/2026, 22:00 in Lisbon: the 20:30 session has started
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-07-16T21:00:00Z'));
 });

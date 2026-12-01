@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { SelectField } from '@/components/form/SelectField';
-import { TextField } from '@/components/form/TextField';
+import { DateField } from '@/components/form/DateField';
 import { QueryState } from '@/components/QueryState';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { EventCard } from './EventCard';
@@ -61,22 +61,20 @@ export function EventsPage() {
             </option>
           ))}
         </SelectField>
-        <TextField
+        <DateField
           id="events-from"
           label={t.events.from}
-          type="date"
           value={from}
-          onChange={(event) => {
-            change('from', event.target.value);
+          onChange={(day) => {
+            change('from', day);
           }}
         />
-        <TextField
+        <DateField
           id="events-to"
           label={t.events.to}
-          type="date"
           value={to}
-          onChange={(event) => {
-            change('to', event.target.value);
+          onChange={(day) => {
+            change('to', day);
           }}
         />
       </form>

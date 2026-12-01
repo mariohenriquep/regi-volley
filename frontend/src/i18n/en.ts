@@ -82,6 +82,8 @@ export const en = {
   ...publicEn,
   form: {
     checkTheFollowing: 'Please check the following:',
+    datePlaceholder: 'dd/mm/yyyy',
+    dateHint: 'Day/month/year, for example 25/12/2026.',
   },
 };
 

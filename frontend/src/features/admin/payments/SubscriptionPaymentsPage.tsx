@@ -6,7 +6,7 @@ import { QueryState } from '@/components/QueryState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { formatDateTime, longDate } from '@/lib/lisbon';
+import { formatDateTime, formatDay } from '@/lib/lisbon';
 import { formatCents } from '@/lib/money';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { ConfirmDialog } from '../ConfirmDialog';
@@ -289,7 +289,7 @@ function PaymentRow({
         {reversed && <Badge variant="outline">Reversed</Badge>}
       </div>
       <p className="text-sm">
-        {[line.paidOn ? longDate(line.paidOn) : null, reversal ? null : methodLabel(line.method)]
+        {[line.paidOn ? formatDay(line.paidOn) : null, reversal ? null : methodLabel(line.method)]
           .filter(Boolean)
           .join(' · ')}
       </p>
