@@ -3,7 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { QueryState } from '@/components/QueryState';
 import { labelOf, t } from '@/i18n';
-import { longDate } from '@/lib/lisbon';
+import { formatDay } from '@/lib/lisbon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import type { Plan, Subscription } from './model';
 import { usePlan } from './usePlan';
@@ -79,11 +79,11 @@ function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; 
         </Badge>
       </div>
       <p className="text-sm">
-        {longDate(subscription.startDate)} – {longDate(subscription.endDate)}
+        {formatDay(subscription.startDate)} – {formatDay(subscription.endDate)}
       </p>
       {upcoming && (
         <p className="text-sm text-muted-foreground">
-          {t.plan.startsOn(longDate(subscription.startDate))}
+          {t.plan.startsOn(formatDay(subscription.startDate))}
         </p>
       )}
       {left && <p className="text-lg font-semibold">{left}</p>}

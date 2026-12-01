@@ -3,7 +3,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { ApiError } from '@/api/errors';
 import { QueryState } from '@/components/QueryState';
 import { Badge } from '@/components/ui/badge';
-import { longDate, lisbonDay } from '@/lib/lisbon';
+import { formatDay, lisbonDay } from '@/lib/lisbon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { isForbidden } from '../forbidden';
 import { NotAdmin } from '../NotAdmin';
@@ -128,7 +128,7 @@ function ContactSection({ member }: { member: MemberDetail }) {
       {member.phone && <p>{member.phone}</p>}
       {member.joinedAt && (
         <p className="text-sm text-muted-foreground">
-          Joined {longDate(lisbonDay(member.joinedAt))}
+          Joined {formatDay(lisbonDay(member.joinedAt))}
         </p>
       )}
     </section>

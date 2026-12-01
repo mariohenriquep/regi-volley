@@ -17,9 +17,9 @@ function parts(formatter: Intl.DateTimeFormat, instant: Date): Partial<Record<Pa
 }
 
 /**
- * The machine-readable formatters (calendar day, 24 h clock) are fixed to en-GB: their parts are reassembled into ISO and
- * `HH:mm`, whatever the language. The ones that show words (weekday, month) follow the active language, one set per
- * language, created on first use.
+ * The numeric formatters (calendar day, 24 h clock) are fixed to en-GB: their parts are reassembled into ISO, `dd/mm/yyyy`
+ * and `HH:mm`, whatever the language. Only the weekday is a word and follows the active language, one formatter per
+ * language and length, created on first use.
  */
 const calendar = new Intl.DateTimeFormat('en-GB', {
   timeZone: ZONE,
@@ -34,39 +34,16 @@ const clock = new Intl.DateTimeFormat('en-GB', {
   hourCycle: 'h23',
 });
 
-interface Wording {
-  // Weekday and month are separate formatters: combined with a day, pt-PT turns the month into digits ("14/07").
-  weekdayShort: Intl.DateTimeFormat;
-  monthShort: Intl.DateTimeFormat;
-  heading: Intl.DateTimeFormat;
-  longDay: Intl.DateTimeFormat;
-}
+const weekdays = new Map<string, Intl.DateTimeFormat>();
 
-const wordings = new Map<string, Wording>();
-
-function wording(): Wording {
-  const tag = currentTag();
-  let found = wordings.get(tag);
-  if (!found) {
-    found = {
-      weekdayShort: new Intl.DateTimeFormat(tag, { timeZone: ZONE, weekday: 'short' }),
-      monthShort: new Intl.DateTimeFormat(tag, { timeZone: ZONE, month: 'short' }),
-      heading: new Intl.DateTimeFormat(tag, {
-        timeZone: 'UTC',
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      }),
-      longDay: new Intl.DateTimeFormat(tag, {
-        timeZone: 'UTC',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }),
-    };
-    wordings.set(tag, found);
+function weekday(instant: Date, length: 'short' | 'long'): string {
+  const key = `${currentTag()}/${length}`;
+  let formatter = weekdays.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(currentTag(), { timeZone: ZONE, weekday: length });
+    weekdays.set(key, formatter);
   }
-  return found;
+  return formatter.format(instant);
 }
 
 const portuguese = () => currentLocale() === 'pt';
@@ -74,6 +51,12 @@ const portuguese = () => currentLocale() === 'pt';
 /** "terça-feira" -> "Terça-feira": Portuguese writes weekdays in lower case, but a heading starts with a capital. */
 function capitalised(text: string): string {
   return text.charAt(0).toLocaleUpperCase('pt-PT') + text.slice(1);
+}
+
+/** `dd/mm/yyyy` of an instant's Lisbon day: every date the app shows is written this way, in both languages. */
+function numericDate(instant: Date): string {
+  const { year, month, day } = parts(calendar, instant);
+  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`;
 }
 
 /** The Lisbon calendar day (`YYYY-MM-DD`) of an instant. */
@@ -88,24 +71,22 @@ export function formatTime(instant: string | Date): string {
   return `${hour ?? ''}:${minute ?? ''}`;
 }
 
-/** "Tue 14 Jul, 20:30" (Portuguese: "terça 14 jul., 20:30") in Lisbon time. */
+/** "Tue 14/07/2026, 20:30" (Portuguese: "terça 14/07/2026, 20:30") in Lisbon time. */
 export function formatDateTime(instant: string | Date): string {
   const date = new Date(instant);
-  const { weekdayShort, monthShort } = wording();
-  const day = Number(parts(calendar, date).day ?? '');
-  return `${weekdayShort.format(date)} ${String(day)} ${monthShort.format(date)}, ${formatTime(date)}`;
+  return `${weekday(date, 'short')} ${numericDate(date)}, ${formatTime(date)}`;
 }
 
 function atMidday(day: string): Date {
   return new Date(`${day}T12:00:00Z`);
 }
 
-/** "Tuesday 14 July" (Portuguese: "Terça-feira, 14 de julho") for a calendar day. */
+/** "Tuesday 14/07/2026" (Portuguese: "Terça-feira, 14/07/2026") for a calendar day. */
 export function dayHeading(day: string): string {
-  const { weekday, day: dayOfMonth, month } = parts(wording().heading, atMidday(day));
+  const date = atMidday(day);
   return portuguese()
-    ? `${capitalised(weekday ?? '')}, ${dayOfMonth ?? ''} de ${month ?? ''}`
-    : `${weekday ?? ''} ${dayOfMonth ?? ''} ${month ?? ''}`;
+    ? `${capitalised(weekday(date, 'long'))}, ${numericDate(date)}`
+    : `${weekday(date, 'long')} ${numericDate(date)}`;
 }
 
 /** Calendar-day arithmetic (no clock changes involved). */
@@ -125,20 +106,12 @@ export function durationMinutes(startsAt: string, endsAt: string): number {
   return Math.round((new Date(endsAt).getTime() - new Date(startsAt).getTime()) / 60_000);
 }
 
-/** "13 – 19 July", or "29 June – 5 July" when the week crosses a month, for the week starting on `monday`. */
+/** "13/07/2026 – 19/07/2026" for the week starting on `monday`. */
 export function weekRange(monday: string): string {
-  const { heading } = wording();
-  const first = parts(heading, atMidday(monday));
-  const last = parts(heading, atMidday(addDays(monday, 6)));
-  const of = portuguese() ? ' de ' : ' ';
-  return first.month === last.month
-    ? `${first.day ?? ''} – ${last.day ?? ''}${of}${last.month ?? ''}`
-    : `${first.day ?? ''}${of}${first.month ?? ''} – ${last.day ?? ''}${of}${last.month ?? ''}`;
+  return `${formatDay(monday)} – ${formatDay(addDays(monday, 6))}`;
 }
 
-/** "1 July 2026" (Portuguese: "1 de julho de 2026") for a calendar day (a subscription's start or end date). */
-export function longDate(day: string): string {
-  const { day: dayOfMonth, month, year } = parts(wording().longDay, atMidday(day));
-  const of = portuguese() ? ' de ' : ' ';
-  return `${dayOfMonth ?? ''}${of}${month ?? ''}${of}${year ?? ''}`;
+/** "01/07/2026" for a calendar day (a subscription's start or end date, a payment day). */
+export function formatDay(day: string): string {
+  return numericDate(atMidday(day));
 }

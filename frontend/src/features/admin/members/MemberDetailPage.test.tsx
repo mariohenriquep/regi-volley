@@ -56,7 +56,7 @@ describe('the member', () => {
     const contact = screen.getByRole('region', { name: 'Contact' });
     expect(contact).toHaveTextContent('ana@example.com');
     expect(contact).toHaveTextContent('+351 910 000 002');
-    expect(contact).toHaveTextContent('Joined 1 June 2026');
+    expect(contact).toHaveTextContent('Joined 01/06/2026');
     expect(screen.getByText('Active')).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Level' })).toHaveTextContent('Beginner');
     const roles = screen.getByRole('region', { name: 'Roles' });
@@ -91,7 +91,7 @@ describe('the member', () => {
     const items = within(history).getAllByRole('listitem');
     expect(items[0]).toHaveTextContent('Intermediate → Advanced');
     expect(items[0]).toHaveTextContent('Founder Admin');
-    expect(items[0]).toHaveTextContent('Tue 14 Jul, 22:30');
+    expect(items[0]).toHaveTextContent('Tue 14/07/2026, 22:30');
     expect(items[1]).toHaveTextContent('Beginner → Intermediate');
   });
 
@@ -124,7 +124,7 @@ describe('the member', () => {
       'href',
       '/admin/subscriptions/66666666-6666-6666-6666-666666666666',
     );
-    expect(pack).toHaveTextContent('1 July 2026 – 29 September 2026');
+    expect(pack).toHaveTextContent('01/07/2026 – 29/09/2026');
     expect(pack).toHaveTextContent('Paid');
     expect(pack).toHaveTextContent('€50.00 of €50.00 paid');
     expect(pack).toHaveTextContent('7 credits left');
@@ -883,7 +883,7 @@ describe('assigning a plan', () => {
     expect(dialog).toHaveTextContent('10 credits, valid for 90 days · €50.00');
     const start = within(dialog).getByLabelText('Starts on');
     await user.clear(start);
-    await user.type(start, '2026-12-01');
+    await user.type(start, '01/12/2026');
     await user.click(within(dialog).getByRole('button', { name: 'Assign plan' }));
 
     // Assert

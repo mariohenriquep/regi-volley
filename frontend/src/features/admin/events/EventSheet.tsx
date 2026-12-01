@@ -9,6 +9,7 @@ import { formatTime, lisbonDay } from '@/lib/lisbon';
 import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { useSaveEvent } from './useEvents';
+import { DateField } from '@/components/form/DateField';
 
 type Schemas = components['schemas'];
 type Via = 'link' | 'email';
@@ -136,16 +137,13 @@ export function EventSheet({
           setTitle(change.target.value);
         }}
       />
-      <TextField
+      <DateField
         id="event-date"
         label="Date"
-        type="date"
         required
         value={date}
         error={problems?.fields['event-date']}
-        onChange={(change) => {
-          setDate(change.target.value);
-        }}
+        onChange={setDate}
       />
       <div className="grid grid-cols-2 gap-3">
         <TextField

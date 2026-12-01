@@ -51,11 +51,11 @@ describe('the pending requests', () => {
     const rita = await screen.findByRole('article', { name: 'Rita Visitor' });
     expect(rita).toHaveTextContent('rita@example.com');
     expect(rita).toHaveTextContent('+351 910 000 001');
-    expect(rita).toHaveTextContent('Mon 13 Jul, 10:15');
+    expect(rita).toHaveTextContent('Mon 13/07/2026, 10:15');
     const names = screen.getAllByRole('article').map((card) => within(card).getByRole('heading'));
     expect(names.map((heading) => heading.textContent)).toEqual(['Rita Visitor', 'Tiago Novo']);
     expect(screen.getByRole('article', { name: 'Tiago Novo' })).toHaveTextContent(
-      'Tue 14 Jul, 22:30',
+      'Tue 14/07/2026, 22:30',
     );
   });
 

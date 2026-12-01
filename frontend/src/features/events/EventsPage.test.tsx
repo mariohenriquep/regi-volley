@@ -55,7 +55,7 @@ describe('the public list of events', () => {
 
     // Assert
     const card = await screen.findByRole('article', { name: 'Christmas cup' });
-    expect(card).toHaveTextContent('Sat 12 Dec, 10:00 – 18:00');
+    expect(card).toHaveTextContent('Sat 12/12/2026, 10:00 – 18:00');
     expect(card).toHaveTextContent('Pavilhão Central · Lisboa');
     expect(card).toHaveTextContent('Mixed teams of six.');
     expect(within(card).getByRole('link', { name: 'Lisbon Spikers' })).toHaveAttribute(
@@ -84,7 +84,7 @@ describe('the public list of events', () => {
     // Assert
     expect(await screen.findByRole('heading', { level: 1, name: 'Eventos' })).toBeInTheDocument();
     const card = await screen.findByRole('article', { name: 'Christmas cup' });
-    expect(card).toHaveTextContent('sábado 12 dez., 10:00 – 01:00 (dia seguinte)');
+    expect(card).toHaveTextContent('sábado 12/12/2026, 10:00 – 01:00 (dia seguinte)');
     expect(card).toHaveTextContent('Organizado por Lisbon Spikers');
     expect(
       within(card).getByRole('link', { name: /^Inscrever-me em Christmas cup/ }),
@@ -120,7 +120,7 @@ describe('the public list of events', () => {
     await waitFor(() => {
       expect(asked.at(-1)?.get('district')).toBe('FARO');
     });
-    expect(screen.getByLabelText('From')).toHaveValue('2026-12-01');
+    expect(screen.getByLabelText('From')).toHaveValue('01/12/2026');
   });
 
   it('ignores filters it cannot read', async () => {

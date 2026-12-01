@@ -50,10 +50,10 @@ describe('My history', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'History' })).toBeInTheDocument();
     const items = await screen.findAllByRole('listitem');
     expect(items).toHaveLength(2);
-    expect(within(items[0] as HTMLElement).getByText('Tuesday 7 July')).toBeInTheDocument();
+    expect(within(items[0] as HTMLElement).getByText('Tuesday 07/07/2026')).toBeInTheDocument();
     expect(within(items[0] as HTMLElement).getByText('20:30 – 22:00')).toBeInTheDocument();
     expect(within(items[0] as HTMLElement).getByText('Attended')).toBeInTheDocument();
-    expect(within(items[1] as HTMLElement).getByText('Tuesday 30 June')).toBeInTheDocument();
+    expect(within(items[1] as HTMLElement).getByText('Tuesday 30/06/2026')).toBeInTheDocument();
     expect(within(items[1] as HTMLElement).getByText('No-show')).toBeInTheDocument();
   });
 
@@ -79,7 +79,7 @@ describe('My history', () => {
     expect(within(items[0] as HTMLElement).getByText('Tuesday evening')).toBeInTheDocument();
     expect(within(items[0] as HTMLElement).getByText('Pavilhão Central')).toBeInTheDocument();
     expect(items[1]).not.toHaveTextContent('Pavilh');
-    expect(items[1]).toHaveTextContent('Tuesday 7 July');
+    expect(items[1]).toHaveTextContent('Tuesday 07/07/2026');
   });
 
   it.each([

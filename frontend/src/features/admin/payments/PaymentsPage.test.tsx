@@ -56,7 +56,7 @@ describe('the payments screen', () => {
     expect(screen.getByLabelText('Payment status')).toHaveValue('PENDING');
     const row = screen.getByRole('link', { name: 'Ana Silva, Pack of 10' });
     expect(row).toHaveTextContent('Payment pending');
-    expect(row).toHaveTextContent('1 November 2026 – 29 January 2027');
+    expect(row).toHaveTextContent('01/11/2026 – 29/01/2027');
     expect(row).toHaveTextContent('Price €50.00');
     expect(row).toHaveAttribute('href', `/admin/subscriptions/${SUBSCRIPTION_ID}`);
   });

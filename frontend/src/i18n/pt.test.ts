@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatCents } from '@/lib/money';
-import { dayHeading, formatDateTime, longDate, weekRange } from '@/lib/lisbon';
+import { dayHeading, formatDateTime, formatDay, weekRange } from '@/lib/lisbon';
 import { activateLocale, t } from './index';
 
 afterEach(() => {
@@ -24,11 +24,10 @@ describe('Portuguese', () => {
     activateLocale('pt');
 
     // Act / Assert
-    expect(dayHeading('2026-07-14')).toBe('Terça-feira, 14 de julho');
-    expect(weekRange('2026-07-13')).toBe('13 – 19 de julho');
-    expect(weekRange('2026-06-29')).toBe('29 de junho – 5 de julho');
-    expect(longDate('2026-07-01')).toBe('1 de julho de 2026');
-    expect(formatDateTime('2026-07-14T19:30:00Z')).toBe('terça 14 jul., 20:30');
+    expect(dayHeading('2026-07-14')).toBe('Terça-feira, 14/07/2026');
+    expect(weekRange('2026-06-29')).toBe('29/06/2026 – 05/07/2026');
+    expect(formatDay('2026-07-01')).toBe('01/07/2026');
+    expect(formatDateTime('2026-07-14T19:30:00Z')).toBe('terça 14/07/2026, 20:30');
   });
 
   it('writes euros the Portuguese way', () => {
@@ -48,7 +47,7 @@ describe('Portuguese', () => {
 
     // Assert
     expect(t.nav.sessions).toBe('Sessions');
-    expect(dayHeading('2026-07-14')).toBe('Tuesday 14 July');
+    expect(dayHeading('2026-07-14')).toBe('Tuesday 14/07/2026');
     expect(formatCents(5000)).toBe('€50.00');
     expect(document.documentElement.lang).toBe('en-GB');
   });

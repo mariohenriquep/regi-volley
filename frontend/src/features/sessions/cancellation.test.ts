@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cancellationAdvice } from './cancellation';
 
-// Tuesday 14 July 2026, session at 20:30 Lisbon (19:30Z); free until 14:30 Lisbon (13:30Z).
+// Tuesday 14/07/2026, session at 20:30 Lisbon (19:30Z); free until 14:30 Lisbon (13:30Z).
 const DEADLINE = '2026-07-14T13:30:00Z';
 const at = (instant: string) => new Date(instant).getTime();
 
@@ -13,7 +13,7 @@ describe('cancellationAdvice', () => {
     // Assert
     expect(advice).toEqual({
       free: true,
-      text: 'Cancelling now is free. You can cancel for free until Tue 14 Jul, 14:30.',
+      text: 'Cancelling now is free. You can cancel for free until Tue 14/07/2026, 14:30.',
     });
   });
 
@@ -32,7 +32,7 @@ describe('cancellationAdvice', () => {
     // Assert
     expect(advice).toEqual({
       free: false,
-      text: 'Cancelling now counts as a used session (late). Free cancellation ended Tue 14 Jul, 14:30.',
+      text: 'Cancelling now counts as a used session (late). Free cancellation ended Tue 14/07/2026, 14:30.',
     });
   });
 

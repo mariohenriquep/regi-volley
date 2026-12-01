@@ -16,7 +16,7 @@ import { server } from '@/test/server';
 type Session = ReturnType<typeof bookable> & { myBookingStatus?: string };
 
 beforeEach(() => {
-  // Wednesday 15 July 2026, 11:00 in Lisbon: this week's Monday is 13 July.
+  // Wednesday 15/07/2026, 11:00 in Lisbon: this week's Monday is 13 July.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-07-15T10:00:00Z'));
 });
@@ -46,7 +46,7 @@ const cancelUrl = `${bookingUrl}/${BOOKING_ID}/cancellation`;
 
 describe('this week', () => {
   it("asks for the Monday of the current week in Lisbon, even when the device's day is still Sunday", async () => {
-    // Arrange: 23:30 UTC on Sunday 19 July is already Monday 20 July, 00:30, in Lisbon
+    // Arrange: 23:30 UTC on Sunday 19/07/2026 is already Monday 20/07/2026, 00:30, in Lisbon
     vi.setSystemTime(new Date('2026-07-19T23:30:00Z'));
     vi.stubEnv('TZ', 'America/Los_Angeles');
     const { asked } = serveSessions([]);
@@ -78,13 +78,13 @@ describe('this week', () => {
     renderApp('/');
 
     // Assert
-    const tuesday = await screen.findByRole('region', { name: 'Tuesday 14 July' });
+    const tuesday = await screen.findByRole('region', { name: 'Tuesday 14/07/2026' });
     const card = within(within(tuesday).getByRole('article', { name: 'Tuesday evening' }));
     expect(card.getByText('20:30 – 22:00')).toBeInTheDocument();
     expect(card.getByText('1 h 30 min')).toBeInTheDocument();
     expect(card.getByText('5 of 12 seats free')).toBeInTheDocument();
     expect(card.getByText('2 on the waitlist')).toBeInTheDocument();
-    const thursday = within(await screen.findByRole('region', { name: 'Thursday 16 July' }));
+    const thursday = within(await screen.findByRole('region', { name: 'Thursday 16/07/2026' }));
     expect(thursday.getByText('21:00 – 22:00')).toBeInTheDocument();
     expect(thursday.getByText('Full')).toBeInTheDocument();
     expect(thursday.getByText('0 of 10 seats free')).toBeInTheDocument();
@@ -102,7 +102,7 @@ describe('this week', () => {
 
       // Assert
       expect(await screen.findByText('20:30 – 22:00')).toBeInTheDocument();
-      expect(screen.getByRole('region', { name: 'Tuesday 14 July' })).toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Tuesday 14/07/2026' })).toBeInTheDocument();
     },
   );
 
@@ -172,7 +172,7 @@ describe('this week', () => {
   });
 
   it('shows when booking opens for a session that is not open yet, and still lets the API decide', async () => {
-    // Arrange: opens Monday 20 July at 09:00 Lisbon time
+    // Arrange: opens Monday 20/07/2026 at 09:00 Lisbon time
     serveSessions([bookable({ bookingOpensAt: '2026-07-20T08:00:00Z' })]);
 
     // Act
@@ -180,7 +180,7 @@ describe('this week', () => {
 
     // Assert
     const card = within(await screen.findByRole('article', { name: 'Tuesday evening' }));
-    expect(card.getByText('Booking opens Mon 20 Jul, 09:00')).toBeInTheDocument();
+    expect(card.getByText('Booking opens Mon 20/07/2026, 09:00')).toBeInTheDocument();
     expect(card.getByRole('button', { name: /^Book/ })).toBeEnabled();
   });
 
@@ -246,14 +246,14 @@ describe('week navigation', () => {
     });
     const { user } = renderApp('/');
     const week = await screen.findByRole('navigation', { name: 'Week' });
-    expect(within(week).getByText('This week · 13 – 19 July')).toBeInTheDocument();
+    expect(within(week).getByText('This week · 13/07/2026 – 19/07/2026')).toBeInTheDocument();
 
     // Act
     await user.click(within(week).getByRole('button', { name: 'Next week' }));
 
     // Assert
     expect(await screen.findByRole('article', { name: 'Next week group' })).toBeInTheDocument();
-    expect(within(week).getByText('20 – 26 July')).toBeInTheDocument();
+    expect(within(week).getByText('20/07/2026 – 26/07/2026')).toBeInTheDocument();
     expect(asked).toEqual(['2026-07-13', '2026-07-20']);
     await user.click(within(week).getByRole('button', { name: 'Previous week' }));
     expect(await screen.findByRole('article', { name: 'Tuesday evening' })).toBeInTheDocument();
@@ -344,7 +344,7 @@ describe('booking in two taps', () => {
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Book this session?' });
     expect(within(dialog).getByText('Tuesday evening')).toBeInTheDocument();
-    expect(within(dialog).getByText(/Tuesday 14 July, 20:30 – 22:00/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Tuesday 14\/07\/2026, 20:30 – 22:00/)).toBeInTheDocument();
     expect(seen).toHaveLength(0);
     // Act: tap 2
     await user.click(within(dialog).getByRole('button', { name: 'Confirm booking' }));
@@ -719,7 +719,7 @@ describe('cancelling', () => {
 
     // Assert
     expect(dialog).toHaveTextContent(
-      'Cancelling now is free. You can cancel for free until Thu 16 Jul, 14:30.',
+      'Cancelling now is free. You can cancel for free until Thu 16/07/2026, 14:30.',
     );
     expect(dialog).not.toHaveTextContent('used session');
   });
@@ -730,7 +730,7 @@ describe('cancelling', () => {
 
     // Assert
     expect(dialog).toHaveTextContent(
-      'Cancelling now counts as a used session (late). Free cancellation ended Wed 15 Jul, 10:59.',
+      'Cancelling now counts as a used session (late). Free cancellation ended Wed 15/07/2026, 10:59.',
     );
   });
 

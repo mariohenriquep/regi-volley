@@ -78,5 +78,7 @@ export const pt: Catalog = {
   ...publicPt,
   form: {
     checkTheFollowing: 'Verifique o seguinte:',
+    datePlaceholder: 'dd/mm/aaaa',
+    dateHint: 'Dia/mês/ano, por exemplo 25/12/2026.',
   },
 };

@@ -30,7 +30,7 @@ const past = {
 };
 
 beforeEach(() => {
-  // Wednesday 15 July 2026 in Lisbon.
+  // Wednesday 15/07/2026 in Lisbon.
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-07-15T10:00:00Z'));
 });
@@ -125,7 +125,7 @@ describe('publishing an event', () => {
 
     // Act
     await user.type(within(dialog).getByLabelText('Title'), ' Christmas cup ');
-    await user.type(within(dialog).getByLabelText('Date'), '2026-12-12');
+    await user.type(within(dialog).getByLabelText('Date'), '12/12/2026');
     await user.type(within(dialog).getByLabelText('Start time'), '21:00');
     await user.type(within(dialog).getByLabelText('End time'), '02:00');
     await user.type(within(dialog).getByLabelText('Place'), 'Pavilhão Central');
@@ -152,7 +152,7 @@ describe('publishing an event', () => {
 
     // Act
     await user.type(within(dialog).getByLabelText('Title'), 'Dinner');
-    await user.type(within(dialog).getByLabelText('Date'), '2026-12-12');
+    await user.type(within(dialog).getByLabelText('Date'), '12/12/2026');
     await user.type(within(dialog).getByLabelText('Start time'), '20:00');
     await user.type(within(dialog).getByLabelText('End time'), '23:00');
     await user.type(within(dialog).getByLabelText('Place'), 'Restaurante');
@@ -208,7 +208,7 @@ describe('publishing an event', () => {
 
     // Act
     await user.type(within(dialog).getByLabelText('Title'), 'Cup');
-    await user.type(within(dialog).getByLabelText('Date'), '2026-12-12');
+    await user.type(within(dialog).getByLabelText('Date'), '12/12/2026');
     await user.type(within(dialog).getByLabelText('Start time'), '10:00');
     await user.type(within(dialog).getByLabelText('End time'), '12:00');
     await user.type(within(dialog).getByLabelText('Place'), 'Hall');
@@ -237,7 +237,7 @@ describe('editing and cancelling an event', () => {
     const title = within(dialog).getByLabelText('Title');
 
     // Assert
-    expect(within(dialog).getByLabelText('Date')).toHaveValue('2026-12-12');
+    expect(within(dialog).getByLabelText('Date')).toHaveValue('12/12/2026');
     expect(within(dialog).getByLabelText('Start time')).toHaveValue('10:00');
     expect(within(dialog).getByLabelText('District')).toHaveValue('LISBOA');
     expect(within(dialog).getByRole('radio', { name: 'By email' })).toBeChecked();

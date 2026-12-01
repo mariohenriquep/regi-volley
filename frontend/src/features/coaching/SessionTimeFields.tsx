@@ -1,5 +1,6 @@
 import { TextField } from '@/components/form/TextField';
 import { SESSION_MINUTES, type SessionTimeInput, TIME_CONTROLS } from './sessionTime';
+import { DateField } from '@/components/form/DateField';
 
 /** Date, start time (Lisbon) and length of one session, with the errors of the last attempt. */
 export function SessionTimeFields({
@@ -13,15 +14,14 @@ export function SessionTimeFields({
 }) {
   return (
     <>
-      <TextField
+      <DateField
         id={TIME_CONTROLS.date}
         label="Date"
-        type="date"
         required
         value={value.date}
         error={errors?.[TIME_CONTROLS.date]}
-        onChange={(event) => {
-          onChange({ date: event.target.value });
+        onChange={(day) => {
+          onChange({ date: day });
         }}
       />
       <TextField

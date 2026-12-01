@@ -18,7 +18,7 @@ describe('My plan', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'My plan' })).toBeInTheDocument();
     const card = within(await screen.findByRole('article', { name: 'Pack of 10' }));
     expect(card.getByText('Pack of credits')).toBeInTheDocument();
-    expect(card.getByText('1 July 2026 – 29 September 2026')).toBeInTheDocument();
+    expect(card.getByText('01/07/2026 – 29/09/2026')).toBeInTheDocument();
     expect(card.getByText('7 credits left')).toBeInTheDocument();
     expect(card.getByText('Paid')).toBeInTheDocument();
   });
@@ -112,7 +112,7 @@ describe('My plan', () => {
     renderApp('/me/plan');
 
     // Assert
-    expect(await screen.findByText('Starts on 1 August 2026')).toBeInTheDocument();
+    expect(await screen.findByText('Starts on 01/08/2026')).toBeInTheDocument();
   });
 
   it.each(['constructor', 'toString'])(

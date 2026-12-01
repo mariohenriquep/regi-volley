@@ -5,7 +5,7 @@ import { QueryState } from '@/components/QueryState';
 import { SelectField } from '@/components/form/SelectField';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { longDate } from '@/lib/lisbon';
+import { formatDay } from '@/lib/lisbon';
 import { formatCents } from '@/lib/money';
 import { isForbidden } from '../forbidden';
 import { SetupScreen } from '../setup/SetupScreen';
@@ -150,7 +150,7 @@ function SubscriptionRow({
         {planName && <span className="text-sm">{planName}</span>}
         {row.startDate && row.endDate && (
           <span className="text-sm text-muted-foreground">
-            {longDate(row.startDate)} – {longDate(row.endDate)}
+            {formatDay(row.startDate)} – {formatDay(row.endDate)}
           </span>
         )}
         {row.priceCents !== undefined && (

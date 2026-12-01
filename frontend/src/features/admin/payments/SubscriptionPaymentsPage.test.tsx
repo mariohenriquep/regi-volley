@@ -69,8 +69,8 @@ describe('a subscription’s payments', () => {
     expect(balance).toHaveTextContent('Still due€30.00');
     expect(balance).toHaveTextContent('Payment pending');
     const first = screen.getByRole('article', { name: 'Payment of €20.00' });
-    expect(first).toHaveTextContent('2 November 2026 · Cash');
-    expect(first).toHaveTextContent('Recorded by Rui Costa on Mon 2 Nov, 19:00');
+    expect(first).toHaveTextContent('02/11/2026 · Cash');
+    expect(first).toHaveTextContent('Recorded by Rui Costa on Mon 02/11/2026, 19:00');
     const reversed = screen.getByRole('article', { name: 'Payment of €10.00' });
     expect(reversed).toHaveTextContent('Reversed');
     expect(within(reversed).queryByRole('button')).not.toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('recording a payment', () => {
     await user.selectOptions(within(dialog).getByLabelText('Method'), 'MB WAY');
     const day = within(dialog).getByLabelText('Paid on');
     await user.clear(day);
-    await user.type(day, '2026-11-05');
+    await user.type(day, '05/11/2026');
     await user.click(within(dialog).getByRole('button', { name: 'Record payment' }));
 
     // Assert
