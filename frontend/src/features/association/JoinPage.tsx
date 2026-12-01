@@ -19,20 +19,24 @@ import { POLICY_VERSION } from '@/lib/privacy';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { AssociationNotFound } from './AssociationNotFound';
 import { usePublicAssociation } from './usePublicAssociation';
+import { t } from '@/i18n';
 
 /** Limits of the API's request (docs/api/openapi.json): the inputs stop there, the API stays the authority. */
 const MAX = { name: 100, email: 254, phone: 30 } as const;
 
-const LABELS = { name: 'Name', email: 'Email', phone: 'Phone', consent: 'Consent' };
+/** Read when rendering, so the summary follows the active language. */
+const labels = () => ({
+  name: t.join.name,
+  email: t.join.email,
+  phone: t.join.phone,
+  consent: t.join.consent,
+});
 const FIELD_MAP: FieldMap = {
   name: 'name',
   email: 'email',
   phone: 'phone',
   consentaccepted: 'consent',
 };
-
-export const JOIN_CONFIRMATION =
-  'If this email can join, the association will review your request.';
 
 /**
  * Join request (US-05, "Want to try it?"). Whatever the API answers with a 202 (new request, already a member, request
@@ -42,7 +46,7 @@ export function JoinPage() {
   const { shortName = '' } = useParams();
   const { publicApi } = useAuth();
   const association = usePublicAssociation(shortName);
-  usePageTitle('Request to join');
+  usePageTitle(t.join.title);
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -81,10 +85,10 @@ export function JoinPage() {
 
   if (send.isSuccess) {
     return (
-      <Confirmation title="Request received">
-        <p>{JOIN_CONFIRMATION}</p>
+      <Confirmation title={t.join.received}>
+        <p>{t.join.confirmation}</p>
         <Link to={publicPage} className="w-fit text-primary underline underline-offset-4">
-          {associationName ? `Back to ${associationName}` : 'Back to the association page'}
+          {associationName ? t.join.backTo(associationName) : t.join.backToPage}
         </Link>
       </Confirmation>
     );
@@ -93,11 +97,11 @@ export function JoinPage() {
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing.name = 'Enter your name';
-    if (!email.trim()) missing.email = 'Enter your email address';
-    else if (!EMAIL_SHAPE.test(email.trim())) missing.email = 'Enter a valid email address';
-    if (!phone.trim()) missing.phone = 'Enter your phone number';
-    if (!consent) missing.consent = 'Accept the privacy policy to send your request';
+    if (!name.trim()) missing.name = t.join.enterName;
+    if (!email.trim()) missing.email = t.join.enterEmail;
+    else if (!EMAIL_SHAPE.test(email.trim())) missing.email = t.join.enterValidEmail;
+    if (!phone.trim()) missing.phone = t.join.enterPhone;
+    if (!consent) missing.consent = t.join.acceptPolicy;
     if (Object.keys(missing).length > 0) {
       setProblems(fromClient(missing));
       return;
@@ -109,15 +113,15 @@ export function JoinPage() {
   return (
     <section className="grid gap-4">
       <div className="grid gap-1">
-        <h1 className="text-2xl font-semibold">Request to join</h1>
+        <h1 className="text-2xl font-semibold">{t.join.title}</h1>
         {associationName && <p className="text-muted-foreground">{associationName}</p>}
-        <p>Leave your details and the association will get in touch by email.</p>
+        <p>{t.join.intro}</p>
       </div>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={LABELS} />
+        <ErrorSummary problems={problems} labels={labels()} />
         <TextField
           id="name"
-          label="Name"
+          label={t.join.name}
           autoComplete="name"
           maxLength={MAX.name}
           required
@@ -129,7 +133,7 @@ export function JoinPage() {
         />
         <TextField
           id="email"
-          label="Email"
+          label={t.join.email}
           type="email"
           autoComplete="email"
           maxLength={MAX.email}
@@ -142,7 +146,7 @@ export function JoinPage() {
         />
         <TextField
           id="phone"
-          label="Phone"
+          label={t.join.phone}
           type="tel"
           autoComplete="tel"
           maxLength={MAX.phone}
@@ -158,10 +162,10 @@ export function JoinPage() {
           checked={consent}
           onChange={setConsent}
           error={problems?.fields.consent}
-          purpose="to review my request and contact me about it"
+          purpose={t.join.consentPurpose}
         />
         <Button type="submit" size="lg" className="h-11" disabled={send.isPending}>
-          {send.isPending ? 'Sending…' : 'Send request'}
+          {send.isPending ? t.join.sending : t.join.send}
         </Button>
       </form>
     </section>

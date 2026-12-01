@@ -6,12 +6,13 @@ import { durationText } from '@/features/association/schedule';
 import { dayHeading, durationMinutes, formatDateTime, formatTime, lisbonDay } from '@/lib/lisbon';
 import { cn } from '@/lib/utils';
 import type { Session } from './model';
+import { t } from '@/i18n';
 
 const action = 'h-11 min-w-28 px-4 text-sm';
 
 /** The sentence a screen reader hears after "Book": which session. */
 function sessionLabel({ groupName, startsAt }: Session): string {
-  return `${groupName}, ${dayHeading(lisbonDay(startsAt))} at ${formatTime(startsAt)}`;
+  return t.sessions.sessionLabel(groupName, dayHeading(lisbonDay(startsAt)), formatTime(startsAt));
 }
 
 /**
@@ -71,24 +72,24 @@ export function SessionCard({
           </p>
           {venueName && <p className="text-sm text-muted-foreground">{venueName}</p>}
         </div>
-        {myStatus === 'CONFIRMED' && <Badge variant="success">You&apos;re confirmed</Badge>}
-        {myStatus === 'WAITLISTED' && <Badge variant="warning">You&apos;re on the waitlist</Badge>}
-        {myStatus === undefined && freeSeats === 0 && <Badge variant="secondary">Full</Badge>}
+        {myStatus === 'CONFIRMED' && <Badge variant="success">{t.sessions.confirmed}</Badge>}
+        {myStatus === 'WAITLISTED' && <Badge variant="warning">{t.sessions.waitlisted}</Badge>}
+        {myStatus === undefined && freeSeats === 0 && (
+          <Badge variant="secondary">{t.sessions.full}</Badge>
+        )}
       </div>
 
       <SeatsMeter taken={capacity - freeSeats} capacity={capacity}>
         <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-          <p>
-            {freeSeats} of {capacity} seats free
-          </p>
-          {waitlistSize > 0 && <p>{waitlistSize} on the waitlist</p>}
+          <p>{t.sessions.seatsFree(freeSeats, capacity)}</p>
+          {waitlistSize > 0 && <p>{t.sessions.onWaitlist(waitlistSize)}</p>}
         </div>
       </SeatsMeter>
       {myStatus === 'WAITLISTED' && waitlistPosition !== undefined && (
-        <p className="text-sm font-medium">You&apos;re number {waitlistPosition} on the waitlist</p>
+        <p className="text-sm font-medium">{t.sessions.waitlistPosition(waitlistPosition)}</p>
       )}
       {opensLater && session.bookingOpensAt !== undefined && (
-        <p className="text-sm">Booking opens {formatDateTime(session.bookingOpensAt)}</p>
+        <p className="text-sm">{t.sessions.bookingOpens(formatDateTime(session.bookingOpensAt))}</p>
       )}
 
       {myStatus === undefined && (
@@ -98,7 +99,8 @@ export function SessionCard({
             onBook(session, event.currentTarget);
           }}
         >
-          Book<span className="sr-only"> {label}</span>
+          {t.sessions.book}
+          <span className="sr-only"> {label}</span>
         </Button>
       )}
       {myStatus !== undefined && myBookingId !== undefined && (
@@ -109,7 +111,8 @@ export function SessionCard({
             onCancel(session, myBookingId, event.currentTarget);
           }}
         >
-          Cancel<span className="sr-only"> {label}</span>
+          {t.sessions.cancel}
+          <span className="sr-only"> {label}</span>
         </Button>
       )}
     </article>

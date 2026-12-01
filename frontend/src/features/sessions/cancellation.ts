@@ -1,4 +1,5 @@
 import { formatDateTime } from '@/lib/lisbon';
+import { t } from '@/i18n';
 
 export interface CancellationAdvice {
   /** Cancelling now would not use up a session. */
@@ -17,15 +18,12 @@ export function cancellationAdvice(
   now: number,
 ): CancellationAdvice | undefined {
   if (status === 'WAITLISTED') {
-    return { free: true, text: 'Cancelling a place on the waitlist is always free.' };
+    return { free: true, text: t.sessions.waitlistCancelFree };
   }
   if (freeCancellationUntil === undefined) return undefined;
   const until = formatDateTime(freeCancellationUntil);
   // The deadline itself is still free: "until" is the last instant at which it is.
   return now <= new Date(freeCancellationUntil).getTime()
-    ? { free: true, text: `Cancelling now is free. You can cancel for free until ${until}.` }
-    : {
-        free: false,
-        text: `Cancelling now counts as a used session (late). Free cancellation ended ${until}.`,
-      };
+    ? { free: true, text: t.sessions.cancelFreeUntil(until) }
+    : { free: false, text: t.sessions.cancelLate(until) };
 }

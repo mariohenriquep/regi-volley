@@ -14,6 +14,7 @@ import { POLICY_VERSION } from '@/lib/privacy';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { type AccountLinkData, createTokenHolder, type TokenHolder } from '@/pages/accountLink';
 import type { ApiClient } from '@/auth/session';
+import { t } from '@/i18n';
 
 export interface PasswordLinkConfig {
   title: string;
@@ -47,7 +48,11 @@ function hashOf(url: string): string {
   }
 }
 
-const LABELS = { password: 'New password', confirm: 'Confirm new password', consent: 'Consent' };
+const labels = () => ({
+  password: t.account.newPassword,
+  confirm: t.account.confirmPassword,
+  consent: t.passwordLink.consent,
+});
 const FIELD_MAP = { password: 'password', consent: 'consent', policyversion: 'consent' };
 /** The API's request limit (`maxLength` of `password`); its own policy (10 to 128 characters) decides the rest. */
 const MAX_PASSWORD = 1000;
@@ -64,11 +69,7 @@ function DeadLink({
   return (
     <section className="grid gap-4">
       <h1 className="text-2xl font-semibold">{title}</h1>
-      <p>
-        {incomplete
-          ? 'This link is incomplete. Open it again from the email, in full.'
-          : 'This link is invalid or has expired.'}
-      </p>
+      <p>{incomplete ? t.passwordLink.linkIncomplete : t.passwordLink.linkInvalid}</p>
       <p>{help}</p>
     </section>
   );
@@ -176,7 +177,7 @@ function PasswordLinkForm({
       <Confirmation title={config.doneTitle}>
         <p>{config.doneText}</p>
         <Link to="/login" className="w-fit text-primary underline underline-offset-4">
-          Sign in
+          {t.passwordLink.signIn}
         </Link>
       </Confirmation>
     );
@@ -188,11 +189,11 @@ function PasswordLinkForm({
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!password) {
-      setProblems(fromClient({ password: 'Enter a new password' }));
+      setProblems(fromClient({ password: t.account.enterNewPassword }));
     } else if (password !== confirm) {
-      setProblems(fromClient({ confirm: 'The passwords do not match' }));
+      setProblems(fromClient({ confirm: t.account.passwordsDiffer }));
     } else if (config.consentPurpose && !consent) {
-      setProblems(fromClient({ consent: 'Accept the privacy policy to activate your account' }));
+      setProblems(fromClient({ consent: t.passwordLink.acceptPolicyToActivate }));
     } else {
       setProblems(null);
       send.mutate();
@@ -204,15 +205,15 @@ function PasswordLinkForm({
       <h1 className="text-2xl font-semibold">{config.title}</h1>
       <p>{config.intro}</p>
       <form className="grid gap-4" method="post" onSubmit={onSubmit} noValidate>
-        <ErrorSummary problems={problems} labels={LABELS} />
+        <ErrorSummary problems={problems} labels={labels()} />
         <TextField
           id="password"
-          label="New password"
+          label={t.account.newPassword}
           type="password"
           autoComplete="new-password"
           maxLength={MAX_PASSWORD}
           required
-          hint="10 to 128 characters. A phrase you do not use anywhere else works well."
+          hint={t.account.passwordHint}
           value={password}
           onChange={(event) => {
             setPassword(event.target.value);
@@ -221,7 +222,7 @@ function PasswordLinkForm({
         />
         <TextField
           id="confirm"
-          label="Confirm new password"
+          label={t.account.confirmPassword}
           type="password"
           autoComplete="new-password"
           maxLength={MAX_PASSWORD}
@@ -253,16 +254,14 @@ export function ActivatePage() {
   return (
     <PasswordLinkPage
       config={{
-        title: 'Activate your account',
-        intro: 'Choose a password to finish activating your account.',
-        submitLabel: 'Activate account',
-        pendingLabel: 'Activating…',
-        doneTitle: 'Account activated',
-        doneText:
-          'Your account is ready. Sign in with your email address and the password you just chose.',
-        deadLinkHelp:
-          'Activation links work once and expire after a few days. Ask your association to resend it.',
-        consentPurpose: 'to manage my membership of the association',
+        title: t.passwordLink.activate.title,
+        intro: t.passwordLink.activate.intro,
+        submitLabel: t.passwordLink.activate.submit,
+        pendingLabel: t.passwordLink.activate.pending,
+        doneTitle: t.passwordLink.activate.doneTitle,
+        doneText: t.passwordLink.activate.doneText,
+        deadLinkHelp: t.passwordLink.activate.deadLinkHelp,
+        consentPurpose: t.passwordLink.activate.consentPurpose,
         send: (api, token, password, policyVersion) =>
           unwrap(api.POST('/api/v1/auth/activate', { body: { token, password, policyVersion } })),
       }}
@@ -274,17 +273,17 @@ export function ResetPasswordPage() {
   return (
     <PasswordLinkPage
       config={{
-        title: 'Choose a new password',
-        intro: 'Choose a new password for your account.',
-        submitLabel: 'Change password',
-        pendingLabel: 'Changing…',
-        doneTitle: 'Password changed',
-        doneText: 'Sign in with your new password. Other devices were signed out.',
+        title: t.passwordLink.reset.title,
+        intro: t.passwordLink.reset.intro,
+        submitLabel: t.passwordLink.reset.submit,
+        pendingLabel: t.passwordLink.reset.pending,
+        doneTitle: t.passwordLink.reset.doneTitle,
+        doneText: t.passwordLink.reset.doneText,
         deadLinkHelp: (
           <>
-            Reset links work once and expire after 30 minutes.{' '}
+            {t.passwordLink.reset.deadLinkHelp}{' '}
             <Link to="/forgot-password" className="text-primary underline underline-offset-4">
-              Request a new link
+              {t.passwordLink.reset.requestNewLink}
             </Link>
           </>
         ),

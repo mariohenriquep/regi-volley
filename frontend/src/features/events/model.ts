@@ -1,6 +1,7 @@
 import type { components } from '@/api/schema.gen';
 import { isInstant } from '@/lib/dates';
 import { formatDateTime, formatTime, lisbonDay } from '@/lib/lisbon';
+import { t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -54,7 +55,7 @@ export function toEvent(
   if (!id || !isInstant(startsAt) || !isInstant(endsAt)) return null;
   const view: EventView = {
     id,
-    title: raw.title ?? 'Event',
+    title: raw.title ?? t.events.untitled,
     startsAt,
     endsAt,
     location: raw.location ?? '',
@@ -83,7 +84,7 @@ export function toEvents(raw: unknown): EventView[] {
 
 /** "Sat 14 Nov, 21:00 – 02:00 (next day)" in Lisbon time. */
 export function eventWhen({ startsAt, endsAt }: Pick<EventView, 'startsAt' | 'endsAt'>): string {
-  const nextDay = lisbonDay(endsAt) !== lisbonDay(startsAt) ? ' (next day)' : '';
+  const nextDay = lisbonDay(endsAt) !== lisbonDay(startsAt) ? t.events.nextDay : '';
   return `${formatDateTime(startsAt)} – ${formatTime(endsAt)}${nextDay}`;
 }
 

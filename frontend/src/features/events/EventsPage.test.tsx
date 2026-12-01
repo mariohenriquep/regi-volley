@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { activateLocale } from '@/i18n';
 import { apiError, refreshRejected } from '@/test/handlers';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -70,6 +71,25 @@ describe('the public list of events', () => {
       'href',
       'mailto:dinner@example.org',
     );
+  });
+
+  it('shows the list in Portuguese when that is the active language', async () => {
+    // Arrange
+    serveEvents([{ ...cup, endsAt: '2026-12-13T01:00:00Z' }]);
+    activateLocale('pt');
+
+    // Act
+    renderApp('/events');
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Eventos' })).toBeInTheDocument();
+    const card = await screen.findByRole('article', { name: 'Christmas cup' });
+    expect(card).toHaveTextContent('sábado 12 dez., 10:00 – 01:00 (dia seguinte)');
+    expect(card).toHaveTextContent('Organizado por Lisbon Spikers');
+    expect(
+      within(card).getByRole('link', { name: /^Inscrever-me em Christmas cup/ }),
+    ).toBeVisible();
+    expect(screen.getByText('As horas são de Lisboa.')).toBeInTheDocument();
   });
 
   it('marks a cancelled event and offers no sign-up', async () => {

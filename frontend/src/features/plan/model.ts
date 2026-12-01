@@ -1,5 +1,6 @@
 import type { components } from '@/api/schema.gen';
 import { isCalendarDay } from '@/lib/dates';
+import { t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -80,11 +81,9 @@ export function creditNote(
   const credits = covering.filter(isCredit);
   if (credits.length === 0) return null;
   if (credits.length < covering.length) {
-    return full
-      ? 'A credit may be used if you get a seat.'
-      : 'This may use 1 credit from your plan.';
+    return full ? t.sessions.creditMayIfSeat : t.sessions.creditMay;
   }
-  if (full) return 'A credit is used only if you get a seat.';
+  if (full) return t.sessions.creditOnlyIfSeat;
   const left = credits.reduce((sum, { remaining }) => sum + (remaining ?? 0), 0);
-  return `You'll use 1 credit (${String(left)} left).`;
+  return t.sessions.creditUse(left);
 }

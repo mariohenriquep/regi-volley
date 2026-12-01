@@ -15,6 +15,7 @@ import { adviceFor } from './bookingAdvice';
 import { cancellationAdvice } from './cancellation';
 import type { Session } from './model';
 import { type Cancelled, useCancelBooking } from './useSessionMutations';
+import { t } from '@/i18n';
 
 export interface CancelTarget {
   session: Session;
@@ -69,7 +70,7 @@ function CancelSheet({
   return (
     <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
       <AlertDialogHeader>
-        <AlertDialogTitle>Cancel your booking?</AlertDialogTitle>
+        <AlertDialogTitle>{t.sessions.cancelTitle}</AlertDialogTitle>
         <AlertDialogDescription>
           <span className="block font-medium text-foreground">{session.groupName}</span>
           <span className="block">
@@ -90,7 +91,7 @@ function CancelSheet({
       </div>
 
       <AlertDialogFooter>
-        <AlertDialogCancel className="h-11">Keep booking</AlertDialogCancel>
+        <AlertDialogCancel className="h-11">{t.sessions.keepBooking}</AlertDialogCancel>
         <AlertDialogAction
           variant="destructive"
           className="h-11"
@@ -108,7 +109,7 @@ function CancelSheet({
             );
           }}
         >
-          {cancel.isPending ? 'Cancelling…' : 'Cancel booking'}
+          {cancel.isPending ? t.sessions.cancelling : t.sessions.cancelBooking}
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialogContent>
