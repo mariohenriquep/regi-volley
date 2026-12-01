@@ -19,6 +19,7 @@ import {
   signedIn,
   venueEntry,
 } from '@/test/fixtures';
+import { activateLocale } from '@/i18n';
 import { apiError, recorder } from '@/test/handlers';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -152,6 +153,32 @@ describe('the training groups list', () => {
     expect(card).toHaveTextContent('Lisbon time');
     expect(asked[0]?.get('includeArchived')).not.toBe('true');
     expect(screen.queryByRole('article', { name: 'Old Friday' })).not.toBeInTheDocument();
+  });
+
+  it('shows the groups in Portuguese when that is the active language', async () => {
+    // Arrange
+    serveGroups();
+    activateLocale('pt');
+
+    // Act
+    renderApp('/admin/setup/groups');
+
+    // Assert
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Grupos de treino' }),
+    ).toBeInTheDocument();
+    const card = await screen.findByRole('article', { name: 'Tuesday evening' });
+    expect(card).toHaveTextContent('Ativo');
+    expect(card).toHaveTextContent('12 lugares');
+    const schedule = within(card).getByRole('list', { name: 'Horário semanal' });
+    expect(
+      within(schedule)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Terça-feira 20:30, 90 min', 'Quinta-feira 21:00, 60 min']);
+    expect(
+      within(card).getByRole('button', { name: 'Adicionar sessão a Tuesday evening' }),
+    ).toBeVisible();
   });
 
   it('shows archived groups on request, without edit or archive, and keeps the choice in the address', async () => {

@@ -1,6 +1,7 @@
 import { TextField } from '@/components/form/TextField';
 import { SESSION_MINUTES, type SessionTimeInput, TIME_CONTROLS } from './sessionTime';
 import { DateField } from '@/components/form/DateField';
+import { t } from '@/i18n';
 
 /** Date, start time (Lisbon) and length of one session, with the errors of the last attempt. */
 export function SessionTimeFields({
@@ -16,7 +17,7 @@ export function SessionTimeFields({
     <>
       <DateField
         id={TIME_CONTROLS.date}
-        label="Date"
+        label={t.reschedule.date}
         required
         value={value.date}
         error={errors?.[TIME_CONTROLS.date]}
@@ -26,8 +27,8 @@ export function SessionTimeFields({
       />
       <TextField
         id={TIME_CONTROLS.time}
-        label="Start time"
-        hint="Lisbon time."
+        label={t.reschedule.startTime}
+        hint={t.reschedule.lisbonTime}
         type="time"
         required
         value={value.time}
@@ -38,7 +39,7 @@ export function SessionTimeFields({
       />
       <TextField
         id={TIME_CONTROLS.minutes}
-        label="Length in minutes"
+        label={t.reschedule.minutes}
         type="number"
         inputMode="numeric"
         min={SESSION_MINUTES.min}

@@ -18,17 +18,18 @@ import {
   type Settings,
 } from './model';
 import { useSaveSettings, useSettings } from './useSettings';
+import { t } from '@/i18n';
 
-const LABELS: Record<string, string> = {
-  'settings-name': 'Name',
-  'settings-nif': 'NIF',
-  'settings-locality': 'Locality',
-  'settings-email': 'Contact email',
-  'settings-window': 'Bookings open (days before)',
-  'settings-cancellation': 'Free cancellation (hours before)',
-  'settings-noshow': 'No-show warning (per month)',
-  'settings-generation': 'Sessions created (weeks ahead)',
-};
+const labels = (): Record<string, string> => ({
+  'settings-name': t.settings.name,
+  'settings-nif': t.settings.nif,
+  'settings-locality': t.settings.locality,
+  'settings-email': t.settings.email,
+  'settings-window': t.settings.window,
+  'settings-cancellation': t.settings.cancellation,
+  'settings-noshow': t.settings.noShow,
+  'settings-generation': t.settings.generation,
+});
 // A 400 names the request property, a 422 the rule's label: both meet in one normalised key.
 const FIELD_MAP = {
   name: 'settings-name',
@@ -43,27 +44,11 @@ const FIELD_MAP = {
   sessiongenerationweeks: 'settings-generation',
 };
 
-const RULES: { name: RuleName; id: string; hint: string }[] = [
-  {
-    name: 'bookingWindowDays',
-    id: 'settings-window',
-    hint: 'Members can book a session from this many days before it starts.',
-  },
-  {
-    name: 'freeCancellationHours',
-    id: 'settings-cancellation',
-    hint: 'Cancelling later than this counts the credit as used. 0 means free until the start.',
-  },
-  {
-    name: 'noShowLimit',
-    id: 'settings-noshow',
-    hint: 'Reaching this many no-shows in a month warns the member and the administrators.',
-  },
-  {
-    name: 'sessionGenerationWeeks',
-    id: 'settings-generation',
-    hint: 'How far ahead the daily run creates the sessions of every group.',
-  },
+const rulesList = (): { name: RuleName; id: string; hint: string }[] => [
+  { name: 'bookingWindowDays', id: 'settings-window', hint: t.settings.windowHint },
+  { name: 'freeCancellationHours', id: 'settings-cancellation', hint: t.settings.cancellationHint },
+  { name: 'noShowLimit', id: 'settings-noshow', hint: t.settings.noShowHint },
+  { name: 'sessionGenerationWeeks', id: 'settings-generation', hint: t.settings.generationHint },
 ];
 
 /**
@@ -74,11 +59,9 @@ const RULES: { name: RuleName; id: string; hint: string }[] = [
 export function SettingsPage() {
   const settings = useSettings();
   return (
-    <SetupScreen title="Association settings" forbidden={isForbidden(settings.error)}>
-      <QueryState query={settings} loadingLabel="Loading the settings">
-        {(data) =>
-          data ? <SettingsForm settings={data} /> : <p>The settings could not be shown.</p>
-        }
+    <SetupScreen title={t.settings.title} forbidden={isForbidden(settings.error)}>
+      <QueryState query={settings} loadingLabel={t.settings.loading}>
+        {(data) => (data ? <SettingsForm settings={data} /> : <p>{t.settings.cannotShow}</p>)}
       </QueryState>
     </SetupScreen>
   );
@@ -103,11 +86,11 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing['settings-name'] = 'Enter the association name';
-    if (!locality.trim()) missing['settings-locality'] = 'Enter the locality';
-    if (!email.trim()) missing['settings-email'] = 'Enter the contact email';
+    if (!name.trim()) missing['settings-name'] = t.settings.enterName;
+    if (!locality.trim()) missing['settings-locality'] = t.settings.enterLocality;
+    if (!email.trim()) missing['settings-email'] = t.settings.enterEmail;
     const numbers = {} as Record<RuleName, number>;
-    for (const rule of RULES) {
+    for (const rule of rulesList()) {
       const { min, max } = RULE_LIMITS[rule.name];
       const value = wholeNumber(rules[rule.name], min, max);
       if (value === null) missing[rule.id] = wholeNumberHint(min, max);
@@ -129,7 +112,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       },
       {
         onSuccess: () => {
-          notice.announce({ text: 'The settings were saved. The new rules apply from now on.' });
+          notice.announce({ text: t.settings.saved });
         },
       },
     );
@@ -146,20 +129,20 @@ function SettingsForm({ settings }: { settings: Settings }) {
       }}
     >
       {notice.notice}
-      <ErrorSummary problems={problems} labels={LABELS} />
+      <ErrorSummary problems={problems} labels={labels()} />
 
       <section aria-labelledby="details-heading" className="grid gap-4">
         <h2 id="details-heading" className="text-lg font-semibold">
-          Details
+          {t.settings.details}
         </h2>
         <p className="text-sm text-muted-foreground">
-          Public address:{' '}
-          <span className="font-medium text-foreground">/a/{settings.shortName}</span> (it cannot
-          change).
+          {t.settings.publicAddress}{' '}
+          <span className="font-medium text-foreground">/a/{settings.shortName}</span>{' '}
+          {t.settings.cannotChange}
         </p>
         <TextField
           id="settings-name"
-          label="Name"
+          label={t.settings.name}
           maxLength={MAX_NAME}
           required
           value={name}
@@ -170,8 +153,8 @@ function SettingsForm({ settings }: { settings: Settings }) {
         />
         <TextField
           id="settings-nif"
-          label="NIF"
-          hint="Optional."
+          label={t.settings.nif}
+          hint={t.settings.optional}
           inputMode="numeric"
           maxLength={MAX_NIF}
           value={nif}
@@ -182,7 +165,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
         />
         <TextField
           id="settings-locality"
-          label="Locality"
+          label={t.settings.locality}
           maxLength={MAX_LOCALITY}
           required
           value={locality}
@@ -193,8 +176,8 @@ function SettingsForm({ settings }: { settings: Settings }) {
         />
         <TextField
           id="settings-email"
-          label="Contact email"
-          hint="Shown on the public page."
+          label={t.settings.email}
+          hint={t.settings.emailHint}
           type="email"
           autoComplete="off"
           maxLength={MAX_EMAIL}
@@ -209,18 +192,16 @@ function SettingsForm({ settings }: { settings: Settings }) {
 
       <section aria-labelledby="rules-heading" className="grid gap-4">
         <h2 id="rules-heading" className="text-lg font-semibold">
-          Booking rules
+          {t.settings.rules}
         </h2>
-        <p className="text-sm text-muted-foreground">
-          Changes apply from now on, also to the cancellation deadline of bookings already made.
-        </p>
-        {RULES.map((rule) => {
+        <p className="text-sm text-muted-foreground">{t.settings.rulesHint}</p>
+        {rulesList().map((rule) => {
           const { min, max } = RULE_LIMITS[rule.name];
           return (
             <TextField
               key={rule.name}
               id={rule.id}
-              label={LABELS[rule.id] ?? rule.name}
+              label={labels()[rule.id] ?? rule.name}
               hint={rule.hint}
               type="number"
               inputMode="numeric"
@@ -239,7 +220,7 @@ function SettingsForm({ settings }: { settings: Settings }) {
       </section>
 
       <Button type="submit" size="lg" className="h-11 w-fit" disabled={save.isPending}>
-        {save.isPending ? 'Saving…' : 'Save settings'}
+        {save.isPending ? t.settings.saving : t.settings.save}
       </Button>
     </form>
   );

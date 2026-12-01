@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import type { MemberRow } from './model';
 import type { ListState } from './listState';
 import { RoleBadges, StatusBadge } from './badges';
+import { t } from '@/i18n';
 
 /** One member of the list: the whole card opens the member (the name is the link). `search` is the list's query string, for the way back. */
 export function MemberCard({ member, search }: { member: MemberRow; search: string }) {
@@ -28,7 +29,9 @@ export function MemberCard({ member, search }: { member: MemberRow; search: stri
       </div>
       <div className="flex flex-wrap gap-1.5">
         <StatusBadge status={member.status} />
-        {member.accountActivated === false && <Badge variant="warning">Not activated</Badge>}
+        {member.accountActivated === false && (
+          <Badge variant="warning">{t.members.notActivated}</Badge>
+        )}
         <RoleBadges roles={member.roles} />
       </div>
     </article>

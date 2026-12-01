@@ -11,10 +11,11 @@ import { JoinRequestCard } from './JoinRequestCard';
 import { type JoinRequest, MAX_PENDING_LISTED } from './model';
 import { RejectDialog } from './RejectDialog';
 import { useApproveJoinRequest, useJoinRequests, useRejectJoinRequest } from './useJoinRequests';
+import { t } from '@/i18n';
 
 /** The requests waiting for a decision (US-06): approve (the member starts at the entry level) or reject. */
 export function JoinRequestsPage() {
-  usePageTitle('Join requests');
+  usePageTitle(t.joinRequests.title);
   const requests = useJoinRequests();
   const approve = useApproveJoinRequest();
   const reject = useRejectJoinRequest();
@@ -25,7 +26,7 @@ export function JoinRequestsPage() {
   if (isForbidden(requests.error)) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Join requests</h1>
+        <h1 className="text-2xl font-semibold">{t.joinRequests.title}</h1>
         <NotAdmin />
       </section>
     );
@@ -33,31 +34,29 @@ export function JoinRequestsPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Join requests</h1>
+      <h1 className="text-2xl font-semibold">{t.joinRequests.title}</h1>
       <Link
         to="/admin"
         className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
-        Back to Admin
+        {t.admin.back}
       </Link>
 
       {notice.notice}
 
-      <QueryState query={requests} loadingLabel="Loading join requests">
+      <QueryState query={requests} loadingLabel={t.joinRequests.loading}>
         {(pending) =>
           pending.length === 0 ? (
             <div className="grid gap-1 py-8 text-center">
-              <p className="font-medium">No requests are waiting</p>
-              <p className="text-sm text-muted-foreground">
-                New requests appear here when someone asks to join from your public page.
-              </p>
+              <p className="font-medium">{t.joinRequests.none}</p>
+              <p className="text-sm text-muted-foreground">{t.joinRequests.noneHint}</p>
             </div>
           ) : (
             <div className="grid gap-3">
               {pending.length >= MAX_PENDING_LISTED && (
                 <p className="text-sm text-muted-foreground">
-                  Showing the {MAX_PENDING_LISTED} oldest requests. Decide some to see the rest.
+                  {t.joinRequests.oldest(MAX_PENDING_LISTED)}
                 </p>
               )}
               {pending.map((request) => (
@@ -83,10 +82,10 @@ export function JoinRequestsPage() {
 
       <ConfirmDialog
         open={approving !== null}
-        title={`Approve ${approving?.name ?? ''}?`}
-        description="Approving creates the member at the entry level and emails them an activation link."
-        confirmLabel="Approve request"
-        pendingLabel="Approving…"
+        title={t.joinRequests.approveTitle(approving?.name ?? '')}
+        description={t.joinRequests.approveBody}
+        confirmLabel={t.joinRequests.approveConfirm}
+        pendingLabel={t.joinRequests.approving}
         pending={approve.isPending}
         error={approve.error}
         onConfirm={() => {
@@ -98,7 +97,7 @@ export function JoinRequestsPage() {
               notice.announce({
                 text: (
                   <>
-                    {name} is now a member. An activation link was emailed to them.
+                    {t.joinRequests.approved(name)}
                     {memberId && (
                       <>
                         {' '}
@@ -106,7 +105,7 @@ export function JoinRequestsPage() {
                           to={`/admin/members/${memberId}`}
                           className="text-primary underline underline-offset-4"
                         >
-                          Open member
+                          {t.joinRequests.openMember}
                         </Link>
                       </>
                     )}
@@ -135,7 +134,7 @@ export function JoinRequestsPage() {
               onSuccess: () => {
                 setRejecting(null);
                 notice.announce({
-                  text: `Request from ${name} rejected. They were told by email.`,
+                  text: t.joinRequests.rejected(name),
                 });
               },
             },

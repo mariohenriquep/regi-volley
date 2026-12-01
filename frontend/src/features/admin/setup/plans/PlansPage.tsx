@@ -10,6 +10,7 @@ import { SetupScreen } from '../SetupScreen';
 import { type Plan, priceText, termsText, typeLabel } from './model';
 import { PlanSheet } from './PlanSheet';
 import { usePlans } from './usePlans';
+import { t } from '@/i18n';
 
 type Editing = { plan: Plan | null };
 
@@ -23,7 +24,7 @@ export function PlansPage() {
   const [editing, setEditing] = useState<Editing | null>(null);
 
   return (
-    <SetupScreen title="Plans" forbidden={isForbidden(plans.error)}>
+    <SetupScreen title={t.plans.title} forbidden={isForbidden(plans.error)}>
       {notice.notice}
       <Button
         className="h-11 w-fit"
@@ -33,20 +34,18 @@ export function PlansPage() {
         }}
       >
         <PlusIcon aria-hidden="true" />
-        Add plan
+        {t.plans.add}
       </Button>
 
-      <QueryState query={plans} loadingLabel="Loading plans">
+      <QueryState query={plans} loadingLabel={t.plans.loading}>
         {(rows) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">No plans yet</p>
-              <p className="text-sm text-muted-foreground">
-                Members need a plan before they can book. Add one, then assign it to a member.
-              </p>
+              <p className="font-medium">{t.plans.none}</p>
+              <p className="text-sm text-muted-foreground">{t.plans.noneHint}</p>
             </div>
           ) : (
-            <ul aria-label="Plans" className="grid gap-3">
+            <ul aria-label={t.plans.list} className="grid gap-3">
               {rows.map((plan) => (
                 <li key={plan.id}>
                   <PlanCard
@@ -76,7 +75,7 @@ export function PlansPage() {
             onSaved={(name) => {
               const created = editing.plan === null;
               setEditing(null);
-              notice.announce({ text: `${name} was ${created ? 'added' : 'saved'}.` });
+              notice.announce({ text: created ? t.setup.added(name) : t.setup.saved(name) });
             }}
             onClose={() => {
               setEditing(null);
@@ -107,7 +106,7 @@ function PlanCard({ plan, onEdit }: { plan: Plan; onEdit: (button: HTMLElement) 
         {terms && <p className="text-sm">{terms}</p>}
         <p className="text-sm text-muted-foreground">
           {plan.allowedLevels.length === 0
-            ? 'All levels'
+            ? t.plans.allLevels
             : plan.allowedLevels.map((level) => level.name).join(', ')}
         </p>
       </div>
@@ -119,7 +118,7 @@ function PlanCard({ plan, onEdit }: { plan: Plan; onEdit: (button: HTMLElement) 
             onEdit(event.currentTarget);
           }}
         >
-          Edit <span className="sr-only">{plan.name}</span>
+          {t.setup.edit} <span className="sr-only">{plan.name}</span>
         </Button>
       </div>
     </article>

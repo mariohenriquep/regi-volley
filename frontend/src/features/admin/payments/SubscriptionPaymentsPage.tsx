@@ -24,11 +24,12 @@ import {
 } from './model';
 import { RecordPaymentSheet } from './RecordPaymentSheet';
 import { useLedger, useMarkOverdue, useReversePayment } from './usePayments';
+import { t } from '@/i18n';
 
 /** "Paid" / "€30.00 is still due": what the status means for the administrator, after a change. */
 function afterChange(paymentStatus: string, outstandingCents: number | undefined): string {
-  if (paymentStatus === 'PAID') return 'The subscription is now paid.';
-  return outstandingCents === undefined ? '' : `${formatCents(outstandingCents)} is still due.`;
+  if (paymentStatus === 'PAID') return t.ledger.nowPaid;
+  return outstandingCents === undefined ? '' : t.ledger.stillDue(formatCents(outstandingCents));
 }
 
 /**
@@ -41,8 +42,8 @@ export function SubscriptionPaymentsPage() {
   const state: unknown = useLocation().state;
   const context = readLedgerContext(state);
   const ledger = useLedger(subscriptionId);
-  const title = context.memberName ?? 'Subscription';
-  usePageTitle(`Payments of ${title}`);
+  const title = context.memberName ?? t.ledger.subscription;
+  usePageTitle(t.ledger.pageTitle(title));
 
   const back = (
     <Link
@@ -57,7 +58,7 @@ export function SubscriptionPaymentsPage() {
   if (isForbidden(ledger.error)) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Subscription</h1>
+        <h1 className="text-2xl font-semibold">{t.ledger.subscription}</h1>
         <NotAdmin />
       </section>
     );
@@ -65,9 +66,9 @@ export function SubscriptionPaymentsPage() {
   if (ledger.error instanceof ApiError && ledger.error.status === 404) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Subscription</h1>
+        <h1 className="text-2xl font-semibold">{t.ledger.subscription}</h1>
         {back}
-        <p className="py-8 text-center font-medium">This subscription was not found.</p>
+        <p className="py-8 text-center font-medium">{t.ledger.notFound}</p>
       </section>
     );
   }
@@ -79,13 +80,9 @@ export function SubscriptionPaymentsPage() {
         {context.planName && <p className="text-muted-foreground">{context.planName}</p>}
       </div>
       {back}
-      <QueryState query={ledger} loadingLabel="Loading the payments">
+      <QueryState query={ledger} loadingLabel={t.ledger.loading}>
         {(data) =>
-          data ? (
-            <LedgerBody ledger={data} context={context} />
-          ) : (
-            <p>This subscription could not be shown.</p>
-          )
+          data ? <LedgerBody ledger={data} context={context} /> : <p>{t.ledger.cannotShow}</p>
         }
       </QueryState>
     </section>
@@ -116,16 +113,16 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
       <section aria-labelledby="balance-heading" className="grid gap-2 surface p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="balance-heading" className="text-lg font-semibold">
-            Balance
+            {t.ledger.balance}
           </h2>
           <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">Price</dt>
+          <dt className="text-muted-foreground">{t.ledger.price}</dt>
           <dd>{formatCents(ledger.priceCents)}</dd>
-          <dt className="text-muted-foreground">Paid</dt>
+          <dt className="text-muted-foreground">{t.ledger.paid}</dt>
           <dd>{formatCents(ledger.paidCents)}</dd>
-          <dt className="text-muted-foreground">Still due</dt>
+          <dt className="text-muted-foreground">{t.ledger.due}</dt>
           <dd className="font-semibold">{formatCents(ledger.outstandingCents)}</dd>
         </dl>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -137,7 +134,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
               }}
             >
               <PlusIcon aria-hidden="true" />
-              Record payment
+              {t.ledger.record}
             </Button>
           )}
           {ledger.paymentStatus === 'PENDING' && (
@@ -148,7 +145,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
                 open({ kind: 'overdue' }, event.currentTarget);
               }}
             >
-              Mark as overdue
+              {t.ledger.markOverdue}
             </Button>
           )}
         </div>
@@ -174,7 +171,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
             onSaved={({ amountCents, paymentStatus, outstandingCents }) => {
               close();
               notice.announce({
-                text: `${formatCents(amountCents)} was recorded. ${afterChange(paymentStatus, outstandingCents)}`.trim(),
+                text: `${t.ledger.recorded(formatCents(amountCents))} ${afterChange(paymentStatus, outstandingCents)}`.trim(),
               });
             }}
             onClose={close}
@@ -185,14 +182,14 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
 
       <ConfirmDialog
         open={asking?.kind === 'reverse'}
-        title="Reverse this payment?"
+        title={t.ledger.reverseTitle}
         description={
           asking?.kind === 'reverse'
-            ? `A reversal of ${formatCents(asking.line.amountCents)} is added and counted against the paid total. The payment stays in the history and cannot be reversed again.`
+            ? t.ledger.reverseBody(formatCents(asking.line.amountCents))
             : ''
         }
-        confirmLabel="Reverse payment"
-        pendingLabel="Reversing…"
+        confirmLabel={t.ledger.reverseConfirm}
+        pendingLabel={t.ledger.reversing}
         destructive
         pending={reverse.isPending}
         error={reverse.error}
@@ -204,7 +201,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
               close();
               notice.announce({
                 tone: 'warning',
-                text: `${formatCents(amountCents)} was reversed. ${afterChange(answer.paymentStatus, answer.outstandingCents)}`.trim(),
+                text: `${t.ledger.reversed(formatCents(amountCents))} ${afterChange(answer.paymentStatus, answer.outstandingCents)}`.trim(),
               });
             },
           });
@@ -215,10 +212,10 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
 
       <ConfirmDialog
         open={asking?.kind === 'overdue'}
-        title="Mark as overdue?"
-        description={`${context.memberName ?? 'The member'} will not be able to book until this subscription is paid in full.`}
-        confirmLabel="Mark as overdue"
-        pendingLabel="Marking…"
+        title={t.ledger.overdueTitle}
+        description={t.ledger.overdueBody(context.memberName)}
+        confirmLabel={t.ledger.markOverdue}
+        pendingLabel={t.ledger.marking}
         destructive
         pending={overdue.isPending}
         error={overdue.error}
@@ -226,7 +223,7 @@ function LedgerBody({ ledger, context }: { ledger: SubscriptionLedger; context: 
           overdue.mutate(ledger.subscriptionId, {
             onSuccess: () => {
               close();
-              notice.announce({ tone: 'warning', text: 'The subscription is now overdue.' });
+              notice.announce({ tone: 'warning', text: t.ledger.nowOverdue });
             },
           });
         }}
@@ -247,12 +244,12 @@ function PaymentsList({
   return (
     <section aria-labelledby="payments-heading" className="grid gap-3">
       <h2 id="payments-heading" className="text-lg font-semibold">
-        Payments
+        {t.ledger.payments}
       </h2>
       {ledger.payments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No payments recorded yet.</p>
+        <p className="text-sm text-muted-foreground">{t.ledger.none}</p>
       ) : (
-        <ul aria-label="Payments" className="grid gap-2">
+        <ul aria-label={t.ledger.payments} className="grid gap-2">
           {ledger.payments.map((line) => (
             <li key={line.id}>
               <PaymentRow line={line} all={ledger.payments} onReverse={onReverse} />
@@ -278,15 +275,15 @@ function PaymentRow({
   const amount = `${reversal ? '−' : ''}${formatCents(line.amountCents)}`;
   return (
     <article
-      aria-label={`${reversal ? 'Reversal' : 'Payment'} of ${formatCents(line.amountCents)}`}
+      aria-label={t.ledger.lineLabel(reversal, formatCents(line.amountCents))}
       className="grid gap-1 surface p-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={reversal ? 'font-semibold text-destructive' : 'font-semibold'}>
           {amount}
         </span>
-        {reversal && <Badge variant="outline">Reversal</Badge>}
-        {reversed && <Badge variant="outline">Reversed</Badge>}
+        {reversal && <Badge variant="outline">{t.ledger.reversal}</Badge>}
+        {reversed && <Badge variant="outline">{t.ledger.wasReversed}</Badge>}
       </div>
       <p className="text-sm">
         {[line.paidOn ? formatDay(line.paidOn) : null, reversal ? null : methodLabel(line.method)]
@@ -295,8 +292,10 @@ function PaymentRow({
       </p>
       {(line.recordedByName || line.recordedAt) && (
         <p className="text-sm text-muted-foreground">
-          Recorded{line.recordedByName ? ` by ${line.recordedByName}` : ''}
-          {line.recordedAt ? ` on ${formatDateTime(line.recordedAt)}` : ''}
+          {t.ledger.recordedBy(
+            line.recordedByName,
+            line.recordedAt ? formatDateTime(line.recordedAt) : undefined,
+          )}
         </p>
       )}
       {isReversible(line, all) && (
@@ -308,7 +307,8 @@ function PaymentRow({
               onReverse(line, event.currentTarget);
             }}
           >
-            Reverse <span className="sr-only">the payment of {formatCents(line.amountCents)}</span>
+            {t.ledger.reverse}{' '}
+            <span className="sr-only">{t.ledger.reverseWhich(formatCents(line.amountCents))}</span>
           </Button>
         </div>
       )}

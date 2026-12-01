@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { CoachingSession } from './model';
+import { t } from '@/i18n';
 
 const action = 'h-11 px-4 text-sm';
 
@@ -29,7 +30,7 @@ export function SessionActions({
       {roster && (
         <Button asChild variant={canMarkAttendance ? 'default' : 'outline'} className={action}>
           <Link to={`/coaching/sessions/${session.id}`}>
-            {canMarkAttendance ? 'Mark attendance' : 'Roster'}
+            {canMarkAttendance ? t.coaching.markAttendance : t.coaching.roster}
             <span className="sr-only"> {label}</span>
           </Link>
         </Button>
@@ -42,7 +43,8 @@ export function SessionActions({
             onChangeSeats(session, event.currentTarget);
           }}
         >
-          Change seats<span className="sr-only"> {label}</span>
+          {t.coaching.changeSeats}
+          <span className="sr-only"> {label}</span>
         </Button>
       )}
       {canReschedule && (
@@ -53,7 +55,8 @@ export function SessionActions({
             onReschedule(session, event.currentTarget);
           }}
         >
-          Change time<span className="sr-only"> {label}</span>
+          {t.coaching.changeTime}
+          <span className="sr-only"> {label}</span>
         </Button>
       )}
       {canCancel && (
@@ -64,7 +67,8 @@ export function SessionActions({
             onCancel(session, event.currentTarget);
           }}
         >
-          Cancel session<span className="sr-only"> {label}</span>
+          {t.coaching.cancelSession}
+          <span className="sr-only"> {label}</span>
         </Button>
       )}
     </div>

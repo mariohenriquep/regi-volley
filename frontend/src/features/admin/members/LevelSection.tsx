@@ -8,6 +8,7 @@ import type { AdminNotice } from '../useAdminNotice';
 import type { LevelChange, LevelOption, MemberDetail } from './model';
 import { useChangeLevel } from './useMemberMutations';
 import { useLevels } from './useMembers';
+import { t } from '@/i18n';
 
 /**
  * The member's level (US-07, RN-20): the current one, a change to another level of the association, and who changed it
@@ -18,14 +19,14 @@ export function LevelSection({ member, notice }: { member: MemberDetail; notice:
   return (
     <section aria-labelledby="level-heading" className="grid gap-3">
       <h2 id="level-heading" className="text-lg font-semibold">
-        Level
+        {t.memberLevel.title}
       </h2>
       <p>
-        <span className="text-muted-foreground">Now: </span>
-        <span className="font-medium">{member.levelName ?? 'Unknown'}</span>
+        <span className="text-muted-foreground">{t.memberLevel.now}</span>
+        <span className="font-medium">{member.levelName ?? t.memberLevel.unknown}</span>
       </p>
       {!member.anonymised && (
-        <QueryState query={levels} loadingLabel="Loading levels">
+        <QueryState query={levels} loadingLabel={t.memberLevel.loading}>
           {(options) => <ChangeLevelForm member={member} options={options} notice={notice} />}
         </QueryState>
       )}
@@ -58,16 +59,17 @@ function ChangeLevelForm({
         if (unchanged) return;
         change.mutate(selected, {
           onSuccess: () => {
-            const name = options.find((option) => option.id === selected)?.name ?? 'the new level';
-            notice.announce({ text: `${member.name} is now ${name}.` });
+            const name =
+              options.find((option) => option.id === selected)?.name ?? t.memberLevel.theNewLevel;
+            notice.announce({ text: t.memberLevel.changed(member.name, name) });
           },
         });
       }}
     >
       <SelectField
         id="new-level"
-        label="New level"
-        hint="The new level applies to bookings made from now on."
+        label={t.memberLevel.newLevel}
+        hint={t.memberLevel.hint}
         value={selected}
         onChange={(event) => {
           setChoice(event.target.value);
@@ -76,13 +78,13 @@ function ChangeLevelForm({
       >
         {options.map(({ id, name, isEntry }) => (
           <option key={id} value={id}>
-            {isEntry ? `${name} (entry level)` : name}
+            {isEntry ? t.memberLevel.entry(name) : name}
           </option>
         ))}
       </SelectField>
       {change.error && <ErrorAlert error={change.error} />}
       <Button type="submit" className="h-11" disabled={unchanged || change.isPending}>
-        {change.isPending ? 'Saving…' : 'Change level'}
+        {change.isPending ? t.memberLevel.saving : t.memberLevel.change}
       </Button>
     </form>
   );
@@ -92,12 +94,14 @@ function LevelHistory({ changes }: { changes: LevelChange[] }) {
   if (changes.length === 0) return null;
   return (
     <div className="grid gap-2">
-      <h3 className="text-sm font-medium">Level history</h3>
-      <ul aria-label="Level history" className="grid gap-2 text-sm">
+      <h3 className="text-sm font-medium">{t.memberLevel.history}</h3>
+      <ul aria-label={t.memberLevel.history} className="grid gap-2 text-sm">
         {changes.map((change) => (
           <li key={`${change.changedAt}-${change.to ?? ''}`} className="grid gap-0.5">
             <span className="font-medium">
-              {change.from ? `${change.from} → ${change.to ?? ''}` : `Set to ${change.to ?? ''}`}
+              {change.from
+                ? `${change.from} → ${change.to ?? ''}`
+                : t.memberLevel.setTo(change.to ?? '')}
             </span>
             <span className="text-muted-foreground">
               {change.by ? `${change.by} · ` : ''}

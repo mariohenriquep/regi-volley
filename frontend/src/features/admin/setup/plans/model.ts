@@ -1,19 +1,20 @@
 import type { components } from '@/api/schema.gen';
 import { formatCents } from '@/lib/money';
+import { labelOf, t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
-/** The plan types, in the order the form offers them (`PlanRequest.type`), with the words the screens use. */
+/** The plan types, in the order the form offers them (`PlanRequest.type`); their words are in `t.plans.types`. */
 export const PLAN_TYPES = [
-  { type: 'MONTHLY_UNLIMITED', label: 'Monthly, unlimited sessions' },
-  { type: 'MONTHLY_N_PER_WEEK', label: 'Monthly, N sessions per week' },
-  { type: 'PACK', label: 'Pack of sessions' },
-  { type: 'SINGLE_SESSION', label: 'Single session' },
+  'MONTHLY_UNLIMITED',
+  'MONTHLY_N_PER_WEEK',
+  'PACK',
+  'SINGLE_SESSION',
 ] as const;
-export type PlanType = (typeof PLAN_TYPES)[number]['type'];
+export type PlanType = (typeof PLAN_TYPES)[number];
 
 export function isPlanType(value: string | undefined): value is PlanType {
-  return PLAN_TYPES.some(({ type }) => type === value);
+  return PLAN_TYPES.some((type) => type === value);
 }
 
 /** The API's limits for a plan (`PlanRequest`). */
@@ -36,7 +37,7 @@ export interface Plan {
 }
 
 export function typeLabel(type: string): string {
-  return PLAN_TYPES.find((known) => known.type === type)?.label ?? type;
+  return labelOf(t.plans.types, type) ?? type;
 }
 
 export function toPlan(raw: Schemas['PlanEntryResponse']): Plan | null {
@@ -66,24 +67,18 @@ export function toPlans(raw: unknown): Plan[] {
   );
 }
 
-const count = (n: number, one: string, many: string) => `${String(n)} ${n === 1 ? one : many}`;
-
 /** What the plan gives, in words: "10 credits, valid for 90 days". A type this version does not know gets no terms. */
 export function termsText(plan: Plan): string | null {
-  const days = plan.validityDays === undefined ? null : count(plan.validityDays, 'day', 'days');
+  const days = plan.validityDays ?? null;
   switch (plan.type) {
     case 'MONTHLY_UNLIMITED':
-      return 'Unlimited sessions for one month';
+      return t.plans.unlimited;
     case 'MONTHLY_N_PER_WEEK':
-      return plan.sessionsPerWeek === undefined
-        ? null
-        : `${count(plan.sessionsPerWeek, 'session', 'sessions')} per week for one month`;
+      return plan.sessionsPerWeek === undefined ? null : t.plans.perWeek(plan.sessionsPerWeek);
     case 'PACK':
-      return plan.credits === undefined || days === null
-        ? null
-        : `${count(plan.credits, 'credit', 'credits')}, valid for ${days}`;
+      return plan.credits === undefined || days === null ? null : t.plans.pack(plan.credits, days);
     case 'SINGLE_SESSION':
-      return days === null ? null : `1 session, valid for ${days}`;
+      return days === null ? null : t.plans.single(days);
     default:
       return null;
   }

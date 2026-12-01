@@ -2,6 +2,11 @@ import type { Widen } from './widen';
 import { accountEn } from './sections/account';
 import { publicEn } from './sections/public';
 import { memberEn } from './sections/member';
+import { coachingEn } from './sections/coaching';
+import { adminEn } from './sections/admin';
+import { membersEn } from './sections/members';
+import { paymentsEn } from './sections/payments';
+import { setupEn } from './sections/setup';
 
 /**
  * The English texts: the source catalogue. Plain strings, or functions where a text carries a value (counts take care
@@ -80,10 +85,17 @@ export const en = {
   ...memberEn,
   ...accountEn,
   ...publicEn,
+  ...coachingEn,
+  ...adminEn,
+  ...membersEn,
+  ...paymentsEn,
+  ...setupEn,
   form: {
     checkTheFollowing: 'Please check the following:',
     datePlaceholder: 'dd/mm/yyyy',
     dateHint: 'Day/month/year, for example 25/12/2026.',
+    wholeNumber: (min: number, max: number) =>
+      `Enter a whole number from ${String(min)} to ${String(max)}.`,
   },
 };
 

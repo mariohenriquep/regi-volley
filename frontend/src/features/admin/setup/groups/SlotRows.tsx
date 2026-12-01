@@ -2,8 +2,9 @@ import { PlusIcon, Trash2Icon } from 'lucide-react';
 import { SelectField } from '@/components/form/SelectField';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
-import { DAYS, MAX_SLOTS, SLOT_MINUTES } from './model';
+import { DAYS, dayLabel, MAX_SLOTS, SLOT_MINUTES } from './model';
 import { type SlotRow, slotControl } from './slotRow';
+import { t } from '@/i18n';
 
 /**
  * The weekly slots of a group: day, start time (Lisbon) and length, one fieldset per slot. Rows are added and removed with
@@ -38,32 +39,32 @@ export function SlotRows({
       aria-invalid={scheduleError ? true : undefined}
       className="grid gap-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
-      <legend className="mb-2 text-sm font-medium">Weekly schedule</legend>
+      <legend className="mb-2 text-sm font-medium">{t.groups.scheduleList}</legend>
       <p id={hintId} className="text-sm text-muted-foreground">
-        Times are Lisbon time. The slots of one group cannot overlap.
+        {t.groups.slotsHint}
       </p>
       {rows.map((row, index) => (
         <fieldset key={row.key} className="grid gap-3 rounded-lg border p-3">
-          <legend className="px-1 text-sm font-medium">{`Slot ${String(index + 1)}`}</legend>
+          <legend className="px-1 text-sm font-medium">{t.groups.slotN(index + 1)}</legend>
           <SelectField
             id={slotControl(row, 'day')}
-            label="Day"
+            label={t.groups.day}
             value={row.day}
             error={errors[slotControl(row, 'day')]}
             onChange={(event) => {
               onChange(row.key, { day: event.target.value });
             }}
           >
-            {DAYS.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
+            {DAYS.map((day) => (
+              <option key={day} value={day}>
+                {dayLabel(day)}
               </option>
             ))}
           </SelectField>
           <div className="grid grid-cols-2 gap-3">
             <TextField
               id={slotControl(row, 'time')}
-              label="Start time (Lisbon)"
+              label={t.groups.startLisbon}
               type="time"
               required
               value={row.time}
@@ -74,7 +75,7 @@ export function SlotRows({
             />
             <TextField
               id={slotControl(row, 'minutes')}
-              label="Length (minutes)"
+              label={t.groups.lengthMinutes}
               type="number"
               inputMode="numeric"
               min={SLOT_MINUTES.min}
@@ -97,8 +98,8 @@ export function SlotRows({
             }}
           >
             <Trash2Icon aria-hidden="true" />
-            <span aria-hidden="true">Remove</span>
-            <span className="sr-only">{`Remove slot ${String(index + 1)}`}</span>
+            <span aria-hidden="true">{t.groups.remove}</span>
+            <span className="sr-only">{t.groups.removeSlot(index + 1)}</span>
           </Button>
         </fieldset>
       ))}
@@ -115,7 +116,7 @@ export function SlotRows({
         onClick={onAdd}
       >
         <PlusIcon aria-hidden="true" />
-        Add slot
+        {t.groups.addSlot}
       </Button>
     </fieldset>
   );

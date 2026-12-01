@@ -5,16 +5,17 @@ import {
   readSessionTime,
   type SessionTimeInput,
   TIME_FIELD_MAP,
-  TIME_LABELS,
+  timeLabels,
 } from '@/features/coaching/sessionTime';
 import { FormSheet } from '../FormSheet';
 import { wholeNumber, wholeNumberHint } from '../numbers';
 import { useFormProblems } from '../useFormProblems';
 import { type Group, SEATS } from './model';
 import { useAddExtraSession } from './useGroupMutations';
+import { t } from '@/i18n';
 
 const SEATS_CONTROL = 'session-seats';
-const LABELS = { ...TIME_LABELS, [SEATS_CONTROL]: 'Seats' };
+const labels = () => ({ ...timeLabels(), [SEATS_CONTROL]: t.groups.seats });
 const FIELD_MAP = { ...TIME_FIELD_MAP, capacity: SEATS_CONTROL };
 
 /**
@@ -62,13 +63,13 @@ export function ExtraSessionSheet({
 
   return (
     <FormSheet
-      title={`Add a session to ${group.name}`}
-      description="One session outside the weekly schedule. Members can book it straight away."
-      submitLabel="Add session"
-      pendingLabel="Adding…"
+      title={t.groups.extraTitle(group.name)}
+      description={t.groups.extraBody}
+      submitLabel={t.groups.addSession}
+      pendingLabel={t.setup.adding}
       pending={add.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
@@ -82,8 +83,8 @@ export function ExtraSessionSheet({
       />
       <TextField
         id={SEATS_CONTROL}
-        label="Seats"
-        hint={`Leave empty to use the group's ${String(group.capacity)} seats.`}
+        label={t.groups.seats}
+        hint={t.groups.extraSeatsHint(group.capacity)}
         type="number"
         inputMode="numeric"
         min={SEATS.min}

@@ -1,5 +1,6 @@
 import type { components } from '@/api/schema.gen';
 import type { MemberListing } from '../../members/model';
+import { labelOf, t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -10,18 +11,20 @@ export const SLOT_MINUTES = { min: 1, max: 240 } as const;
 export const MAX_SLOTS = 14;
 
 export const DAYS = [
-  { value: 'MONDAY', label: 'Monday' },
-  { value: 'TUESDAY', label: 'Tuesday' },
-  { value: 'WEDNESDAY', label: 'Wednesday' },
-  { value: 'THURSDAY', label: 'Thursday' },
-  { value: 'FRIDAY', label: 'Friday' },
-  { value: 'SATURDAY', label: 'Saturday' },
-  { value: 'SUNDAY', label: 'Sunday' },
+  'MONDAY',
+  'TUESDAY',
+  'WEDNESDAY',
+  'THURSDAY',
+  'FRIDAY',
+  'SATURDAY',
+  'SUNDAY',
 ] as const;
-export type Day = (typeof DAYS)[number]['value'];
+export type Day = (typeof DAYS)[number];
 
-export const isDay = (value: string | undefined): value is Day =>
-  DAYS.some((day) => day.value === value);
+export const isDay = (value: string | undefined): value is Day => DAYS.some((day) => day === value);
+
+/** The day's name in the app's language; a word this version does not know is shown as the API wrote it. */
+export const dayLabel = (day: string) => labelOf(t.schedule.days, day) ?? day;
 
 export interface Named {
   id: string;
@@ -92,8 +95,7 @@ export function toGroups(raw: unknown): Group[] {
 
 /** "Tuesday 20:30, 90 min". */
 export function slotText(slot: Slot): string {
-  const day = DAYS.find(({ value }) => value === slot.dayOfWeek)?.label ?? slot.dayOfWeek;
-  return `${day} ${slot.startTime}, ${String(slot.durationMinutes)} min`;
+  return t.groups.slot(dayLabel(slot.dayOfWeek), slot.startTime, slot.durationMinutes);
 }
 
 /** The members who can coach: active and holding COACH. `incomplete` when the list was cut short, so one may be missing. */

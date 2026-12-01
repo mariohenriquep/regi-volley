@@ -20,7 +20,6 @@ import { t } from '@/i18n';
 
 /** The API's limit for a cancellation reason. */
 const MAX_REASON = 500;
-const REASON_REQUIRED = 'Enter the reason the members will be told.';
 
 /**
  * Cancels a whole session (US-11). The reason is required and is what the members are told; the warning uses the counts
@@ -77,7 +76,7 @@ function CancelSheet({
   const apiError = cancel.error instanceof ApiError ? cancel.error : null;
   const apiNamesReason = apiError?.fields.some((name) => name.toLowerCase().includes('reason'));
   const fieldError = missing
-    ? REASON_REQUIRED
+    ? t.cancelSession.reasonRequired
     : apiNamesReason
       ? apiError?.status === 422
         ? apiError.message
@@ -111,7 +110,7 @@ function CancelSheet({
     <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
       <form noValidate method="post" onSubmit={submit} className="grid gap-4">
         <DialogHeader>
-          <DialogTitle>Cancel this session?</DialogTitle>
+          <DialogTitle>{t.cancelSession.title}</DialogTitle>
           <DialogDescription>
             <span className="block font-medium text-foreground">{session.groupName}</span>
             <span className="block">
@@ -126,7 +125,7 @@ function CancelSheet({
         </p>
 
         <div className="grid gap-2">
-          <Label htmlFor="cancel-reason">Reason</Label>
+          <Label htmlFor="cancel-reason">{t.cancelSession.reason}</Label>
           <Textarea
             id="cancel-reason"
             ref={field}
@@ -150,7 +149,7 @@ function CancelSheet({
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" className="h-11" onClick={onClose}>
-            Keep session
+            {t.cancelSession.keep}
           </Button>
           <Button
             type="submit"
@@ -159,7 +158,7 @@ function CancelSheet({
             className="h-11"
             disabled={cancel.isPending}
           >
-            {cancel.isPending ? 'Cancelling…' : 'Cancel session'}
+            {cancel.isPending ? t.cancelSession.cancelling : t.cancelSession.cancel}
           </Button>
         </DialogFooter>
       </form>

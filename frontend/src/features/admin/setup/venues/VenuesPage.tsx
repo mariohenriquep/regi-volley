@@ -3,7 +3,6 @@ import { useId, useState } from 'react';
 import { QueryState } from '@/components/QueryState';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { plural } from '@/features/coaching/model';
 import { ConfirmDialog } from '../../ConfirmDialog';
 import { isForbidden } from '../../forbidden';
 import { useAdminNotice } from '../../useAdminNotice';
@@ -12,6 +11,7 @@ import type { Venue } from './model';
 import { useDeleteVenue } from './useVenueMutations';
 import { useVenues } from './useVenues';
 import { VenueSheet } from './VenueSheet';
+import { t } from '@/i18n';
 
 type Editing = { venue: Venue | null };
 
@@ -28,7 +28,7 @@ export function VenuesPage() {
   const remove = useDeleteVenue();
 
   return (
-    <SetupScreen title="Venues" forbidden={isForbidden(venues.error)}>
+    <SetupScreen title={t.venues.title} forbidden={isForbidden(venues.error)}>
       {notice.notice}
       <Button
         className="h-11 w-fit"
@@ -38,20 +38,18 @@ export function VenuesPage() {
         }}
       >
         <PlusIcon aria-hidden="true" />
-        Add venue
+        {t.venues.add}
       </Button>
 
-      <QueryState query={venues} loadingLabel="Loading venues">
+      <QueryState query={venues} loadingLabel={t.venues.loading}>
         {(rows) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">No venues yet</p>
-              <p className="text-sm text-muted-foreground">
-                Add the venue where your groups play, then create a training group there.
-              </p>
+              <p className="font-medium">{t.venues.none}</p>
+              <p className="text-sm text-muted-foreground">{t.venues.noneHint}</p>
             </div>
           ) : (
-            <ul aria-label="Venues" className="grid gap-3">
+            <ul aria-label={t.venues.list} className="grid gap-3">
               {rows.map((venue) => (
                 <li key={venue.id}>
                   <VenueCard
@@ -86,7 +84,7 @@ export function VenuesPage() {
             onSaved={(name) => {
               const created = editing.venue === null;
               setEditing(null);
-              notice.announce({ text: `${name} was ${created ? 'added' : 'saved'}.` });
+              notice.announce({ text: created ? t.setup.added(name) : t.setup.saved(name) });
             }}
             onClose={() => {
               setEditing(null);
@@ -98,10 +96,10 @@ export function VenuesPage() {
 
       <ConfirmDialog
         open={deleting !== null}
-        title={`Delete ${deleting?.name ?? 'the venue'}?`}
-        description="The venue is removed from the association. Groups that used it in the past keep their history."
-        confirmLabel="Delete venue"
-        pendingLabel="Deleting…"
+        title={t.venues.deleteTitle(deleting?.name)}
+        description={t.venues.deleteBody}
+        confirmLabel={t.venues.deleteConfirm}
+        pendingLabel={t.venues.deleting}
         destructive
         pending={remove.isPending}
         error={remove.error}
@@ -110,7 +108,7 @@ export function VenuesPage() {
           remove.mutate(deleting.id, {
             onSuccess: () => {
               setDeleting(null);
-              notice.announce({ text: `${deleting.name} was deleted.` });
+              notice.announce({ text: t.venues.deleted(deleting.name) });
             },
           });
         }}
@@ -142,7 +140,7 @@ function VenueCard({
           {venue.name}
         </h2>
         <p className="text-sm">{venue.address}</p>
-        <p className="text-sm text-muted-foreground">{plural(venue.courts, 'court', 'courts')}</p>
+        <p className="text-sm text-muted-foreground">{t.venues.courts(venue.courts)}</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button
@@ -152,7 +150,7 @@ function VenueCard({
             onEdit(event.currentTarget);
           }}
         >
-          Edit <span className="sr-only">{venue.name}</span>
+          {t.setup.edit} <span className="sr-only">{venue.name}</span>
         </Button>
         <Button
           variant="outline"
@@ -163,12 +161,12 @@ function VenueCard({
             onDelete(event.currentTarget);
           }}
         >
-          Delete <span className="sr-only">{venue.name}</span>
+          {t.venues.delete} <span className="sr-only">{venue.name}</span>
         </Button>
       </div>
       {venue.inUse && (
         <p id={reasonId} className="text-sm text-muted-foreground">
-          An active training group uses this venue. Archive the group to be able to delete it.
+          {t.venues.inUse}
         </p>
       )}
     </article>

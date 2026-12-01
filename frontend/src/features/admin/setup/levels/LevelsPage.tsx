@@ -16,6 +16,7 @@ import { useFormProblems } from '../useFormProblems';
 import { MAX_LEVEL_NAME } from './limits';
 import { RenameLevelSheet } from './RenameLevelSheet';
 import { useAddLevel, useChangeEntryLevel, useReorderLevels } from './useLevelMutations';
+import { t } from '@/i18n';
 
 type Direction = 'up' | 'down';
 
@@ -32,13 +33,10 @@ export function LevelsPage() {
   const [renaming, setRenaming] = useState<LevelOption | null>(null);
 
   return (
-    <SetupScreen title="Levels" forbidden={isForbidden(levels.error)}>
-      <p className="text-sm text-muted-foreground">
-        List the levels from the lowest to the highest. Members can book sessions of groups that
-        accept their own level or a lower one. New members start at the entry level.
-      </p>
+    <SetupScreen title={t.levels.title} forbidden={isForbidden(levels.error)}>
+      <p className="text-sm text-muted-foreground">{t.levels.intro}</p>
       {notice.notice}
-      <QueryState query={levels} loadingLabel="Loading levels">
+      <QueryState query={levels} loadingLabel={t.levels.loading}>
         {(options) => <LevelList options={options} notice={notice} onRename={setRenaming} />}
       </QueryState>
       <AddLevelForm notice={notice} />
@@ -55,7 +53,7 @@ export function LevelsPage() {
             level={renaming}
             onRenamed={(from, to) => {
               setRenaming(null);
-              notice.announce({ text: `${from} is now called ${to}.` });
+              notice.announce({ text: t.levels.renamed(from, to) });
             }}
             onClose={() => {
               setRenaming(null);
@@ -109,7 +107,7 @@ function LevelList({
         setMoved({
           id: level.id,
           direction,
-          text: `${level.name} moved ${direction}: now ${String(to + 1)} of ${String(ids.length)}.`,
+          text: t.levels.moved(level.name, direction === 'up', to + 1, ids.length),
         });
       },
     });
@@ -117,7 +115,7 @@ function LevelList({
 
   return (
     <div className="grid gap-3">
-      <ol aria-label="Levels" className="grid gap-3">
+      <ol aria-label={t.levels.list} className="grid gap-3">
         {options.map((level, index) => (
           <li key={level.id} className="grid gap-3 surface p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -127,7 +125,7 @@ function LevelList({
               <span data-level-name className="text-base font-semibold">
                 {level.name}
               </span>
-              {level.isEntry && <Badge variant="success">Entry level</Badge>}
+              {level.isEntry && <Badge variant="success">{t.levels.entry}</Badge>}
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
@@ -135,7 +133,7 @@ function LevelList({
                 variant="outline"
                 size="icon-lg"
                 className="size-11"
-                aria-label={`Move ${level.name} up`}
+                aria-label={t.levels.moveUp(level.name)}
                 disabled={index === 0 || busy}
                 onClick={() => {
                   move(index, 'up');
@@ -148,7 +146,7 @@ function LevelList({
                 variant="outline"
                 size="icon-lg"
                 className="size-11"
-                aria-label={`Move ${level.name} down`}
+                aria-label={t.levels.moveDown(level.name)}
                 disabled={index === options.length - 1 || busy}
                 onClick={() => {
                   move(index, 'down');
@@ -164,7 +162,7 @@ function LevelList({
                   onRename(level);
                 }}
               >
-                Rename <span className="sr-only">{level.name}</span>
+                {t.levels.rename} <span className="sr-only">{level.name}</span>
               </Button>
               {!level.isEntry && (
                 <Button
@@ -176,13 +174,14 @@ function LevelList({
                     entry.mutate(level.id, {
                       onSuccess: () => {
                         notice.announce({
-                          text: `${level.name} is now the entry level. New members start there.`,
+                          text: t.levels.nowEntry(level.name),
                         });
                       },
                     });
                   }}
                 >
-                  Make entry level <span className="sr-only">for {level.name}</span>
+                  {t.levels.makeEntry}{' '}
+                  <span className="sr-only">{t.levels.makeEntryFor(level.name)}</span>
                 </Button>
               )}
             </div>
@@ -198,7 +197,8 @@ function LevelList({
   );
 }
 
-const ADD_LABELS = { 'new-level': 'New level name' };
+/** Read when rendering, so the error summary follows the active language. */
+const addLabels = () => ({ 'new-level': t.levels.newName });
 const ADD_FIELDS = { name: 'new-level' };
 
 function AddLevelForm({ notice }: { notice: ReturnType<typeof useAdminNotice> }) {
@@ -210,7 +210,7 @@ function AddLevelForm({ notice }: { notice: ReturnType<typeof useAdminNotice> })
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      fail({ 'new-level': 'Enter a name for the level' });
+      fail({ 'new-level': t.levels.enterName });
       return;
     }
     clear();
@@ -218,7 +218,7 @@ function AddLevelForm({ notice }: { notice: ReturnType<typeof useAdminNotice> })
     add.mutate(trimmed, {
       onSuccess: () => {
         setName('');
-        notice.announce({ text: `${trimmed} was added as the highest level.` });
+        notice.announce({ text: t.levels.addedHighest(trimmed) });
       },
     });
   };
@@ -232,13 +232,13 @@ function AddLevelForm({ notice }: { notice: ReturnType<typeof useAdminNotice> })
       onSubmit={submit}
     >
       <h2 id="add-level-heading" className="text-lg font-semibold">
-        Add a level
+        {t.levels.add}
       </h2>
-      <ErrorSummary problems={problems} labels={ADD_LABELS} />
+      <ErrorSummary problems={problems} labels={addLabels()} />
       <TextField
         id="new-level"
-        label="New level name"
-        hint="A new level is added as the highest one; use the arrows to move it."
+        label={t.levels.newName}
+        hint={t.levels.addHint}
         maxLength={MAX_LEVEL_NAME}
         value={name}
         error={problems?.fields['new-level']}
@@ -247,7 +247,7 @@ function AddLevelForm({ notice }: { notice: ReturnType<typeof useAdminNotice> })
         }}
       />
       <Button type="submit" className="h-11" disabled={add.isPending}>
-        {add.isPending ? 'Adding…' : 'Add level'}
+        {add.isPending ? t.setup.adding : t.levels.addButton}
       </Button>
     </form>
   );

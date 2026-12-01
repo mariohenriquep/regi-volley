@@ -19,16 +19,17 @@ import {
   VALIDITY_DAYS,
 } from './model';
 import { useSavePlan } from './usePlanMutations';
+import { t } from '@/i18n';
 
-const LABELS = {
-  'plan-name': 'Name',
-  'plan-type': 'Type',
-  'plan-sessions': 'Sessions per week',
-  'plan-credits': 'Credits',
-  'plan-validity': 'Valid for (days)',
-  'plan-price': 'Price (€)',
-  'plan-levels': 'Allowed levels',
-};
+const labels = () => ({
+  'plan-name': t.plans.name,
+  'plan-type': t.plans.type,
+  'plan-sessions': t.plans.sessions,
+  'plan-credits': t.plans.credits,
+  'plan-validity': t.plans.validity,
+  'plan-price': t.plans.price,
+  'plan-levels': t.plans.levels,
+});
 // A 400 names the request property, a 422 the rule's label: both meet in one normalised key.
 const FIELD_MAP = {
   name: 'plan-name',
@@ -78,12 +79,10 @@ export function PlanSheet({
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing['plan-name'] = 'Enter the plan name';
+    if (!name.trim()) missing['plan-name'] = t.plans.enterName;
     const cents = parseEuros(price);
     if (cents === null) {
-      missing['plan-price'] = price.trim()
-        ? 'Enter an amount in euros with at most two decimals, such as 19.99.'
-        : 'Enter the price in euros';
+      missing['plan-price'] = price.trim() ? t.setup.badAmount : t.plans.enterPrice;
     }
     const weekly =
       type === 'MONTHLY_N_PER_WEEK'
@@ -131,24 +130,20 @@ export function PlanSheet({
 
   return (
     <FormSheet
-      title={plan ? `Edit ${plan.name}` : 'Add a plan'}
-      description={
-        plan
-          ? 'Members who already have this plan keep the price and terms they bought. Changes apply to new subscriptions.'
-          : 'A plan is what members buy: a monthly pass, a pack of sessions or a single session.'
-      }
-      submitLabel={plan ? 'Save plan' : 'Add plan'}
-      pendingLabel="Saving…"
+      title={plan ? t.plans.editTitle(plan.name) : t.plans.addTitle}
+      description={plan ? t.plans.editBody : t.plans.addBody}
+      submitLabel={plan ? t.plans.save : t.plans.add}
+      pendingLabel={t.admin.saving}
       pending={save.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="plan-name"
-        label="Name"
+        label={t.plans.name}
         maxLength={MAX_PLAN_NAME}
         required
         value={name}
@@ -159,7 +154,7 @@ export function PlanSheet({
       />
       <SelectField
         id="plan-type"
-        label="Type"
+        label={t.plans.type}
         value={type}
         error={problems?.fields['plan-type']}
         onChange={(event) => {
@@ -167,8 +162,8 @@ export function PlanSheet({
         }}
       >
         {PLAN_TYPES.map((option) => (
-          <option key={option.type} value={option.type}>
-            {option.label}
+          <option key={option} value={option}>
+            {t.plans.types[option]}
           </option>
         ))}
       </SelectField>
@@ -176,7 +171,7 @@ export function PlanSheet({
       {type === 'MONTHLY_N_PER_WEEK' && (
         <TextField
           id="plan-sessions"
-          label="Sessions per week"
+          label={t.plans.sessions}
           type="number"
           inputMode="numeric"
           min={SESSIONS_PER_WEEK.min}
@@ -192,8 +187,8 @@ export function PlanSheet({
       {type === 'PACK' && (
         <TextField
           id="plan-credits"
-          label="Credits"
-          hint="A booking uses one credit."
+          label={t.plans.credits}
+          hint={t.plans.creditsHint}
           type="number"
           inputMode="numeric"
           min={CREDITS.min}
@@ -209,8 +204,8 @@ export function PlanSheet({
       {hasValidity(type) && (
         <TextField
           id="plan-validity"
-          label="Valid for (days)"
-          hint="Counted from the day the subscription starts."
+          label={t.plans.validity}
+          hint={t.plans.validityHint}
           type="number"
           inputMode="numeric"
           min={VALIDITY_DAYS.min}
@@ -223,14 +218,12 @@ export function PlanSheet({
           }}
         />
       )}
-      {!hasValidity(type) && (
-        <p className="text-sm text-muted-foreground">A monthly plan lasts one calendar month.</p>
-      )}
+      {!hasValidity(type) && <p className="text-sm text-muted-foreground">{t.plans.monthly}</p>}
 
       <TextField
         id="plan-price"
-        label="Price (€)"
-        hint="In euros, up to two decimals, for example 19.99."
+        label={t.plans.price}
+        hint={t.setup.amountHint}
         inputMode="decimal"
         autoComplete="off"
         maxLength={10}
@@ -244,8 +237,8 @@ export function PlanSheet({
 
       <LevelCheckboxes
         id="plan-levels"
-        legend="Allowed levels"
-        hint="Leave all unticked to allow every level. Otherwise only members of the ticked levels can use this plan."
+        legend={t.plans.levels}
+        hint={t.plans.levelsHint}
         error={problems?.fields['plan-levels']}
         levels={levels}
         selected={allowed}

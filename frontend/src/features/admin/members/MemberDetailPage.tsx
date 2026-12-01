@@ -20,6 +20,7 @@ import { RolesSection } from './RolesSection';
 import { SubscriptionsSection } from './SubscriptionsSection';
 import { useDeactivation } from './useDeactivation';
 import { useMember } from './useMembers';
+import { t } from '@/i18n';
 
 /** The way back to the list, with the search and filter the member was opened from. */
 function BackToMembers() {
@@ -31,7 +32,7 @@ function BackToMembers() {
       className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
     >
       <ArrowLeftIcon className="size-4" aria-hidden="true" />
-      Back to Members
+      {t.members.back}
     </Link>
   );
 }
@@ -44,12 +45,12 @@ function BackToMembers() {
 export function MemberDetailPage() {
   const { memberId = '' } = useParams();
   const member = useMember(memberId);
-  usePageTitle(member.data?.name ?? 'Member');
+  usePageTitle(member.data?.name ?? t.members.member);
 
   if (isForbidden(member.error)) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Member</h1>
+        <h1 className="text-2xl font-semibold">{t.members.member}</h1>
         <NotAdmin />
       </section>
     );
@@ -57,21 +58,21 @@ export function MemberDetailPage() {
   if (member.error instanceof ApiError && member.error.status === 404) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Member</h1>
+        <h1 className="text-2xl font-semibold">{t.members.member}</h1>
         <BackToMembers />
-        <p className="py-8 text-center font-medium">This member was not found.</p>
+        <p className="py-8 text-center font-medium">{t.members.notFound}</p>
       </section>
     );
   }
 
   return (
     <section className="grid gap-5">
-      {member.isSuccess && member.data ? null : <h1 className="text-2xl font-semibold">Member</h1>}
+      {member.isSuccess && member.data ? null : (
+        <h1 className="text-2xl font-semibold">{t.members.member}</h1>
+      )}
       <BackToMembers />
-      <QueryState query={member} loadingLabel="Loading the member">
-        {(detail) =>
-          detail ? <MemberBody member={detail} /> : <p>This member could not be shown.</p>
-        }
+      <QueryState query={member} loadingLabel={t.members.loadingOne}>
+        {(detail) => (detail ? <MemberBody member={detail} /> : <p>{t.members.cannotShow}</p>)}
       </QueryState>
     </section>
   );
@@ -86,7 +87,9 @@ function MemberBody({ member }: { member: MemberDetail }) {
         <h1 className="text-2xl font-semibold">{member.name}</h1>
         <div className="flex flex-wrap gap-1.5">
           <StatusBadge status={member.status} />
-          {member.accountActivated === false && <Badge variant="warning">Not activated</Badge>}
+          {member.accountActivated === false && (
+            <Badge variant="warning">{t.members.notActivated}</Badge>
+          )}
           <RoleBadges roles={member.roles} />
         </div>
       </div>
@@ -95,9 +98,7 @@ function MemberBody({ member }: { member: MemberDetail }) {
 
       {member.anonymised ? (
         <>
-          <p className="rounded-lg border bg-card p-3 text-sm">
-            This member’s personal data was erased on request. Nothing can be changed.
-          </p>
+          <p className="rounded-lg border bg-card p-3 text-sm">{t.members.erased}</p>
           <LevelSection member={member} notice={notice} />
         </>
       ) : (
@@ -122,13 +123,13 @@ function ContactSection({ member }: { member: MemberDetail }) {
   return (
     <section aria-labelledby="contact-heading" className="grid gap-1">
       <h2 id="contact-heading" className="text-lg font-semibold">
-        Contact
+        {t.members.contact}
       </h2>
       {member.email && <p className="break-all">{member.email}</p>}
       {member.phone && <p>{member.phone}</p>}
       {member.joinedAt && (
         <p className="text-sm text-muted-foreground">
-          Joined {formatDay(lisbonDay(member.joinedAt))}
+          {t.members.joined(formatDay(lisbonDay(member.joinedAt)))}
         </p>
       )}
     </section>

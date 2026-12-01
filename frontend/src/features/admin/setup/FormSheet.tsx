@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { t } from '@/i18n';
 
 /**
  * The content of a form in a bottom sheet (a centred dialog from `sm` up): title, the error summary of the last attempt,
@@ -62,7 +63,7 @@ export function FormSheet({
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" className="h-11" onClick={onClose}>
-            Cancel
+            {t.setup.cancel}
           </Button>
           <Button type="submit" size="lg" className="h-11" disabled={pending}>
             {pending ? pendingLabel : submitLabel}

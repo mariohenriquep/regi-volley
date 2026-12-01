@@ -1,5 +1,6 @@
 import type { components } from '@/api/schema.gen';
 import { isCalendarDay, isInstant } from '@/lib/dates';
+import { labelOf, t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -13,13 +14,10 @@ export function resolvePaymentStatus(asked: string | null): PaymentStatus {
 }
 
 // A Map, not an object: the status is the API's text, and a lookup of "constructor" must find nothing.
-const STATUS = new Map<
-  string,
-  { label: string; filter: string; variant: 'success' | 'warning' | 'destructive' }
->([
-  ['PENDING', { label: 'Payment pending', filter: 'Pending', variant: 'warning' }],
-  ['OVERDUE', { label: 'Overdue', filter: 'Overdue', variant: 'destructive' }],
-  ['PAID', { label: 'Paid', filter: 'Paid', variant: 'success' }],
+const VARIANT = new Map<string, 'success' | 'warning' | 'destructive'>([
+  ['PENDING', 'warning'],
+  ['OVERDUE', 'destructive'],
+  ['PAID', 'success'],
 ]);
 
 /** The badge of a payment status; a word this version does not know is shown as the API wrote it. */
@@ -27,28 +25,22 @@ export function paymentBadge(status: string): {
   label: string;
   variant: 'success' | 'warning' | 'destructive' | 'outline';
 } {
-  const known = STATUS.get(status);
-  return known
-    ? { label: known.label, variant: known.variant }
-    : { label: status, variant: 'outline' };
+  const variant = VARIANT.get(status);
+  const label = labelOf(t.payments.badge, status);
+  return variant && label ? { label, variant } : { label: status, variant: 'outline' };
 }
 
-export const filterLabel = (status: PaymentStatus) => STATUS.get(status)?.filter ?? status;
+export const filterLabel = (status: PaymentStatus) => t.payments.filter[status];
 
-/** How a payment was made (`RecordPaymentRequest.method`), with the words the screens use. */
-export const PAYMENT_METHODS = [
-  { method: 'CASH', label: 'Cash' },
-  { method: 'TRANSFER', label: 'Bank transfer' },
-  { method: 'MB_WAY', label: 'MB WAY' },
-] as const;
-export type PaymentMethod = (typeof PAYMENT_METHODS)[number]['method'];
+/** How a payment was made (`RecordPaymentRequest.method`); the words are in `t.payments.methods`. */
+export const PAYMENT_METHODS = ['CASH', 'TRANSFER', 'MB_WAY'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export function isPaymentMethod(value: string): value is PaymentMethod {
-  return PAYMENT_METHODS.some(({ method }) => method === value);
+  return PAYMENT_METHODS.some((method) => method === value);
 }
 
-export const methodLabel = (method: string) =>
-  PAYMENT_METHODS.find((known) => known.method === method)?.label ?? method;
+export const methodLabel = (method: string) => labelOf(t.payments.methods, method) ?? method;
 
 /** A row of the payment-status list. The generated type marks every field optional, so the answer is read once, here. */
 export interface SubscriptionEntry {
@@ -156,12 +148,15 @@ export interface LedgerContext {
   backLabel: string;
 }
 
-const DEFAULT_CONTEXT: LedgerContext = { backTo: '/admin/payments', backLabel: 'Back to Payments' };
+const defaultContext = (): LedgerContext => ({
+  backTo: '/admin/payments',
+  backLabel: t.payments.back,
+});
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
 
 export function readLedgerContext(state: unknown): LedgerContext {
-  if (typeof state !== 'object' || state === null) return DEFAULT_CONTEXT;
+  if (typeof state !== 'object' || state === null) return defaultContext();
   const raw = state as Record<string, unknown>;
   const backTo = text(raw.backTo);
   const backLabel = text(raw.backLabel);
@@ -173,8 +168,6 @@ export function readLedgerContext(state: unknown): LedgerContext {
   return {
     memberName: text(raw.memberName),
     planName: text(raw.planName),
-    ...(safeBack && backLabel
-      ? { backTo: safeBack, backLabel }
-      : { backTo: DEFAULT_CONTEXT.backTo, backLabel: DEFAULT_CONTEXT.backLabel }),
+    ...(safeBack && backLabel ? { backTo: safeBack, backLabel } : defaultContext()),
   };
 }

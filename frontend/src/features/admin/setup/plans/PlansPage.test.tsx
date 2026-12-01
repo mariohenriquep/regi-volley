@@ -12,6 +12,7 @@ import {
   planEntry,
   signedIn,
 } from '@/test/fixtures';
+import { activateLocale } from '@/i18n';
 import { apiError, recorder } from '@/test/handlers';
 import { renderApp } from '@/test/render';
 import { server } from '@/test/server';
@@ -121,6 +122,25 @@ describe('the plans screen', () => {
     expect(planCard('Twice a week')).not.toHaveTextContent('All levels');
     expect(planCard('Drop-in')).toHaveTextContent('1 session, valid for 7 days');
     expect(planCard('Drop-in')).toHaveTextContent('€6.00');
+  });
+
+  it('shows the plans in Portuguese when that is the active language', async () => {
+    // Arrange
+    servePlans();
+    activateLocale('pt');
+
+    // Act
+    renderApp('/admin/setup/plans');
+
+    // Assert
+    expect(await screen.findByRole('heading', { level: 1, name: 'Planos' })).toBeInTheDocument();
+    const pack = await screen.findByRole('article', { name: 'Pack of 10' });
+    expect(pack).toHaveTextContent('Pacote de sessões');
+    expect(pack).toHaveTextContent('10 créditos, válido durante 90 dias');
+    expect(pack).toHaveTextContent(/50,00\s€/);
+    expect(pack).toHaveTextContent('Todos os níveis');
+    expect(planCard('Twice a week')).toHaveTextContent('2 sessões por semana durante um mês');
+    expect(planCard('Drop-in')).toHaveTextContent('1 sessão, válida durante 7 dias');
   });
 
   it('says so when there are no plans', async () => {

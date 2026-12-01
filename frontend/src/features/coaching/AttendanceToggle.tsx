@@ -1,12 +1,14 @@
 import type { Mark } from './useCoachingMutations';
+import { t } from '@/i18n';
 
-const CHOICES: { mark: Mark; label: string; checked: string }[] = [
+/** `label` is a key of `t.attendance`, read when rendering so it follows the active language. */
+const CHOICES: { mark: Mark; label: 'attended' | 'noShow'; checked: string }[] = [
   {
     mark: 'ATTENDED',
-    label: 'Attended',
+    label: 'attended',
     checked: 'peer-checked:bg-emerald-700 peer-checked:text-white',
   },
-  { mark: 'NO_SHOW', label: 'No-show', checked: 'peer-checked:bg-red-700 peer-checked:text-white' },
+  { mark: 'NO_SHOW', label: 'noShow', checked: 'peer-checked:bg-red-700 peer-checked:text-white' },
 ];
 
 /**
@@ -42,7 +44,7 @@ export function AttendanceToggle({
             <span
               className={`flex h-12 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-sm font-medium select-none peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 ${checked}`}
             >
-              {label}
+              {t.attendance[label]}
             </span>
           </label>
         ))}

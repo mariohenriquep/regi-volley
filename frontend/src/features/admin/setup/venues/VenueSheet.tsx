@@ -5,8 +5,14 @@ import { wholeNumber, wholeNumberHint } from '../numbers';
 import { useFormProblems } from '../useFormProblems';
 import { MAX_COURTS, MAX_VENUE_ADDRESS, MAX_VENUE_NAME, MIN_COURTS, type Venue } from './model';
 import { useSaveVenue } from './useVenueMutations';
+import { t } from '@/i18n';
 
-const LABELS = { 'venue-name': 'Name', 'venue-address': 'Address', 'venue-courts': 'Courts' };
+/** Read when rendering, so the error summary follows the active language. */
+const labels = () => ({
+  'venue-name': t.venues.name,
+  'venue-address': t.venues.address,
+  'venue-courts': t.venues.courtsLabel,
+});
 // A 400 names the request property, a 422 the rule's label ("venue name"): both meet in one normalised key.
 const FIELD_MAP = {
   name: 'venue-name',
@@ -37,13 +43,13 @@ export function VenueSheet({
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing['venue-name'] = 'Enter the venue name';
-    if (!address.trim()) missing['venue-address'] = 'Enter the address';
+    if (!name.trim()) missing['venue-name'] = t.venues.enterName;
+    if (!address.trim()) missing['venue-address'] = t.venues.enterAddress;
     const count = wholeNumber(courts, MIN_COURTS, MAX_COURTS);
     if (count === null) {
       missing['venue-courts'] = courts.trim()
         ? wholeNumberHint(MIN_COURTS, MAX_COURTS)
-        : 'Enter the number of courts';
+        : t.venues.enterCourts;
     }
     if (Object.keys(missing).length > 0 || count === null) {
       fail(missing);
@@ -62,20 +68,20 @@ export function VenueSheet({
 
   return (
     <FormSheet
-      title={venue ? `Edit ${venue.name}` : 'Add a venue'}
-      description="Groups play at a venue. Courts is how many courts it has."
-      submitLabel={venue ? 'Save venue' : 'Add venue'}
-      pendingLabel="Saving…"
+      title={venue ? t.venues.editTitle(venue.name) : t.venues.addTitle}
+      description={t.venues.body}
+      submitLabel={venue ? t.venues.save : t.venues.add}
+      pendingLabel={t.admin.saving}
       pending={save.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="venue-name"
-        label="Name"
+        label={t.venues.name}
         maxLength={MAX_VENUE_NAME}
         required
         value={name}
@@ -86,7 +92,7 @@ export function VenueSheet({
       />
       <TextField
         id="venue-address"
-        label="Address"
+        label={t.venues.address}
         autoComplete="off"
         maxLength={MAX_VENUE_ADDRESS}
         required
@@ -98,7 +104,7 @@ export function VenueSheet({
       />
       <TextField
         id="venue-courts"
-        label="Courts"
+        label={t.venues.courtsLabel}
         type="number"
         inputMode="numeric"
         min={MIN_COURTS}

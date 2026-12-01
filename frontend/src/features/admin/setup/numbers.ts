@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 /** A whole number typed in a field, within the API's limits; `null` for anything else (empty, decimals, signs, text). */
 export function wholeNumber(text: string, min: number, max: number): number | null {
   const trimmed = text.trim();
@@ -7,5 +8,4 @@ export function wholeNumber(text: string, min: number, max: number): number | nu
 }
 
 /** "Enter a whole number from 1 to 7." */
-export const wholeNumberHint = (min: number, max: number) =>
-  `Enter a whole number from ${String(min)} to ${String(max)}.`;
+export const wholeNumberHint = (min: number, max: number) => t.form.wholeNumber(min, max);

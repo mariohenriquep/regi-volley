@@ -1,6 +1,7 @@
 import type { components } from '@/api/schema.gen';
 import { type Role, toRoles } from '@/auth/useMe';
 import { isCalendarDay, isInstant } from '@/lib/dates';
+import { t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -118,7 +119,7 @@ function toSubscription(raw: Schemas['MemberSubscriptionView']): MemberSubscript
   if (!raw.subscriptionId) return null;
   return {
     id: raw.subscriptionId,
-    planName: raw.planName ?? 'Plan',
+    planName: raw.planName ?? t.memberPlans.untitled,
     type: raw.type ?? '',
     startDate: isCalendarDay(raw.startDate) ? raw.startDate : undefined,
     endDate: isCalendarDay(raw.endDate) ? raw.endDate : undefined,

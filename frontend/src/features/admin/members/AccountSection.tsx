@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { AdminNotice } from '../useAdminNotice';
 import type { MemberDetail } from './model';
 import { useResendActivationLink } from './useMemberMutations';
+import { t } from '@/i18n';
 
 /**
  * Whether the member has set a password (P7). While they have not, an administrator can send the link again. The API
@@ -16,14 +17,12 @@ export function AccountSection({ member, notice }: { member: MemberDetail; notic
   return (
     <section aria-labelledby="account-heading" className="grid gap-3">
       <h2 id="account-heading" className="text-lg font-semibold">
-        Account
+        {t.memberAccount.title}
       </h2>
-      <p>{member.accountActivated ? 'Activated' : 'Not activated yet'}</p>
+      <p>{member.accountActivated ? t.memberAccount.activated : t.memberAccount.notActivated}</p>
       {canResend && (
         <>
-          <p className="text-sm text-muted-foreground">
-            Sends a new activation link to the member’s account address. Older links stop working.
-          </p>
+          <p className="text-sm text-muted-foreground">{t.memberAccount.resendHint}</p>
           {resend.error && <ErrorAlert error={resend.error} />}
           <Button
             variant="outline"
@@ -35,13 +34,13 @@ export function AccountSection({ member, notice }: { member: MemberDetail; notic
               resend.mutate(undefined, {
                 onSuccess: () => {
                   notice.announce({
-                    text: `If ${member.name} has not activated yet, a new activation link is on its way.`,
+                    text: t.memberAccount.resent(member.name),
                   });
                 },
               });
             }}
           >
-            {resend.isPending ? 'Sending…' : 'Resend activation link'}
+            {resend.isPending ? t.memberAccount.sending : t.memberAccount.resend}
           </Button>
         </>
       )}

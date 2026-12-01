@@ -1,18 +1,16 @@
 import { Button } from '@/components/ui/button';
-import { plural } from '@/features/coaching/model';
 import type { AdminNotice } from '../useAdminNotice';
 import { errorText } from './errorText';
 import type { MemberDetail } from './model';
 import { type Deactivated, useDeactivateMember } from './useMemberMutations';
+import { t } from '@/i18n';
 
 /** The outcome in the API's numbers. A session whose booking could not be cancelled is said, not hidden. */
 function outcomeText(name: string, { bookingsCancelled, failedSessions }: Deactivated): string {
   const cancelled =
-    bookingsCancelled === 0
-      ? 'No future bookings had to be cancelled.'
-      : `${plural(bookingsCancelled, 'future booking was', 'future bookings were')} cancelled.`;
-  if (failedSessions === 0) return `${name} was deactivated. ${cancelled}`;
-  return `${name} was deactivated. ${cancelled} The booking in ${plural(failedSessions, 'session', 'sessions')} could not be cancelled.`;
+    bookingsCancelled === 0 ? t.deactivate.noBookings : t.deactivate.cancelled(bookingsCancelled);
+  const done = t.deactivate.done(name, cancelled);
+  return failedSessions === 0 ? done : `${done} ${t.deactivate.failed(failedSessions)}`;
 }
 
 /**
@@ -45,7 +43,7 @@ export function useDeactivation(member: MemberDetail, notice: AdminNotice) {
                   run();
                 }}
               >
-                Cancel the remaining bookings
+                {t.deactivate.retry}
               </Button>
             </>
           ),

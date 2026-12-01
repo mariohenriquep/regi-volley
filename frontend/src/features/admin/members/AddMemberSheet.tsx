@@ -7,13 +7,15 @@ import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { useAddMember } from './useMemberMutations';
 import { useLevels } from './useMembers';
+import { t } from '@/i18n';
 
-const LABELS = {
-  'add-name': 'Name',
-  'add-email': 'Email',
-  'add-phone': 'Phone',
-  'add-level': 'Level',
-};
+/** Read when rendering, so the error summary follows the active language. */
+const labels = () => ({
+  'add-name': t.addMember.name,
+  'add-email': t.addMember.email,
+  'add-phone': t.addMember.phone,
+  'add-level': t.addMember.level,
+});
 const FIELD_MAP = {
   name: 'add-name',
   email: 'add-email',
@@ -50,9 +52,9 @@ export function AddMemberSheet({
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!name.trim()) missing['add-name'] = 'Enter the name';
-    if (!email.trim()) missing['add-email'] = 'Enter the email address';
-    if (!phone.trim()) missing['add-phone'] = 'Enter the phone number';
+    if (!name.trim()) missing['add-name'] = t.addMember.enterName;
+    if (!email.trim()) missing['add-email'] = t.addMember.enterEmail;
+    if (!phone.trim()) missing['add-phone'] = t.addMember.enterPhone;
     if (Object.keys(missing).length > 0) {
       fail(missing);
       return;
@@ -76,20 +78,20 @@ export function AddMemberSheet({
 
   return (
     <FormSheet
-      title="Add a member"
-      description="They can sign in once they open the activation link we email them and accept the privacy policy."
-      submitLabel="Add member"
-      pendingLabel="Adding…"
+      title={t.addMember.title}
+      description={t.addMember.body}
+      submitLabel={t.addMember.submit}
+      pendingLabel={t.addMember.adding}
       pending={add.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="add-name"
-        label="Name"
+        label={t.addMember.name}
         autoComplete="off"
         required
         maxLength={MAX.name}
@@ -101,12 +103,12 @@ export function AddMemberSheet({
       />
       <TextField
         id="add-email"
-        label="Email"
+        label={t.addMember.email}
         type="email"
         autoComplete="off"
         required
         maxLength={MAX.email}
-        hint="The activation link goes here. It is also how they sign in."
+        hint={t.addMember.emailHint}
         value={email}
         error={problems?.fields['add-email']}
         onChange={(event) => {
@@ -115,7 +117,7 @@ export function AddMemberSheet({
       />
       <TextField
         id="add-phone"
-        label="Phone"
+        label={t.addMember.phone}
         type="tel"
         autoComplete="off"
         required
@@ -128,20 +130,16 @@ export function AddMemberSheet({
       />
       <SelectField
         id="add-level"
-        label="Level"
+        label={t.addMember.level}
         value={levelId}
         disabled={levels.isPending}
-        hint={
-          levels.isPending
-            ? 'Loading levels…'
-            : 'New members start at the entry level unless you choose another.'
-        }
+        hint={levels.isPending ? t.addMember.loadingLevels : t.addMember.levelHint}
         error={problems?.fields['add-level']}
         onChange={(event) => {
           setLevelId(event.target.value);
         }}
       >
-        <option value="">Entry level</option>
+        <option value="">{t.addMember.entryLevel}</option>
         {options
           .filter((level) => !level.isEntry)
           .map((level) => (
@@ -160,7 +158,7 @@ export function AddMemberSheet({
           className="mt-0.5"
         />
         <Label htmlFor="add-coach" className="block text-sm leading-snug font-normal">
-          Also a coach (can be given training groups and take attendance)
+          {t.addMember.coach}
         </Label>
       </div>
     </FormSheet>

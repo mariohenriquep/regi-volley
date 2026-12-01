@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { formatCents } from '@/lib/money';
 import { formatDay } from '@/lib/lisbon';
-import { plural } from '@/features/coaching/model';
 import { paymentBadge } from '../payments/model';
 import type { AdminNotice } from '../useAdminNotice';
 import { AssignPlanSheet } from './AssignPlanSheet';
 import type { MemberDetail, MemberSubscription } from './model';
+import { t } from '@/i18n';
 
 /**
  * What the member holds (US-20, US-23): each subscription opens its payments, where they are recorded. An active member can
@@ -29,7 +29,7 @@ export function SubscriptionsSection({
   return (
     <section aria-labelledby="subscriptions-heading" className="grid gap-3">
       <h2 id="subscriptions-heading" className="text-lg font-semibold">
-        Subscriptions
+        {t.memberPlans.title}
       </h2>
       {canAssign && (
         <Button
@@ -41,13 +41,13 @@ export function SubscriptionsSection({
           }}
         >
           <PlusIcon aria-hidden="true" />
-          Assign plan
+          {t.memberPlans.assign}
         </Button>
       )}
       {subscriptions.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No subscriptions yet.</p>
+        <p className="text-sm text-muted-foreground">{t.memberPlans.none}</p>
       ) : (
-        <ul aria-label="Subscriptions" className="grid gap-3">
+        <ul aria-label={t.memberPlans.list} className="grid gap-3">
           {subscriptions.map((subscription) => (
             <li key={subscription.id}>
               <SubscriptionCard subscription={subscription} member={member} />
@@ -55,11 +55,7 @@ export function SubscriptionsSection({
           ))}
         </ul>
       )}
-      {truncated && (
-        <p className="text-sm text-muted-foreground">
-          Only the most recent subscriptions are shown.
-        </p>
-      )}
+      {truncated && <p className="text-sm text-muted-foreground">{t.memberPlans.truncated}</p>}
 
       <Dialog
         open={assigning}
@@ -74,7 +70,7 @@ export function SubscriptionsSection({
             onSaved={(planName) => {
               setAssigning(false);
               notice.announce({
-                text: `${planName} was assigned to ${member.name}. Record the payment from the new subscription.`,
+                text: t.memberPlans.assigned(planName, member.name),
               });
             }}
             onClose={() => {
@@ -105,7 +101,7 @@ function SubscriptionCard({
         memberName: member.name,
         planName: subscription.planName,
         backTo: `/admin/members/${member.id}`,
-        backLabel: `Back to ${member.name}`,
+        backLabel: t.memberPlans.backTo(member.name),
       }}
       aria-labelledby={titleId}
       className="flex items-center gap-3 surface p-4 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -124,11 +120,11 @@ function SubscriptionCard({
         )}
         {paidCents !== undefined && priceCents !== undefined && (
           <span className="text-sm">
-            {formatCents(paidCents)} of {formatCents(priceCents)} paid
+            {t.memberPlans.paidOf(formatCents(paidCents), formatCents(priceCents))}
           </span>
         )}
         {creditsLeft !== undefined && (
-          <span className="text-sm">{plural(creditsLeft, 'credit', 'credits')} left</span>
+          <span className="text-sm">{t.memberPlans.creditsLeft(creditsLeft)}</span>
         )}
       </span>
       <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />

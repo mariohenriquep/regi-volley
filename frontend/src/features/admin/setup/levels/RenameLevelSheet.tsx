@@ -5,8 +5,10 @@ import { FormSheet } from '../FormSheet';
 import { useFormProblems } from '../useFormProblems';
 import { MAX_LEVEL_NAME } from './limits';
 import { useRenameLevel } from './useLevelMutations';
+import { t } from '@/i18n';
 
-const LABELS = { 'level-name': 'Level name' };
+/** Read when rendering, so the error summary follows the active language. */
+const labels = () => ({ 'level-name': t.levels.name });
 const FIELD_MAP = { name: 'level-name' };
 
 /** Renames one level (US-03). A name another level already has is the API's refusal and is shown in the sheet. */
@@ -28,7 +30,7 @@ export function RenameLevelSheet({
   const submit = () => {
     const trimmed = name.trim();
     if (!trimmed) {
-      fail({ 'level-name': 'Enter a name for the level' });
+      fail({ 'level-name': t.levels.enterName });
       return;
     }
     clear();
@@ -44,20 +46,20 @@ export function RenameLevelSheet({
 
   return (
     <FormSheet
-      title={`Rename ${level.name}`}
-      description="Members and groups keep this level; only its name changes."
-      submitLabel="Save name"
-      pendingLabel="Saving…"
+      title={t.levels.renameTitle(level.name)}
+      description={t.levels.renameBody}
+      submitLabel={t.levels.saveName}
+      pendingLabel={t.admin.saving}
       pending={rename.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="level-name"
-        label="Level name"
+        label={t.levels.name}
         maxLength={MAX_LEVEL_NAME}
         required
         value={name}
