@@ -29,10 +29,11 @@ class DevDataInitializerTest {
 
         // Assert
         verify(seeder).seed();
+        verify(seeder, never()).topUpSessions();
     }
 
     @Test
-    void doesNothingWhenTheDevAssociationAlreadyExists() {
+    void onlyTopsUpTheSessionsWhenTheDevAssociationAlreadyExists() {
         // Arrange
         when(associations.existsByShortName(ShortName.of(DevDataSeeder.SHORT_NAME))).thenReturn(true);
 
@@ -41,6 +42,25 @@ class DevDataInitializerTest {
 
         // Assert
         verify(seeder, never()).seed();
+        verify(seeder).topUpSessions();
+    }
+
+    @Test
+    void aFailingTopUpDoesNotStopTheApplication() {
+        // Arrange
+        when(associations.existsByShortName(any())).thenReturn(true);
+        doThrow(new IllegalStateException("boom")).when(seeder).topUpSessions();
+
+        // Act
+        String logged;
+        try (LogCapture log = new LogCapture()) {
+            initializer.run(null);
+            logged = log.everything();
+        }
+
+        // Assert
+        verify(seeder).topUpSessions();
+        assertThat(logged).contains("IllegalStateException");
     }
 
     @Test
@@ -58,6 +78,7 @@ class DevDataInitializerTest {
 
         // Assert
         verify(seeder).seed();
+        verify(seeder, never()).topUpSessions();
         assertThat(logged).contains("IllegalStateException").doesNotContain("admin@volei-lisboa.test");
     }
 }

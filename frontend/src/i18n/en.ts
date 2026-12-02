@@ -55,6 +55,14 @@ export const en = {
     forgotPassword: 'Forgot password?',
     registerAssociation: 'Register an association',
     signOutFailed: 'Could not sign out on the server — try again.',
+    // Development only (`npm run dev`): the quick sign-in with the API's seeded accounts.
+    devQuickLogin: {
+      title: 'Dev quick sign-in',
+      hint: 'Seeded accounts of the API dev profile. Shown only by npm run dev.',
+      admin: 'Sign in as Admin',
+      coach: 'Sign in as Coach',
+      member: 'Sign in as Member',
+    },
   },
   notFound: {
     title: 'Page not found',

@@ -51,6 +51,14 @@ export const pt: Catalog = {
     forgotPassword: 'Esqueceu-se da palavra-passe?',
     registerAssociation: 'Registar uma associação',
     signOutFailed: 'Não foi possível terminar a sessão no servidor. Tente de novo.',
+    // Só em desenvolvimento (`npm run dev`): entrada rápida com as contas do seed da API.
+    devQuickLogin: {
+      title: 'Entrada rápida (dev)',
+      hint: 'Contas do seed do perfil dev da API. Só aparece com npm run dev.',
+      admin: 'Entrar como Admin',
+      coach: 'Entrar como Treinador',
+      member: 'Entrar como Membro',
+    },
   },
   notFound: {
     title: 'Página não encontrada',

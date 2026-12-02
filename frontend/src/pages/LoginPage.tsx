@@ -9,17 +9,21 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { t } from '@/i18n';
+import { DevQuickLogin } from './DevQuickLogin';
 
 /** Sign in. On success the PublicOnly guard sends the user where they were heading. */
 export function LoginPage() {
   const { login, logout, logoutFailed } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const signIn = useMutation({ mutationFn: () => login(email, password) });
+  const signIn = useMutation({
+    mutationFn: (credentials: { email: string; password: string }) =>
+      login(credentials.email, credentials.password),
+  });
 
   const onSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    signIn.mutate();
+    signIn.mutate({ email, password });
   };
 
   return (
@@ -80,6 +84,19 @@ export function LoginPage() {
               {signIn.isPending ? t.login.submitting : t.login.submit}
             </Button>
           </form>
+          {/* Development only: Vite replaces import.meta.env.DEV with false in the production build, which drops this. */}
+          {import.meta.env.DEV && (
+            <div className="mt-4">
+              <DevQuickLogin
+                disabled={signIn.isPending}
+                onPick={(pickedEmail, pickedPassword) => {
+                  setEmail(pickedEmail);
+                  setPassword(pickedPassword);
+                  signIn.mutate({ email: pickedEmail, password: pickedPassword });
+                }}
+              />
+            </div>
+          )}
         </CardContent>
         <CardFooter className="grid gap-2 text-sm">
           <Link to="/forgot-password" className="w-fit text-primary underline underline-offset-4">

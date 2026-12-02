@@ -39,6 +39,7 @@ class DevDataSeedIntegrationTest extends AbstractPostgresIntegrationTest {
     private static final String PASSWORD = "dev-password-volley";
     private static final String ADMIN_EMAIL = "admin@volei-lisboa.test";
     private static final String COACH_EMAIL = "coach@volei-lisboa.test";
+    private static final String MEMBER_EMAIL = "member@volei-lisboa.test";
     private static final Instant MONDAY_MORNING = Instant.parse("2026-10-12T09:00:00Z");
 
     @TestConfiguration
@@ -58,6 +59,8 @@ class DevDataSeedIntegrationTest extends AbstractPostgresIntegrationTest {
     private DevDataInitializer initializer;
     @Autowired
     private ApplicationContext context;
+    @Autowired
+    private MutableClock clock;
 
     @Test
     void theInitializerIsActiveUnderDev() {
@@ -90,7 +93,7 @@ class DevDataSeedIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThat(groups).isEqualTo(1);
         assertThat(plans).isEqualTo(1);
         assertThat(sessions).isGreaterThan(0);
-        assertThat(members).isEqualTo(2);
+        assertThat(members).isEqualTo(3);
     }
 
     @Test
@@ -145,6 +148,45 @@ class DevDataSeedIntegrationTest extends AbstractPostgresIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT count(*) FROM sessions", Integer.class)).isEqualTo(sessionsBefore);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM members", Integer.class)).isEqualTo(membersBefore);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM app_user", Integer.class)).isEqualTo(usersBefore);
+    }
+
+    @Test
+    void theMemberHasNoExtraRoleAPaidPackAndBooksAGeneratedSession() throws Exception {
+        // Arrange
+        String memberToken = login(MEMBER_EMAIL);
+        List<String> roles = JsonPath.read(body(authenticatedGet("/api/v1/me", memberToken)), "$.roles");
+        List<String> payments = JsonPath.read(body(authenticatedGet("/api/v1/me/plan", memberToken)), "$.subscriptions[*].paymentStatus");
+        List<String> sessionIds = JsonPath.read(body(authenticatedGet("/api/v1/sessions?weekOf=2026-10-12", memberToken)), "$[*].sessionId");
+
+        // Act
+        MvcResult booking = mockMvc.perform(post("/api/v1/sessions/" + sessionIds.get(0) + "/bookings")
+                .header("Authorization", "Bearer " + memberToken)).andReturn();
+
+        // Assert
+        assertThat(roles).containsExactly("MEMBER");
+        assertThat(payments).containsExactly("PAID");
+        assertThat(booking.getResponse().getStatus()).as(body(booking)).isEqualTo(201);
+    }
+
+    @Test
+    void aLaterStartGeneratesTheSessionsThatAreMissingByThen() {
+        // Arrange
+        String latest = "SELECT max(starts_at) FROM sessions WHERE association_id = "
+                + "(SELECT id FROM associations WHERE short_name = 'volei-lisboa')";
+        Instant lastBefore = jdbc.queryForObject(latest, Instant.class);
+        Integer membersBefore = jdbc.queryForObject("SELECT count(*) FROM members", Integer.class);
+        clock.set(MONDAY_MORNING.plus(java.time.Duration.ofDays(56)));
+
+        // Act
+        try {
+            initializer.run(null);
+        } finally {
+            clock.set(MONDAY_MORNING);
+        }
+
+        // Assert
+        assertThat(jdbc.queryForObject(latest, Instant.class)).isAfter(lastBefore);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM members", Integer.class)).isEqualTo(membersBefore);
     }
 
     private String login(String email) throws Exception {

@@ -41,6 +41,7 @@ import com.regivolley.api.domain.model.valueobject.Money;
 import com.regivolley.api.domain.model.valueobject.PaymentMethod;
 import com.regivolley.api.domain.model.valueobject.PlanTerms;
 import com.regivolley.api.domain.model.valueobject.ScheduleZone;
+import com.regivolley.api.domain.model.valueobject.ShortName;
 import com.regivolley.api.domain.model.valueobject.WeeklySchedule;
 import com.regivolley.api.domain.model.valueobject.WeeklySlot;
 import com.regivolley.api.domain.repository.AssociationRepository;
@@ -66,11 +67,14 @@ import java.util.stream.Collectors;
  *   <li>{@code RegisterAssociation}: Volei Lisboa with three levels, its founder the administrator;</li>
  *   <li>the coach joins like any applicant ({@code SubmitJoinRequest}) and the administrator approves ({@code ApproveJoinRequest}),
  *       then is granted COACH ({@code GrantRole});</li>
- *   <li>both accounts are activated with the dev password without an email ({@link DevAccountActivator});</li>
+ *   <li>a plain member joins the same way, without any extra role;</li>
+ *   <li>all three accounts are activated with the dev password without an email ({@link DevAccountActivator});</li>
  *   <li>a venue, a Monday / Wednesday 20:00 (Lisbon) group coached by the <em>coach</em> - the administrator is deliberately not
  *       its coach, since a session's coach cannot book it (RN-02) - and a 10-credit pack;</li>
- *   <li>the pack is assigned to the administrator and paid in full, and the sessions are generated.</li>
+ *   <li>the pack is assigned to the administrator and to the member and paid in full, and the sessions are generated.</li>
  * </ol>
+ * On a later start the association is left as it is and only {@link #topUpSessions()} runs, so an old dev database still has the
+ * coming weeks' sessions even when the API was not up for the daily generation job.
  * The use cases take an {@link Actor} from the administrator's {@link AuthenticatedActor}, the one place an actor is built. Not
  * transactional as a whole (each use case has its own transaction): a seed that stops half way leaves the association in place, and
  * the dev database is reset to start again. Logs ids only.
@@ -81,6 +85,7 @@ class DevDataSeeder {
     static final String SHORT_NAME = "volei-lisboa";
     static final String ADMIN_EMAIL = "admin@volei-lisboa.test";
     static final String COACH_EMAIL = "coach@volei-lisboa.test";
+    static final String MEMBER_EMAIL = "member@volei-lisboa.test";
 
     private static final Logger LOG = LoggerFactory.getLogger(DevDataSeeder.class);
     private static final String POLICY_VERSION = "2026-01";
@@ -131,24 +136,38 @@ class DevDataSeeder {
         UUID adminUser = accounts.activate(associationId, adminId, ADMIN_EMAIL, password);
         Actor admin = new AuthenticatedActor(adminUser, associationId, adminId).actor();
 
-        MemberId coachId = addCoach(admin);
+        MemberId coachId = addMember(admin, "Dev Coach", COACH_EMAIL, "912345679");
+        grantRole.execute(new GrantRoleCommand(admin, coachId, MemberRole.COACH));
+        MemberId memberId = addMember(admin, "Dev Member", MEMBER_EMAIL, "912345680");
         TrainingGroup group = createGroup(admin, associationId, coachId);
-        Subscription subscription = giveAdminAPaidPack(admin, adminId);
+        Plan plan = createPack(admin);
+        Subscription adminPack = givePaidPack(admin, adminId, plan);
+        Subscription memberPack = givePaidPack(admin, memberId, plan);
         SessionGenerationReport sessions = generateSessions.execute(new GenerateSessionsCommand(associationId));
 
-        LOG.info("Dev seed created: association={} admin={} coach={} group={} subscription={} sessions={}", associationId, adminId,
-                coachId, group.id(), subscription.id(), sessions.sessionsCreated());
+        LOG.info("Dev seed created: association={} admin={} coach={} member={} group={} subscriptions={},{} sessions={}", associationId,
+                adminId, coachId, memberId, group.id(), adminPack.id(), memberPack.id(), sessions.sessionsCreated());
     }
 
-    /** The coach asks to join, is approved at the entry level, activated, and given COACH. */
-    private MemberId addCoach(Actor admin) {
-        JoinRequestSubmitted submitted = submitJoinRequest.execute(new SubmitJoinRequestCommand(SHORT_NAME, "Dev Coach", COACH_EMAIL,
-                "912345679", true, POLICY_VERSION, Language.EN));
+    /**
+     * Generates the dev association's sessions that are missing up to the usual horizon, through the same idempotent use case as
+     * the daily job. Does nothing when the association does not exist.
+     */
+    void topUpSessions() {
+        associations.findByShortName(ShortName.of(SHORT_NAME)).ifPresent(association -> {
+            SessionGenerationReport report = generateSessions.execute(new GenerateSessionsCommand(association.id()));
+            LOG.info("Dev seed already present: association={} sessionsCreated={}", association.id(), report.sessionsCreated());
+        });
+    }
+
+    /** Someone asks to join, is approved at the entry level and activated with the dev password. */
+    private MemberId addMember(Actor admin, String name, String email, String phone) {
+        JoinRequestSubmitted submitted = submitJoinRequest.execute(new SubmitJoinRequestCommand(SHORT_NAME, name, email, phone, true,
+                POLICY_VERSION, Language.EN));
         JoinRequestApproval approval = approveJoinRequest.execute(new ApproveJoinRequestCommand(admin, submitted.requestId()));
-        MemberId coachId = approval.member().id();
-        accounts.activate(admin.associationId(), coachId, COACH_EMAIL, password);
-        grantRole.execute(new GrantRoleCommand(admin, coachId, MemberRole.COACH));
-        return coachId;
+        MemberId memberId = approval.member().id();
+        accounts.activate(admin.associationId(), memberId, email, password);
+        return memberId;
     }
 
     private TrainingGroup createGroup(Actor admin, AssociationId associationId, MemberId coachId) {
@@ -161,10 +180,13 @@ class DevDataSeeder {
                 12, coachId));
     }
 
-    private Subscription giveAdminAPaidPack(Actor admin, MemberId adminId) {
-        Plan plan = createPlan.execute(new CreatePlanCommand(admin, "10-session pack", PlanTerms.pack(10, Set.of()),
+    private Plan createPack(Actor admin) {
+        return createPlan.execute(new CreatePlanCommand(admin, "10-session pack", PlanTerms.pack(10, Set.of()),
                 Money.ofEuros(new BigDecimal("30.00")), 90));
-        Subscription subscription = assignPlan.execute(new AssignPlanCommand(admin, adminId, plan.id(), null));
+    }
+
+    private Subscription givePaidPack(Actor admin, MemberId memberId, Plan plan) {
+        Subscription subscription = assignPlan.execute(new AssignPlanCommand(admin, memberId, plan.id(), null));
         LocalDate today = LocalDate.ofInstant(clock.instant(), ScheduleZone.LISBON.zoneId());
         PaymentRecorded paid = recordPayment.execute(new RecordPaymentCommand(admin, subscription.id(), subscription.price(), today,
                 PaymentMethod.CASH));
