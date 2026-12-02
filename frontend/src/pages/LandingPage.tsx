@@ -1,14 +1,4 @@
-import {
-  ArrowRightIcon,
-  CalendarCheckIcon,
-  ClipboardListIcon,
-  ListOrderedIcon,
-  LogInIcon,
-  MapPinIcon,
-  SmartphoneIcon,
-  TicketIcon,
-  TrophyIcon,
-} from 'lucide-react';
+import { ArrowRightIcon, ListOrderedIcon, LogInIcon, MapPinIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { BrandMark } from '@/components/BrandMark';
 import { SeatsMeter } from '@/components/SeatsMeter';
@@ -16,16 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 import { usePageTitle } from '@/lib/usePageTitle';
-
-/** Each `key` is a key of `t.landing.features`, read when rendering so it follows the active language. */
-const FEATURES = [
-  { key: 'book', icon: CalendarCheckIcon },
-  { key: 'waitlist', icon: ListOrderedIcon },
-  { key: 'plans', icon: TicketIcon },
-  { key: 'coach', icon: ClipboardListIcon },
-  { key: 'events', icon: TrophyIcon },
-  { key: 'anywhere', icon: SmartphoneIcon },
-] as const;
+import { LandingDemos } from './LandingDemos';
 
 const STEPS = ['register', 'join', 'play'] as const;
 
@@ -39,7 +20,7 @@ export function LandingPage() {
   return (
     <div className="grid gap-12 md:gap-16">
       <Hero />
-      <Features />
+      <LandingDemos />
       <Steps />
       <FinalCall />
     </div>
@@ -128,30 +109,6 @@ function SessionPreview() {
         {preview.waitlist}
       </div>
     </figure>
-  );
-}
-
-function Features() {
-  return (
-    <section aria-labelledby="landing-features" className="grid gap-6">
-      <h2 id="landing-features" className="text-2xl font-extrabold tracking-tight md:text-3xl">
-        {t.landing.featuresTitle}
-      </h2>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ key, icon: Icon }) => (
-          <li
-            key={key}
-            className="surface group grid content-start gap-3 p-5 transition-shadow hover:shadow-lg"
-          >
-            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand text-white shadow-[0_6px_18px_-6px_rgb(88_71_238/0.6)]">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <h3 className="text-base font-bold">{t.landing.features[key].title}</h3>
-            <p className="text-sm text-muted-foreground">{t.landing.features[key].body}</p>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 
