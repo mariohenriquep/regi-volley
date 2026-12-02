@@ -2,9 +2,11 @@ package com.regivolley.api.infrastructure.web.controller;
 
 import com.regivolley.api.infrastructure.security.RequestIds;
 import com.regivolley.api.infrastructure.web.dto.ApiError;
+import com.regivolley.api.infrastructure.web.mapper.ApiMessageWebMapper;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.webmvc.error.ErrorController;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,6 +27,7 @@ public class ErrorPageController implements ErrorController {
         Object attribute = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         int status = attribute instanceof Integer code ? code : 404;
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON)
-                .body(ApiError.ofStatus(status, RequestIds.of(request)));
+                .body(ApiMessageWebMapper.localize(ApiError.ofStatus(status, RequestIds.of(request)),
+                        request.getHeader(HttpHeaders.ACCEPT_LANGUAGE)));
     }
 }

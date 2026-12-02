@@ -8,8 +8,8 @@ structural rules are in `docs/architecture.md`. Read both before a structural ch
 identifiers and technical docs are in English - the product docs in `docs/requirements.md` stay in PT-PT.
 **User-facing text is bilingual** (English + European Portuguese, decided 30/11/2026): the frontend reads every
 text from the catalogues in `frontend/src/i18n/` (`en.ts` is the source, `pt.ts` must match it; never a literal in a
-component; screens not yet migrated are tracked in #106). Backend messages and emails are still English only until
-they are translated.
+component; screens not yet migrated are tracked in #106). The API answers its error messages in the request's
+`Accept-Language` (English or Portuguese, `ApiMessageWebMapper`); emails are still English only.
 
 This project follows the conventions of `../../TaskManager/task-manager-api` (same stack, same
 layering, same test style). When in doubt about an idiom, look there.

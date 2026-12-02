@@ -103,6 +103,20 @@ class TokenAuthenticationTest extends AbstractSecuredWebTest {
         assertThat(constant401Of(result)).isEqualTo(CONSTANT_401);
     }
 
+    @Test
+    void noTokenIsA401InPortugueseWhenTheRequestAsksForIt() throws Exception {
+        // Arrange - written by the filter chain, outside the controller advice
+        String request = PROBE;
+
+        // Act
+        ResultActions result = mockMvc.perform(get(request).header("Accept-Language", "pt-PT,pt;q=0.9"));
+
+        // Assert
+        result.andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
+                .andExpect(jsonPath("$.message").value("É preciso iniciar sessão"));
+    }
+
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {"expired", "not-yet-valid", "tampered", "alg-none", "hs256-with-public-key", "rs256", "wrong-audience",
             "wrong-issuer", "unknown-kid", "foreign-signature", "no-aid", "no-mid", "no-sv", "day-long", "garbage"})

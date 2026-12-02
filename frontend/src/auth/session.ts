@@ -1,6 +1,7 @@
 import createClient, { type Client } from 'openapi-fetch';
 import { unwrap } from '@/api/errors';
 import type { paths } from '@/api/schema.gen';
+import { currentTag } from '@/i18n';
 
 export type AuthStatus = 'unknown' | 'authenticated' | 'anonymous';
 
@@ -75,7 +76,12 @@ function browserLocks(): RefreshLock | null {
 
 export function createAuthSession(options: AuthSessionOptions): AuthSession {
   // Looked up per call so test doubles of the global fetch (MSW) are always honoured.
-  const send = options.fetch ?? ((request: Request) => globalThis.fetch(request));
+  const transport = options.fetch ?? ((request: Request) => globalThis.fetch(request));
+  // Every call names the language the app shows, so the API answers its messages in it (issue #115).
+  const send = (request: Request) => {
+    request.headers.set('Accept-Language', currentTag());
+    return transport(request);
+  };
   const locks = options.locks === undefined ? browserLocks() : options.locks;
   let accessToken: string | null = null;
   let status: AuthStatus = 'unknown';

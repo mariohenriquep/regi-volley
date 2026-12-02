@@ -6,7 +6,8 @@ import java.util.List;
 
 /**
  * The one error body of the API (threat model section 7): a stable {@code code} chosen by explicit mapping, a message that is
- * either generic or a business rule's own English text (architecture.md section 12), and the id of the request for the
+ * either generic or a business rule's own text (English, or Portuguese when the request asks for it: {@code ApiMessageWebMapper};
+ * architecture.md section 12), and the id of the request for the
  * logs. {@code fields} names the offending input fields on a 400, never their values. {@code reason} is present only on a refused
  * booking or cancellation and says why in a form a client can branch on ({@link RefusalReason}); it is added to {@code code}, which
  * stays {@code BUSINESS_RULE_VIOLATION} (422) or {@code CONFLICT} (409). No stack trace, no personal data.
