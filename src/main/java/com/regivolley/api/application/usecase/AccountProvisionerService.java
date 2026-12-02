@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
 import com.regivolley.api.application.identity.Membership;
@@ -44,16 +46,19 @@ public class AccountProvisionerService implements AccountProvisioner {
     private final MembershipStore memberships;
     private final EmailLinkIssuer links;
     private final AccountLinkMailer mailer;
+    private final LanguagePreferenceStore languages;
     private final TransactionRunner transactions;
     private final SecretGenerator secrets;
     private final Clock clock;
 
     public AccountProvisionerService(UserAccountStore users, MembershipStore memberships, EmailLinkStore links, SecretGenerator secrets,
-                                     AccountLinkMailer mailer, TransactionRunner transactions, Clock clock) {
+                                     AccountLinkMailer mailer, LanguagePreferenceStore languages, TransactionRunner transactions,
+                                     Clock clock) {
         this.users = users;
         this.memberships = memberships;
         this.links = new EmailLinkIssuer(links, secrets, clock);
         this.mailer = mailer;
+        this.languages = languages;
         this.transactions = transactions;
         this.secrets = secrets;
         this.clock = clock;
@@ -66,7 +71,8 @@ public class AccountProvisionerService implements AccountProvisioner {
             LOG.info("Nothing to send, the membership is already active or the account is disabled: association={} member={}", associationId, memberId);
             return;
         }
-        mailer.send(issued.account().email(), AccountLinkPurpose.ACTIVATION, issued.link());
+        mailer.send(issued.account().email(), AccountLinkPurpose.ACTIVATION, issued.link(),
+                languages.ofMember(associationId, memberId).orElse(Language.EN));
         LOG.info("Credentials provisioned: association={} member={} link={}", associationId, memberId, issued.link().reference());
     }
 

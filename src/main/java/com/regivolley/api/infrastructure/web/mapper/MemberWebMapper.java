@@ -58,7 +58,7 @@ public final class MemberWebMapper {
 
     public static AddMemberCommand addCommand(Actor actor, AddMemberRequest body) {
         return new AddMemberCommand(actor, body.name(), body.email(), body.phone(), body.levelId() == null ? null : new LevelId(body.levelId()),
-                Boolean.TRUE.equals(body.coach()));
+                Boolean.TRUE.equals(body.coach()), LanguageWebMapper.ofCurrentRequest());
     }
 
     public static ReactivateMemberCommand reactivateCommand(Actor actor, UUID memberId) {

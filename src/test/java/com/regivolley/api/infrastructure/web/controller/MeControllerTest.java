@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.web.controller;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.GetMyRolesQuery;
 import com.regivolley.api.application.result.MyRoles;
 import com.regivolley.api.domain.model.valueobject.MemberRole;
@@ -39,6 +40,23 @@ class MeControllerTest extends AbstractControllerWebTest {
         ArgumentCaptor<GetMyRolesQuery> query = ArgumentCaptor.forClass(GetMyRolesQuery.class);
         verify(getMyRolesUseCase).execute(query.capture());
         assertThat(query.getValue().actor()).isEqualTo(expectedActor());
+        assertThat(query.getValue().language()).isEqualTo(Language.EN);
+    }
+
+    @Test
+    void theAppsLanguageTravelsWithTheQuerySoTheMembersEmailsCanFollowIt() throws Exception {
+        // Arrange
+        when(getMyRolesUseCase.execute(any())).thenReturn(new MyRoles(List.of(MemberRole.MEMBER)));
+
+        // Act
+        var result = mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/v1/me")
+                .header("Authorization", bearer()).header("Accept-Language", "pt-PT"));
+
+        // Assert
+        result.andExpect(status().isOk());
+        ArgumentCaptor<GetMyRolesQuery> query = ArgumentCaptor.forClass(GetMyRolesQuery.class);
+        verify(getMyRolesUseCase).execute(query.capture());
+        assertThat(query.getValue().language()).isEqualTo(Language.PT);
     }
 
     @Test

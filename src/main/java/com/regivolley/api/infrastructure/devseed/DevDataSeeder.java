@@ -32,6 +32,7 @@ import com.regivolley.api.domain.model.entity.Plan;
 import com.regivolley.api.domain.model.entity.Subscription;
 import com.regivolley.api.domain.model.entity.TrainingGroup;
 import com.regivolley.api.domain.model.entity.Venue;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.domain.model.valueobject.AssociationId;
 import com.regivolley.api.domain.model.valueobject.LevelId;
 import com.regivolley.api.domain.model.valueobject.MemberId;
@@ -124,7 +125,7 @@ class DevDataSeeder {
     void seed() {
         AssociationRegistered registered = registerAssociation.execute(new RegisterAssociationCommand("Volei Lisboa", SHORT_NAME, null,
                 "Lisbon", "info@volei-lisboa.test", java.util.List.of("Beginner", "Intermediate", "Advanced"), "Dev Admin", ADMIN_EMAIL,
-                "912345678", true, POLICY_VERSION));
+                "912345678", true, POLICY_VERSION, Language.EN));
         AssociationId associationId = registered.associationId();
         MemberId adminId = registered.founderId();
         UUID adminUser = accounts.activate(associationId, adminId, ADMIN_EMAIL, password);
@@ -142,7 +143,7 @@ class DevDataSeeder {
     /** The coach asks to join, is approved at the entry level, activated, and given COACH. */
     private MemberId addCoach(Actor admin) {
         JoinRequestSubmitted submitted = submitJoinRequest.execute(new SubmitJoinRequestCommand(SHORT_NAME, "Dev Coach", COACH_EMAIL,
-                "912345679", true, POLICY_VERSION));
+                "912345679", true, POLICY_VERSION, Language.EN));
         JoinRequestApproval approval = approveJoinRequest.execute(new ApproveJoinRequestCommand(admin, submitted.requestId()));
         MemberId coachId = approval.member().id();
         accounts.activate(admin.associationId(), coachId, COACH_EMAIL, password);

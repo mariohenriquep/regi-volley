@@ -1,5 +1,6 @@
 package com.regivolley.api.application;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.Actor;
 import com.regivolley.api.application.command.ApproveJoinRequestCommand;
 import com.regivolley.api.application.command.ArchiveTrainingGroupCommand;
@@ -191,7 +192,7 @@ class AdminFlowIntegrationTest extends AbstractPostgresIntegrationTest {
     private RegisterAssociationCommand registration(String shortName) {
         return new RegisterAssociationCommand("Club " + shortName, shortName, null, "Lisbon", "info@" + shortName + ".example",
                 List.of("Beginner", "Intermediate", "Advanced"), "Ana Founder", "ana-" + unique() + "@example.com",
-                "912345678", true, "2026-01");
+                "912345678", true, "2026-01", Language.EN);
     }
 
     private void givenARegisteredAssociation() {
@@ -207,7 +208,7 @@ class AdminFlowIntegrationTest extends AbstractPostgresIntegrationTest {
     private Member joinedMember() {
         String email = "member-" + unique() + "@example.com";
         JoinRequestSubmitted submitted = submit.execute(new SubmitJoinRequestCommand(association().shortName().value(),
-                "Rita Member", email, "912345678", true, "2026-01"));
+                "Rita Member", email, "912345678", true, "2026-01", Language.EN));
         JoinRequestApproval approval = approve.execute(new ApproveJoinRequestCommand(founder, submitted.requestId()));
         return approval.member();
     }
@@ -449,12 +450,12 @@ class AdminFlowIntegrationTest extends AbstractPostgresIntegrationTest {
         // Arrange
         givenARegisteredAssociation();
         String shortName = association().shortName().value();
-        submit.execute(new SubmitJoinRequestCommand(shortName, "Rita", "rita@example.com", "912345678", true, "2026-01"));
+        submit.execute(new SubmitJoinRequestCommand(shortName, "Rita", "rita@example.com", "912345678", true, "2026-01", Language.EN));
         Executable pending = () -> submit.execute(new SubmitJoinRequestCommand(shortName, "Rita", "rita@example.com",
-                "912345678", true, "2026-01"));
+                "912345678", true, "2026-01", Language.EN));
         Member member = joinedMember();
         Executable existingMember = () -> submit.execute(new SubmitJoinRequestCommand(shortName, "Rita", member.email().value(),
-                "912345678", true, "2026-01"));
+                "912345678", true, "2026-01", Language.EN));
 
         // Act
         JoinRequestNotPossibleException forPending = assertThrows(JoinRequestNotPossibleException.class, pending);

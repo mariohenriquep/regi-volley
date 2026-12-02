@@ -1,6 +1,7 @@
 package com.regivolley.api.infrastructure.config;
 
 import com.regivolley.api.application.port.AccountLinkMailer;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.domain.port.Notifier;
 import com.regivolley.api.domain.repository.AssociationRepository;
 import com.regivolley.api.domain.repository.JoinRequestRepository;
@@ -115,8 +116,9 @@ public class MailConfiguration {
 
         @Bean
         Notifier notifier(@Qualifier("noticeDispatcher") MailDispatcher dispatcher, MailDelivery delivery, MailTemplates templates, MemberRepository members,
-                          SessionRepository sessions, AssociationRepository associations, JoinRequestRepository joinRequests) {
-            return new SmtpNotifier(dispatcher, delivery, templates, members, sessions, associations, joinRequests);
+                          SessionRepository sessions, AssociationRepository associations, JoinRequestRepository joinRequests,
+                          LanguagePreferenceStore languages) {
+            return new SmtpNotifier(dispatcher, delivery, templates, members, sessions, associations, joinRequests, languages);
         }
 
         /**

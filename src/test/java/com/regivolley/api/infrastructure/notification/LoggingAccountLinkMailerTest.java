@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
@@ -45,7 +46,7 @@ class LoggingAccountLinkMailerTest {
         AccountLink link = new AccountLink(reference, "raw-token-0123456789", Instant.parse("2026-10-19T09:00:00Z"));
 
         // Act
-        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link);
+        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link, Language.EN);
 
         // Assert
         assertThat(messages()).singleElement().satisfies(message -> {

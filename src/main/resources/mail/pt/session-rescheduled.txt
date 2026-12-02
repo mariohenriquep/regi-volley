@@ -1,0 +1,9 @@
+Olá,
+
+A sessão em que se inscreveu mudou de hora.
+
+Associação: {{association}}
+Era: {{before}} (hora de Lisboa)
+Passa a ser: {{when}} (hora de Lisboa)
+
+A sua reserva mantém-se. Se já não puder ir, cancele-a na app.

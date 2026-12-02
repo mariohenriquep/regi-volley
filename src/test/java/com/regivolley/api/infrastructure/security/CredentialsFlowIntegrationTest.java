@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.security;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.port.AccessTokenIssuer;
 
 import com.regivolley.api.application.identity.EmailLinkPolicy;
@@ -158,7 +159,7 @@ class CredentialsFlowIntegrationTest extends AbstractPostgresIntegrationTest {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         String email = "founder." + suffix + "@example.com";
         AssociationRegistered registered = register.execute(new RegisterAssociationCommand("Club " + suffix, "club-" + suffix, null,
-                "Lisbon", "info@club-" + suffix + ".example", List.of("Beginner"), "Founder Name", email, "912345678", true, "2026-01"));
+                "Lisbon", "info@club-" + suffix + ".example", List.of("Beginner"), "Founder Name", email, "912345678", true, "2026-01", Language.EN));
         return new Founder(registered.associationId(), registered.founderId(), email);
     }
 
@@ -273,7 +274,7 @@ class CredentialsFlowIntegrationTest extends AbstractPostgresIntegrationTest {
         Founder founder = registerFounder();
         String email = "rita." + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
         JoinRequestSubmitted submitted = submitJoinRequest.execute(new SubmitJoinRequestCommand(
-                shortNameOf(founder), "Rita Costa", email, "912345678", true, "2026-01"));
+                shortNameOf(founder), "Rita Costa", email, "912345678", true, "2026-01", Language.EN));
         JoinRequestApproval approval = approveJoinRequest.execute(new ApproveJoinRequestCommand(founder.actor(), submitted.requestId()));
         AccountLink link = sentLinkTo(email, AccountLinkPurpose.ACTIVATION);
 

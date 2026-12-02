@@ -1,11 +1,13 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.domain.model.entity.Association;
 import com.regivolley.api.domain.model.entity.JoinRequest;
 import com.regivolley.api.domain.model.entity.Member;
 import com.regivolley.api.domain.model.entity.Session;
 import com.regivolley.api.domain.model.valueobject.AssociationId;
 import com.regivolley.api.domain.model.valueobject.JoinRequestId;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.domain.model.valueobject.MemberId;
 import com.regivolley.api.domain.model.valueobject.SessionId;
 import com.regivolley.api.domain.port.Notifier;
@@ -39,6 +41,9 @@ import java.time.Instant;
  * theirs, so it is never printed, except in the warning to the administrators, who need to know who it is. The coach's cancellation
  * reason is shown (cleaned and cut); the administrator's reason for a rejection is not passed on by the port.
  *
+ * <p>Each message is written in its recipient's language, the one they last used in the app ({@link LanguagePreferenceStore},
+ * issue #117): a member's for the notices to members and administrators, the applicant's for a rejection; English when nobody said.
+ *
  * <p>Logs name ids only, never an address, a name or a reason.
  */
 public final class SmtpNotifier implements Notifier {
@@ -52,9 +57,11 @@ public final class SmtpNotifier implements Notifier {
     private final SessionRepository sessions;
     private final AssociationRepository associations;
     private final JoinRequestRepository joinRequests;
+    private final LanguagePreferenceStore languages;
 
     public SmtpNotifier(MailDispatcher dispatcher, MailDelivery delivery, MailTemplates templates, MemberRepository members,
-                        SessionRepository sessions, AssociationRepository associations, JoinRequestRepository joinRequests) {
+                        SessionRepository sessions, AssociationRepository associations, JoinRequestRepository joinRequests,
+                        LanguagePreferenceStore languages) {
         this.dispatcher = dispatcher;
         this.delivery = delivery;
         this.templates = templates;
@@ -62,6 +69,7 @@ public final class SmtpNotifier implements Notifier {
         this.sessions = sessions;
         this.associations = associations;
         this.joinRequests = joinRequests;
+        this.languages = languages;
     }
 
     @Override
@@ -72,9 +80,10 @@ public final class SmtpNotifier implements Notifier {
 
     @Override
     public void sessionCancelled(AssociationId associationId, SessionId sessionId, MemberId memberId, String reason) {
-        String shownReason = reason == null || reason.isBlank() ? "none given" : reason;
+        boolean noReason = reason == null || reason.isBlank();
         memberNotice("session cancelled", associationId, sessionId, memberId, NoticeKind.SESSION_CANCELLED, facts -> Map.of(
-                "association", facts.association().name(), "when", MailFormats.lisbon(facts.session().startsAt()), "reason", shownReason));
+                "association", facts.association().name(), "when", MailFormats.lisbon(facts.session().startsAt()),
+                "reason", noReason ? noReasonGiven(facts.language()) : reason));
     }
 
     @Override
@@ -100,12 +109,13 @@ public final class SmtpNotifier implements Notifier {
             List<Queued> mails = new ArrayList<>();
             mails.add(new Queued("no-show warning to the member (association=" + associationId + ", member=" + memberId + ")",
                     member.get().email().value(),
-                    templates.render(NoticeKind.NO_SHOW_MEMBER, Map.of("association", associationName, "count", count), Map.of())));
+                    templates.render(NoticeKind.NO_SHOW_MEMBER, languageOf(associationId, memberId),
+                            Map.of("association", associationName, "count", count), Map.of())));
             for (Member administrator : activeAdministrators(associationId)) {
                 if (!administrator.id().equals(memberId)) {
                     mails.add(new Queued("no-show warning to an administrator (association=" + associationId + ", administrator="
                             + administrator.id() + ", member=" + memberId + ")", administrator.email().value(),
-                            templates.render(NoticeKind.NO_SHOW_ADMIN,
+                            templates.render(NoticeKind.NO_SHOW_ADMIN, languageOf(associationId, administrator.id()),
                                     Map.of("association", associationName, "member", member.get().name(), "count", count), Map.of())));
                 }
             }
@@ -129,12 +139,13 @@ public final class SmtpNotifier implements Notifier {
                 LOG.info("Mail skipped, nobody to write to: join request rejected (association={}, request={})", associationId, requestId);
                 return;
             }
-            send(request.get().email().value(), NoticeKind.JOIN_REJECTED, Map.of("association", association.get().name()));
+            Language language = languages.ofJoinRequest(associationId, requestId).orElse(Language.EN);
+            send(request.get().email().value(), NoticeKind.JOIN_REJECTED, language, Map.of("association", association.get().name()));
         });
     }
 
     /** What a notice to one member is written from. {@code session} is null for notices that are not about a session. */
-    private record Facts(Member member, Association association, Session session) {
+    private record Facts(Member member, Association association, Session session, Language language) {
     }
 
     /** One message ready to hand to the mail server. */
@@ -156,8 +167,8 @@ public final class SmtpNotifier implements Notifier {
                 skipped(notice, associationId, memberId);
                 return;
             }
-            Facts facts = new Facts(member.get(), association.get(), session.orElse(null));
-            send(member.get().email().value(), kind, values.apply(facts));
+            Facts facts = new Facts(member.get(), association.get(), session.orElse(null), languageOf(associationId, memberId));
+            send(member.get().email().value(), kind, facts.language(), values.apply(facts));
         });
     }
 
@@ -173,8 +184,16 @@ public final class SmtpNotifier implements Notifier {
         return members.findByIds(associationId, ids).stream().filter(member -> !member.isAnonymised()).toList();
     }
 
-    private void send(String recipient, NoticeKind kind, Map<String, String> values) throws MessagingException {
-        delivery.deliver(recipient, templates.render(kind, values, Map.of()));
+    private Language languageOf(AssociationId associationId, MemberId memberId) {
+        return languages.ofMember(associationId, memberId).orElse(Language.EN);
+    }
+
+    private static String noReasonGiven(Language language) {
+        return language == Language.PT ? "nenhum" : "none given";
+    }
+
+    private void send(String recipient, NoticeKind kind, Language language, Map<String, String> values) throws MessagingException {
+        delivery.deliver(recipient, templates.render(kind, language, values, Map.of()));
     }
 
     private static void skipped(String notice, AssociationId associationId, MemberId memberId) {

@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
@@ -24,7 +25,7 @@ class MailTemplatesTest {
 
         for (NoticeKind kind : NoticeKind.values()) {
             // Act
-            MailContent content = templates.render(kind, texts, links);
+            MailContent content = templates.render(kind, Language.EN, texts, links);
 
             // Assert
             assertThat(content.subject()).isNotBlank().doesNotContain("{{").doesNotContain("Volley Club");
@@ -39,7 +40,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("association", HOSTILE, "when", "12/10/2026 18:30");
 
         // Act
-        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, texts, Map.of());
+        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(content.html()).doesNotContain("<script>").doesNotContain("alert(1)</script>");
@@ -53,7 +54,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("association", name, "when", "12/10/2026 18:30");
 
         // Act
-        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, texts, Map.of());
+        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(content.text()).contains("Volley Bcc: evil Club");
@@ -66,7 +67,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("association", "x".repeat(5_000), "when", "12/10/2026 18:30");
 
         // Act
-        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, texts, Map.of());
+        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(content.text()).doesNotContain("x".repeat(301)).contains("x".repeat(100));
@@ -78,7 +79,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("association", "{{when}}", "when", "12/10/2026 18:30");
 
         // Act
-        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, texts, Map.of());
+        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(content.text()).contains("{{when}}");
@@ -91,7 +92,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("expires", "19/10/2026 10:00");
 
         // Act
-        MailContent content = templates.render(NoticeKind.ACTIVATION, texts, Map.of("link", link));
+        MailContent content = templates.render(NoticeKind.ACTIVATION, Language.EN, texts, Map.of("link", link));
 
         // Assert
         assertThat(content.text()).contains(link);
@@ -102,7 +103,7 @@ class MailTemplatesTest {
     void aLinkThatIsNotHttpIsRefusedForGood() {
         // Arrange
         Map<String, String> texts = Map.of("expires", "19/10/2026 10:00");
-        Executable act = () -> templates.render(NoticeKind.ACTIVATION, texts, Map.of("link", "javascript:alert(1)"));
+        Executable act = () -> templates.render(NoticeKind.ACTIVATION, Language.EN, texts, Map.of("link", "javascript:alert(1)"));
 
         // Act
         PermanentMailFailure refused = assertThrows(PermanentMailFailure.class, act);
@@ -114,7 +115,7 @@ class MailTemplatesTest {
     @Test
     void aMissingValueIsAProgrammingErrorThatRetryingCannotCure() {
         // Arrange
-        Executable act = () -> templates.render(NoticeKind.BOOKING_PROMOTED, Map.of("association", "Volley Club"), Map.of());
+        Executable act = () -> templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, Map.of("association", "Volley Club"), Map.of());
 
         // Act
         PermanentMailFailure failure = assertThrows(PermanentMailFailure.class, act);
@@ -130,7 +131,7 @@ class MailTemplatesTest {
                 "when", "12/10/2026 18:30");
 
         // Act
-        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, texts, Map.of());
+        MailContent content = templates.render(NoticeKind.BOOKING_PROMOTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(content.text()).doesNotContain("://").doesNotContain("www.").doesNotContain("me@");
@@ -144,7 +145,7 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("expires", "19/10/2026 10:00");
 
         // Act
-        MailContent content = templates.render(NoticeKind.ACTIVATION, texts, Map.of("link", "https://app.example.org/activate#token=abc"));
+        MailContent content = templates.render(NoticeKind.ACTIVATION, Language.EN, texts, Map.of("link", "https://app.example.org/activate#token=abc"));
 
         // Assert
         assertThat(content.text()).contains("https://app.example.org/activate#token=abc");
@@ -156,13 +157,47 @@ class MailTemplatesTest {
         Map<String, String> texts = Map.of("association", "Volley Club");
 
         // Act
-        MailContent approved = templates.render(NoticeKind.JOIN_APPROVED, texts, Map.of());
-        MailContent rejected = templates.render(NoticeKind.JOIN_REJECTED, texts, Map.of());
+        MailContent approved = templates.render(NoticeKind.JOIN_APPROVED, Language.EN, texts, Map.of());
+        MailContent rejected = templates.render(NoticeKind.JOIN_REJECTED, Language.EN, texts, Map.of());
 
         // Assert
         assertThat(approved.text()).contains("If you did not ask to join, ignore this message");
         assertThat(approved.html()).contains("If you did not ask to join, ignore this message");
         assertThat(rejected.text()).contains("If you did not ask to join, ignore this message");
         assertThat(rejected.html()).contains("If you did not ask to join, ignore this message");
+    }
+
+    @Test
+    void everyNoticeAlsoHasAPortugueseSubjectAndBodyThatRenderWithTheirValues() {
+        // Arrange
+        Map<String, String> texts = Map.of("association", "Volley Club", "when", "12/10/2026 18:30", "reason", "Piso molhado",
+                "count", "3", "member", "Ana Silva", "expires", "19/10/2026 10:00", "before", "11/10/2026 18:30");
+        Map<String, String> links = Map.of("link", "https://app.example.org/activate#token=abc");
+
+        for (NoticeKind kind : NoticeKind.values()) {
+            // Act
+            MailContent english = templates.render(kind, Language.EN, texts, links);
+            MailContent portuguese = templates.render(kind, Language.PT, texts, links);
+
+            // Assert
+            assertThat(portuguese.subject()).isNotBlank().isEqualTo(kind.subject(Language.PT)).isNotEqualTo(english.subject());
+            assertThat(portuguese.text()).isNotBlank().doesNotContain("{{").doesNotContain("@@body@@").isNotEqualTo(english.text());
+            assertThat(portuguese.html()).startsWith("<!DOCTYPE html>").contains("lang=\"pt-PT\"").doesNotContain("{{")
+                    .doesNotContain("@@body@@");
+        }
+    }
+
+    @Test
+    void thePortugueseJoinNoticesAlsoTellAStrangerToIgnoreThem() {
+        // Arrange
+        Map<String, String> texts = Map.of("association", "Volley Club");
+
+        // Act
+        MailContent approved = templates.render(NoticeKind.JOIN_APPROVED, Language.PT, texts, Map.of());
+        MailContent rejected = templates.render(NoticeKind.JOIN_REJECTED, Language.PT, texts, Map.of());
+
+        // Assert
+        assertThat(approved.text()).containsIgnoringCase("ignore esta mensagem");
+        assertThat(rejected.text()).containsIgnoringCase("ignore esta mensagem");
     }
 }

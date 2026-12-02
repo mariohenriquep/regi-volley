@@ -1,0 +1,7 @@
+Olá,
+
+O seu pedido para aderir a {{association}} não foi aprovado.
+
+Se acha que se trata de um engano, contacte diretamente a associação.
+
+Se não pediu para aderir, ignore esta mensagem.

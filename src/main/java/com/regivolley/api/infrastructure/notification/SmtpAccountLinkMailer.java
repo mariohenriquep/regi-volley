@@ -4,6 +4,7 @@ import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
 import com.regivolley.api.application.port.AccountLinkMailer;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
+import com.regivolley.api.domain.model.valueobject.Language;
 
 import java.util.Map;
 
@@ -29,11 +30,11 @@ public final class SmtpAccountLinkMailer implements AccountLinkMailer {
     }
 
     @Override
-    public void send(EmailAddress accountEmail, AccountLinkPurpose purpose, AccountLink link) {
+    public void send(EmailAddress accountEmail, AccountLinkPurpose purpose, AccountLink link, Language language) {
         NoticeKind kind = NoticeKind.of(purpose);
         String description = purpose + " link " + link.reference();
         dispatcher.submit(description, () -> {
-            MailContent content = templates.render(kind, Map.of("expires", MailFormats.lisbon(link.expiresAt())),
+            MailContent content = templates.render(kind, language, Map.of("expires", MailFormats.lisbon(link.expiresAt())),
                     Map.of("link", links.forAccountLink(purpose, link.token())));
             delivery.deliver(accountEmail.value(), content);
         });

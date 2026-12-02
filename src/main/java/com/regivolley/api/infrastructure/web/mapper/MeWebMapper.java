@@ -12,7 +12,7 @@ public final class MeWebMapper {
     }
 
     public static GetMyRolesQuery rolesQuery(Actor caller) {
-        return new GetMyRolesQuery(caller);
+        return new GetMyRolesQuery(caller, LanguageWebMapper.ofCurrentRequest());
     }
 
     public static MeResponse toResponse(Actor caller, MyRoles roles) {

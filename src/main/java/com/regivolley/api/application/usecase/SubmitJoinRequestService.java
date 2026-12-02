@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.SubmitJoinRequestCommand;
 import com.regivolley.api.application.port.AttemptThrottle;
 import com.regivolley.api.application.port.TransactionRunner;
@@ -36,16 +37,18 @@ public class SubmitJoinRequestService implements SubmitJoinRequestUseCase {
     private final MemberRepository members;
     private final JoinRequestRepository joinRequests;
     private final AttemptThrottle throttle;
+    private final LanguagePreferenceStore languages;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public SubmitJoinRequestService(AssociationRepository associations, MemberRepository members,
                                     JoinRequestRepository joinRequests, AttemptThrottle throttle,
-                                    TransactionRunner transactions, Clock clock) {
+                                    LanguagePreferenceStore languages, TransactionRunner transactions, Clock clock) {
         this.associations = associations;
         this.members = members;
         this.joinRequests = joinRequests;
         this.throttle = throttle;
+        this.languages = languages;
         this.unitOfWork = new UnitOfWork(transactions);
         this.clock = clock;
     }
@@ -68,7 +71,10 @@ public class SubmitJoinRequestService implements SubmitJoinRequestUseCase {
                 throw new JoinRequestNotPossibleException();
             }
             JoinRequest request = JoinRequestFactory.create(association.id(), contact, consent, clock);
-            return new JoinRequestSubmitted(joinRequests.save(request).id());
+            JoinRequest saved = joinRequests.save(request);
+            // The applicant's mails (approved, rejected, the activation link) go in the language they asked in (issue #117).
+            languages.rememberForJoinRequest(association.id(), saved.id(), command.language());
+            return new JoinRequestSubmitted(saved.id());
         });
     }
 }

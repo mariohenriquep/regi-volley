@@ -1,5 +1,7 @@
 package com.regivolley.api.infrastructure.web.controller;
 
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.GetPublicAssociationQuery;
 import com.regivolley.api.application.command.RegisterAssociationCommand;
 import com.regivolley.api.application.command.SubmitJoinRequestCommand;
@@ -214,6 +216,23 @@ class PublicAssociationControllerTest extends AbstractControllerWebTest {
         assertThat(command.getValue().shortName()).isEqualTo("club-voley");
         assertThat(command.getValue().email()).isEqualTo("rita@example.com");
         assertThat(command.getValue().consentAccepted()).isTrue();
+        assertThat(command.getValue().language()).isEqualTo(Language.EN);
+    }
+
+    @Test
+    void aJoinRequestSentFromThePortugueseAppCarriesPortugueseForItsEmails() throws Exception {
+        // Arrange
+        when(submitJoinRequestUseCase.execute(any())).thenReturn(new JoinRequestSubmitted(JoinRequestId.generate()));
+
+        // Act
+        var result = mockMvc.perform(withJson(MockMvcRequestBuilders.post("/api/v1/public/associations/club-voley/join-requests")
+                .with(fromNewClient()).header("Accept-Language", "pt-PT,pt;q=0.9,en;q=0.8"), JOIN));
+
+        // Assert
+        result.andExpect(status().isAccepted());
+        ArgumentCaptor<SubmitJoinRequestCommand> command = ArgumentCaptor.forClass(SubmitJoinRequestCommand.class);
+        verify(submitJoinRequestUseCase).execute(command.capture());
+        assertThat(command.getValue().language()).isEqualTo(Language.PT);
     }
 
     @Test

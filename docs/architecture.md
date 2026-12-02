@@ -277,6 +277,16 @@ what an event publishes (title, time, place, district, description, sign-up link
 `ListPublicEventsService` adds only the organiser's name and short name. Every other event read and every write is scoped by
 `association_id` like the rest, and `EventRepositoryAdapterTest` carries the isolation case.
 
+**The language of a person's emails (issue #117)** is a contact preference kept beside the aggregates, not in them:
+`member_language(member_id, association_id, language)`, tied to its tenant by the composite foreign key to `members(association_id,
+id)`, and `join_request_language(join_request_id, association_id, language)`. `LanguagePreferenceStore` (`application.port`) reads
+them only with the association, and `LanguagePreferenceStoreAdapterTest` carries the isolation case. The web layer turns the request's
+`Accept-Language` into a `Language` (`LanguageWebMapper`) on the commands that can lead to a mail: `GET /me` (asked each time the app
+opens or changes language) stores the member's, a join request and an association's founder keep the language of the page they were
+sent from, a member added by an administrator starts with the administrator's, and an approved request passes its language to the new
+member. Every mail (`SmtpNotifier`, `AccountLinkMailer`) then goes in the recipient's language, English when none is known; a
+password-reset link goes in the language of the page that asked for it.
+
 **The one exception: the credential tables.** `app_user` is a *person's* identity, not tenant business data, and one person
 may later belong to several associations, so it has no `association_id`. Neither have the tables that hang off the account
 (`refresh_token`, `email_link`); every association-bound fact lives in `membership(user_id, association_id, member_id, ...)`,
@@ -487,8 +497,8 @@ trace, which can quote an address. A task that dies with an `Error` still frees 
 whole notice with nothing sent, and a failing mailbox is retried alone, so nobody gets a second copy. The queue is in memory (a restart loses
 what waited, like the rate limiter: the user asks again).
 
-*What a message contains.* Fixed English subjects (`NoticeKind`), never a value. Bodies are plain text plus simple HTML from
-`mail/<notice>.txt|html` inside `mail/layout.*`, filled by `MailTemplates` in one pass of `{{placeholder}}` substitution (a value that
+*What a message contains.* Fixed subjects (`NoticeKind`, one per language), never a value. Bodies are plain text plus simple HTML
+from `mail/<notice>.txt|html` inside `mail/layout.*` (English) or `mail/pt/...` (European Portuguese), filled by `MailTemplates` in one pass of `{{placeholder}}` substitution (a value that
 looks like a placeholder is not expanded; a placeholder without a value fails instead of sending half a mail). Every value is data:
 control, format and line-separator characters become spaces (header injection, bidi spoofing), it is cut at 200 characters, text a mail
 client would make clickable (`://`, `www.`, `@`) is broken with a zero-width space (a visitor-chosen association name such as `Win at
@@ -799,7 +809,8 @@ it sets `<html lang>`, saves the choice and remounts the app under a new key, so
 has the switch (`LanguageSwitch`). Dates keep Lisbon time and follow the language for words (`lib/lisbon.ts`: "Terça-feira,
 14 de julho"); euros follow it too (`lib/money.ts`: "50,00 €"). Tests run in English: `test/setup.ts` resets the language
 after each test. Every API call sends `Accept-Language` with the language shown (`auth/session.ts`: `en-GB` or `pt-PT`), so
-the API's own messages arrive in it (section 12, *Language of the messages*); the emails are still English.
+the API's own messages arrive in it (section 12, *Language of the messages*), and the API remembers it for the member's emails
+(section 8, *The language of a person's emails*).
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,

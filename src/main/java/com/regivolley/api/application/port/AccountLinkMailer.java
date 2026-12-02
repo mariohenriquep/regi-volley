@@ -3,6 +3,7 @@ package com.regivolley.api.application.port;
 import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
+import com.regivolley.api.domain.model.valueobject.Language;
 
 /**
  * Outbound port that delivers a single-use link to the mailbox of the <em>account</em> (threat model D-11): the address the
@@ -12,5 +13,6 @@ import com.regivolley.api.domain.model.valueobject.EmailAddress;
  */
 public interface AccountLinkMailer {
 
-    void send(EmailAddress accountEmail, AccountLinkPurpose purpose, AccountLink link);
+    /** Sends the link in {@code language}, the one its reader last used in the app (issue #117). */
+    void send(EmailAddress accountEmail, AccountLinkPurpose purpose, AccountLink link, Language language);
 }

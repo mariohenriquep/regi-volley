@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.ApproveJoinRequestCommand;
 import com.regivolley.api.application.port.AccountProvisioner;
 import com.regivolley.api.application.result.JoinRequestApproval;
@@ -49,6 +51,8 @@ import static org.mockito.Mockito.when;
 class ApproveJoinRequestServiceTest {
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private AssociationRepository associations;
     @Mock
     private MemberRepository members;
@@ -72,7 +76,7 @@ class ApproveJoinRequestServiceTest {
         admin = Data.admin(association);
         request = JoinRequestFactory.create(association.id(), ContactDetails.of("Rita Costa", EmailAddress.of("rita@example.com"),
                 PhoneNumber.of("912345678")), GdprConsent.record(true, "2026-01", Data.CLOCK), Data.CLOCK);
-        useCase = new ApproveJoinRequestService(associations, members, joinRequests, transactions, notifier, provisioner, Data.CLOCK);
+        useCase = new ApproveJoinRequestService(associations, members, joinRequests, transactions, notifier, provisioner, languages, Data.CLOCK);
         lenient().when(associations.findById(association.id())).thenReturn(Optional.of(association));
         lenient().when(members.findById(association.id(), admin.id())).thenReturn(Optional.of(admin));
         lenient().when(joinRequests.findById(association.id(), request.id())).thenReturn(Optional.of(request));
@@ -222,5 +226,31 @@ class ApproveJoinRequestServiceTest {
 
         // Assert
         verifyNoInteractions(provisioner);
+    }
+
+    @Test
+    void theNewMemberInheritsTheLanguageOfTheirRequestBeforeTheyAreProvisioned() {
+        // Arrange
+        when(languages.ofJoinRequest(association.id(), request.id())).thenReturn(Optional.of(Language.PT));
+
+        // Act
+        JoinRequestApproval approval = useCase.execute(new ApproveJoinRequestCommand(Data.actor(admin), request.id()));
+
+        // Assert
+        var order = inOrder(languages, provisioner);
+        order.verify(languages).rememberForMember(association.id(), approval.member().id(), Language.PT);
+        order.verify(provisioner).provision(association.id(), approval.member().id(), approval.member().email());
+    }
+
+    @Test
+    void aRequestWithNoKnownLanguageLeavesTheNewMemberWithoutOne() {
+        // Arrange
+        when(languages.ofJoinRequest(association.id(), request.id())).thenReturn(Optional.empty());
+
+        // Act
+        useCase.execute(new ApproveJoinRequestCommand(Data.actor(admin), request.id()));
+
+        // Assert
+        verify(languages, never()).rememberForMember(any(), any(), any());
     }
 }

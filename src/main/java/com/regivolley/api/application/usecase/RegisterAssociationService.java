@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.RegisterAssociationCommand;
 import com.regivolley.api.application.port.AccountProvisioner;
 import com.regivolley.api.application.port.AttemptThrottle;
@@ -42,16 +43,18 @@ public class RegisterAssociationService implements RegisterAssociationUseCase {
     private final MemberRepository members;
     private final AccountProvisioner provisioner;
     private final AttemptThrottle throttle;
+    private final LanguagePreferenceStore languages;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public RegisterAssociationService(AssociationRepository associations, MemberRepository members,
                                       TransactionRunner transactions, AccountProvisioner provisioner,
-                                      AttemptThrottle throttle, Clock clock) {
+                                      AttemptThrottle throttle, LanguagePreferenceStore languages, Clock clock) {
         this.associations = associations;
         this.members = members;
         this.provisioner = provisioner;
         this.throttle = throttle;
+        this.languages = languages;
         this.unitOfWork = new UnitOfWork(transactions);
         this.clock = clock;
     }
@@ -75,7 +78,9 @@ public class RegisterAssociationService implements RegisterAssociationUseCase {
                 throw new ShortNameAlreadyTakenException(shortName);
             }
             associations.save(association);
-            return members.save(founder);
+            Member stored = members.save(founder);
+            languages.rememberForMember(stored.associationId(), stored.id(), command.language());
+            return stored;
         });
         AccountProvisioning.afterCommit(provisioner, storedFounder);
         return new AssociationRegistered(storedFounder.associationId(), storedFounder.id());

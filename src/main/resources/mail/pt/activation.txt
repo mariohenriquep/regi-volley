@@ -1,0 +1,9 @@
+Olá,
+
+Alguém pediu para dar acesso ao RegiVolley a este endereço de email. Para ativar a conta e escolher uma palavra-passe, abra esta ligação:
+
+{{link}}
+
+A ligação só pode ser usada uma vez e expira a {{expires}} (hora de Lisboa).
+
+Se não estava à espera desta mensagem, pode ignorá-la: nada acontece enquanto a ligação não for usada.

@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.ApproveJoinRequestCommand;
 import com.regivolley.api.application.port.AccountProvisioner;
 import com.regivolley.api.application.port.TransactionRunner;
@@ -32,17 +33,20 @@ public class ApproveJoinRequestService implements ApproveJoinRequestUseCase {
     private final JoinRequestRepository joinRequests;
     private final Notifier notifier;
     private final AccountProvisioner provisioner;
+    private final LanguagePreferenceStore languages;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public ApproveJoinRequestService(AssociationRepository associations, MemberRepository members,
                                      JoinRequestRepository joinRequests, TransactionRunner transactions,
-                                     Notifier notifier, AccountProvisioner provisioner, Clock clock) {
+                                     Notifier notifier, AccountProvisioner provisioner, LanguagePreferenceStore languages,
+                                     Clock clock) {
         this.associations = associations;
         this.members = members;
         this.joinRequests = joinRequests;
         this.notifier = notifier;
         this.provisioner = provisioner;
+        this.languages = languages;
         this.unitOfWork = new UnitOfWork(transactions);
         this.clock = clock;
     }
@@ -65,6 +69,9 @@ public class ApproveJoinRequestService implements ApproveJoinRequestUseCase {
         Member member = MemberFactory.fromApprovedJoinRequest(association, approved);
         JoinRequest storedRequest = joinRequests.save(approved);
         Member storedMember = members.save(member);
+        // The new member keeps the language they asked to join in, before the approval and activation mails are written (issue #117).
+        languages.ofJoinRequest(associationId, request.id())
+                .ifPresent(language -> languages.rememberForMember(associationId, storedMember.id(), language));
         return Outcome.of(new JoinRequestApproval(storedRequest, storedMember),
                 List.of(n -> n.memberApproved(associationId, storedMember.id())));
     }

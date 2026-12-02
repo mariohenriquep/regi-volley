@@ -1,0 +1,8 @@
+Olá,
+
+Boas notícias: vagou um lugar e passou da lista de espera para a sessão.
+
+Associação: {{association}}
+Sessão: {{when}} (hora de Lisboa)
+
+A sua reserva está agora confirmada. Se já não puder ir, cancele-a no RegiVolley o mais depressa possível para que outra pessoa fique com o lugar.
