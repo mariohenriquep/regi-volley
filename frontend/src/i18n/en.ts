@@ -7,6 +7,7 @@ import { adminEn } from './sections/admin';
 import { membersEn } from './sections/members';
 import { paymentsEn } from './sections/payments';
 import { setupEn } from './sections/setup';
+import { landingEn } from './sections/landing';
 
 /**
  * The English texts: the source catalogue. Plain strings, or functions where a text carries a value (counts take care
@@ -90,6 +91,7 @@ export const en = {
   ...membersEn,
   ...paymentsEn,
   ...setupEn,
+  ...landingEn,
   form: {
     checkTheFollowing: 'Please check the following:',
     datePlaceholder: 'dd/mm/yyyy',

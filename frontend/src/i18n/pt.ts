@@ -7,6 +7,7 @@ import { adminPt } from './sections/admin';
 import { membersPt } from './sections/members';
 import { paymentsPt } from './sections/payments';
 import { setupPt } from './sections/setup';
+import { landingPt } from './sections/landing';
 
 /** Os textos em português europeu. A mesma forma que `en.ts`; a compilação falha se faltar uma chave. */
 const plural = (count: number, one: string, other: string) =>
@@ -86,6 +87,7 @@ export const pt: Catalog = {
   ...membersPt,
   ...paymentsPt,
   ...setupPt,
+  ...landingPt,
   form: {
     checkTheFollowing: 'Verifique o seguinte:',
     datePlaceholder: 'dd/mm/aaaa',

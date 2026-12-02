@@ -56,7 +56,7 @@ describe('route guards', () => {
     server.use(refreshRejected);
 
     // Act
-    const { router } = renderApp('/');
+    const { router } = renderApp('/me/history');
 
     // Assert
     expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();

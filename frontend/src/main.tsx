@@ -9,6 +9,7 @@ import { routes } from '@/app/routes';
 import { createAuthSession } from '@/auth/session';
 import { startServiceWorker } from '@/pwa/register';
 import { createUpdateStore } from '@/pwa/store';
+import { applyTheme, savedTheme } from '@/theme/theme';
 
 // Same origin: the API is served under /api next to the app (Vite proxy in dev, reverse proxy in production).
 const session = createAuthSession({ baseUrl: window.location.origin });
@@ -19,6 +20,9 @@ const router = createBrowserRouter(routes);
 // half-filled form is never reloaded away.
 const updates = createUpdateStore();
 startServiceWorker(updates, registerSW);
+
+// Paint in the saved theme before anything renders, so a dark choice never flashes light.
+applyTheme(savedTheme());
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root is missing from index.html');

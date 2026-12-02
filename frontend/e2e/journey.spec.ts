@@ -91,6 +91,10 @@ test('a founder registers through the UI, activates by the emailed link and sign
 
   // Register an association through the form
   await page.goto('/');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Every training session, booked in a tap.' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Sign in' }).first().click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
   await page.getByRole('main').getByRole('link', { name: 'Register an association' }).click();
   await expect(page.getByRole('heading', { name: 'Register an association' })).toBeVisible();

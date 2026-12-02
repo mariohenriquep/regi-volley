@@ -3,8 +3,8 @@
 @import './styles/shadcn.css';
 @import '@fontsource-variable/archivo';
 
-/* Dark mode follows the operating system; there is no in-app toggle (yet). */
-@custom-variant dark (@media (prefers-color-scheme: dark));
+/* Dark mode follows the theme the user picked (light, dark or the system's), applied as data-theme on <html> (src/theme). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -60,7 +60,8 @@
 
 /*
  * RegiVolley theme "Rede": the deep blue and yellow of an indoor ball (issue #100).
- * Light values on :root, dark values under prefers-color-scheme. Components read only these tokens.
+ * Light values on :root, dark values on :root[data-theme='dark'] (src/theme sets it before the first render). Components
+ * read only these tokens, so another visual direction swaps this block and nothing else.
  *   header      the app bar (stays deep blue in both modes)
  *   highlight   ball yellow: brand mark and the active-tab indicator, never body text
  *   success / warning (+ -soft)   booking states: confirmed, waitlisted
@@ -110,50 +111,56 @@
   --sidebar-ring: #3d6fd6;
 }
 
+/* Before the script runs, a dark system gets at least a dark page, not a white flash. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     color-scheme: dark;
     --background: #0a1120;
-    --foreground: #e7ecf6;
-    --card: #121b2e;
-    --card-foreground: #e7ecf6;
-    --popover: #16203a;
-    --popover-foreground: #e7ecf6;
-    --primary: #8db2ff;
-    --primary-foreground: #0a1120;
-    --secondary: #1d2943;
-    --secondary-foreground: #e7ecf6;
-    --muted: #1a2540;
-    --muted-foreground: #9eaac2;
-    --accent: #1d2943;
-    --accent-foreground: #e7ecf6;
-    --destructive: #ff7a7a;
-    --danger-soft: #3a1820;
-    --border: rgb(255 255 255 / 0.1);
-    --input: rgb(255 255 255 / 0.16);
-    --ring: #8db2ff;
-    --header: #0d2552;
-    --header-foreground: #ffffff;
-    --highlight: #ffc928;
-    --highlight-foreground: #0f1a33;
-    --success: #6ad6ab;
-    --success-soft: #12352b;
-    --warning: #ffd36b;
-    --warning-soft: #3a2e0c;
-    --chart-1: #8db2ff;
-    --chart-2: #ffc928;
-    --chart-3: #4f7fe0;
-    --chart-4: #6ad6ab;
-    --chart-5: #9eaac2;
-    --sidebar: #121b2e;
-    --sidebar-foreground: #e7ecf6;
-    --sidebar-primary: #8db2ff;
-    --sidebar-primary-foreground: #0a1120;
-    --sidebar-accent: #1d2943;
-    --sidebar-accent-foreground: #e7ecf6;
-    --sidebar-border: rgb(255 255 255 / 0.1);
-    --sidebar-ring: #8db2ff;
   }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0a1120;
+  --foreground: #e7ecf6;
+  --card: #121b2e;
+  --card-foreground: #e7ecf6;
+  --popover: #16203a;
+  --popover-foreground: #e7ecf6;
+  --primary: #8db2ff;
+  --primary-foreground: #0a1120;
+  --secondary: #1d2943;
+  --secondary-foreground: #e7ecf6;
+  --muted: #1a2540;
+  --muted-foreground: #9eaac2;
+  --accent: #1d2943;
+  --accent-foreground: #e7ecf6;
+  --destructive: #ff7a7a;
+  --danger-soft: #3a1820;
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.16);
+  --ring: #8db2ff;
+  --header: #0d2552;
+  --header-foreground: #ffffff;
+  --highlight: #ffc928;
+  --highlight-foreground: #0f1a33;
+  --success: #6ad6ab;
+  --success-soft: #12352b;
+  --warning: #ffd36b;
+  --warning-soft: #3a2e0c;
+  --chart-1: #8db2ff;
+  --chart-2: #ffc928;
+  --chart-3: #4f7fe0;
+  --chart-4: #6ad6ab;
+  --chart-5: #9eaac2;
+  --sidebar: #121b2e;
+  --sidebar-foreground: #e7ecf6;
+  --sidebar-primary: #8db2ff;
+  --sidebar-primary-foreground: #0a1120;
+  --sidebar-accent: #1d2943;
+  --sidebar-accent-foreground: #e7ecf6;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #8db2ff;
 }
 
 @layer base {
