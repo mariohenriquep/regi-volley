@@ -127,6 +127,44 @@ class ApiExceptionHandlerTest extends AbstractSecuredWebTest {
         result.andExpect(jsonPath("$.message").value("The association must keep at least one active administrator"));
     }
 
+    @Test
+    void aBusinessConflictAnswersInPortugueseWhenTheRequestAsksForIt() throws Exception {
+        // Arrange
+        String path = "/api/v1/test/fail/last-admin";
+
+        // Act
+        ResultActions result = mockMvc.perform(get(path).header("Authorization", bearer()).header("Accept-Language", "pt-PT"));
+
+        // Assert - only the message changes; the code clients branch on stays
+        result.andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("CONFLICT"))
+                .andExpect(jsonPath("$.message").value("A associação tem de manter pelo menos um administrador ativo"));
+    }
+
+    @Test
+    void aGenericBodyAnswersInPortugueseWhenTheRequestAsksForIt() throws Exception {
+        // Arrange
+        String path = "/api/v1/test/fail/member-not-found";
+
+        // Act
+        ResultActions result = mockMvc.perform(get(path).header("Authorization", bearer()).header("Accept-Language", "pt"));
+
+        // Assert
+        result.andExpect(status().isNotFound()).andExpect(jsonPath("$.message").value("O recurso pedido não existe"));
+    }
+
+    @Test
+    void anotherLanguageGetsTheEnglishMessage() throws Exception {
+        // Arrange
+        String path = "/api/v1/test/fail/last-admin";
+
+        // Act
+        ResultActions result = mockMvc.perform(get(path).header("Authorization", bearer()).header("Accept-Language", "fr-FR"));
+
+        // Assert
+        result.andExpect(jsonPath("$.message").value("The association must keep at least one active administrator"));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"business-rule", "anonymised"})
     void otherBusinessRulesAre422WithTheirEnglishMessage(String kind) throws Exception {

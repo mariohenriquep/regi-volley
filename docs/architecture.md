@@ -573,6 +573,15 @@ are formatted in `Europe/Lisbon` as `dd/MM/yyyy HH:mm`, never raw UTC. Invariant
 reconstitution data, null arguments) use English messages and are never shown to users - they map
 to a generic error.
 
+**Language of the messages (issue #115).** The messages stay English in the domain. The web layer answers them in European
+Portuguese when the request's `Accept-Language` prefers Portuguese (`pt`, `pt-PT`, `pt-BR`; best match between `en` and `pt`,
+English for anything else or no header): `ApiMessageWebMapper` (`infrastructure.web.mapper`) holds the table of the English messages,
+exact or as patterns that carry the values they quote (a Lisbon date, a count, a field name, a status), and `ApiExceptionHandler`,
+`ErrorPageController` and the filter chain's `ApiErrorWriter` pass every body through it. Only `message` changes; `code`, `reason`
+and `fields` stay what clients branch on. A message the table does not know is answered in English, so a new rule never breaks a
+response; `ApiMessageWebMapperTest` scans the main sources for every fixed message of a `BusinessRuleException` and every refused
+action, and fails when one has no Portuguese text.
+
 **Machine-readable reasons (issue #57).** `code` stays `BUSINESS_RULE_VIOLATION` (422) or `CONFLICT` (409) and is what existing clients
 read; a refused booking or cancellation adds a stable `reason` to the same body, so a client branches on it instead of on the message
 text (which may be reworded). It is derived from the domain exception, never from its message, by `RefusalReasonWebMapper`
@@ -789,7 +798,8 @@ a language code and nothing personal: the one exception to the no-storage lint r
 it sets `<html lang>`, saves the choice and remounts the app under a new key, so every text is read again. The footer
 has the switch (`LanguageSwitch`). Dates keep Lisbon time and follow the language for words (`lib/lisbon.ts`: "Terça-feira,
 14 de julho"); euros follow it too (`lib/money.ts`: "50,00 €"). Tests run in English: `test/setup.ts` resets the language
-after each test. The API's own 4xx messages and the emails are still English.
+after each test. Every API call sends `Accept-Language` with the language shown (`auth/session.ts`: `en-GB` or `pt-PT`), so
+the API's own messages arrive in it (section 12, *Language of the messages*); the emails are still English.
 
 **Client generation.** `npm run api:generate` turns `docs/api/openapi.json` (kept in sync with the controllers by
 `OpenApiContractTest`) into `src/api/schema.gen.ts` with openapi-typescript. Requests go through openapi-fetch, so paths,
@@ -837,7 +847,7 @@ and fails when the committed file differs; CI runs it.
 
 **Errors.** Every failed call becomes an `ApiError` with `status`, `code`, `message`, `fields` and `requestId` from the API's one error
 body.
-- **Message shown:** the API's own English message for a 4xx (those messages never quote input); generic text for a 5xx or for a
+- **Message shown:** the API's own message for a 4xx, in the app's language (those messages never quote input); generic text for a 5xx or for a
   body that is not the API's shape.
 - **Reference:** the request id is shown so a user can quote it to support.
 - **No connection:** an unreachable server is `NETWORK_ERROR`.

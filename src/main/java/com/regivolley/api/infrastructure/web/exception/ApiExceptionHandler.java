@@ -30,6 +30,7 @@ import com.regivolley.api.application.exception.ServiceBusyException;
 import com.regivolley.api.infrastructure.security.RequestIds;
 import com.regivolley.api.infrastructure.web.dto.AcknowledgementResponse;
 import com.regivolley.api.infrastructure.web.dto.ApiError;
+import com.regivolley.api.infrastructure.web.mapper.ApiMessageWebMapper;
 import com.regivolley.api.infrastructure.web.mapper.RefusalReasonWebMapper;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -45,6 +46,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -153,7 +156,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
-                .body(ApiError.unauthenticated(requestId()));
+                .body(localized(ApiError.unauthenticated(requestId())));
     }
 
     // ---- credentials: one answer per failure, whatever the reason (threat model D-10) -----------------------------
@@ -177,14 +180,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<ApiError> handleServiceBusy(ServiceBusyException ex) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
-                .body(ApiError.serviceBusy(requestId()));
+                .body(localized(ApiError.serviceBusy(requestId())));
     }
 
     @ExceptionHandler(RateLimitExceededException.class)
     public ResponseEntity<ApiError> handleRateLimited(RateLimitExceededException ex) {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
-                .body(ApiError.tooManyRequests(requestId()));
+                .body(localized(ApiError.tooManyRequests(requestId())));
     }
 
     // ---- bad input -----------------------------------------------------------------------------------------------
@@ -261,12 +264,20 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return false;
     }
 
+    /** The body in the language the request prefers (issue #115): Portuguese for {@code pt*}, otherwise English. */
+    private static ApiError localized(ApiError body) {
+        String acceptLanguage = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes
+                ? attributes.getRequest().getHeader(HttpHeaders.ACCEPT_LANGUAGE)
+                : null;
+        return ApiMessageWebMapper.localize(body, acceptLanguage);
+    }
+
     private static String requestId() {
         return RequestIds.current();
     }
 
     private static ResponseEntity<ApiError> json(HttpStatus status, ApiError body) {
-        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(body);
+        return ResponseEntity.status(status).contentType(MediaType.APPLICATION_JSON).body(localized(body));
     }
 
     private static ResponseEntity<Object> respond(HttpHeaders headers, HttpStatusCode status, ApiError body) {
@@ -275,6 +286,6 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             withType.putAll(headers);
         }
         withType.setContentType(MediaType.APPLICATION_JSON);
-        return new ResponseEntity<>(body, withType, status);
+        return new ResponseEntity<>(localized(body), withType, status);
     }
 }

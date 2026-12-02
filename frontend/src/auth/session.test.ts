@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { unwrap } from '@/api/errors';
+import { activateLocale } from '@/i18n';
 import {
   apiError,
   me,
@@ -740,4 +741,36 @@ describe('AuthSession refresh across tabs', () => {
     // Assert
     expect(session.getStatus()).toBe('authenticated');
   });
+});
+
+describe('AuthSession language', () => {
+  it.each([
+    ['en', 'en-GB'],
+    ['pt', 'pt-PT'],
+  ] as const)(
+    'names the language the app shows on credential and API calls (%s)',
+    async (locale, tag) => {
+      // Arrange
+      const languages: (string | null)[] = [];
+      server.use(
+        http.post('/api/v1/auth/refresh', ({ request }) => {
+          languages.push(request.headers.get('Accept-Language'));
+          return tokenResponse('access-1');
+        }),
+        http.get('/api/v1/me', ({ request }) => {
+          languages.push(request.headers.get('Accept-Language'));
+          return HttpResponse.json(me);
+        }),
+      );
+      activateLocale(locale);
+      const session = newSession();
+
+      // Act
+      await session.start();
+      await unwrap(session.api.GET('/api/v1/me'));
+
+      // Assert
+      expect(languages).toEqual([tag, tag]);
+    },
+  );
 });
