@@ -15,7 +15,18 @@ JaCoCo (≥ 85%) · Maven wrapper
 ## Running it
 
 One-time per machine: copy `docs/toolchains.sample.xml` to `~/.m2/toolchains.xml` and point it
-at a JDK 21.
+at a JDK 21. With Homebrew, use the version-free path `/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home`, which
+survives `brew upgrade` (a `Cellar/openjdk@21/<version>` path breaks the build after an upgrade: "Misconfigured toolchains").
+
+**Everything in one command** (Postgres, Mailpit, the API under `dev` with Mailpit as SMTP, and the frontend on
+<http://localhost:5173>, whose sign-in page then offers quick sign-in buttons for the [seeded accounts](#dev-data)):
+
+```bash
+scripts/dev.sh            # Ctrl+C stops the API and the frontend; an API already on :8080 (e.g. from the IDE) is reused
+scripts/dev.sh --reset    # wipes the dev database first (docker compose down -v), so the seed runs again
+```
+
+Or step by step:
 
 ```bash
 docker compose up -d       # local Postgres and Mailpit (the dev mail catcher)
@@ -174,19 +185,22 @@ never a real provider.
 ## Dev data
 
 Under the `dev` profile (never with `prod`) the first start creates a ready-to-use association, so you can sign in and book
-without registering, reading Mailpit and activating first. It is skipped when the association `volei-lisboa` already exists.
+without registering, reading Mailpit and activating first. When the association `volei-lisboa` already exists it is left as it is,
+and every start only generates its missing sessions (the same idempotent use case as the daily job, which runs at 03:00 only if the
+API is up then), so an old dev database is not empty.
 
 | Account | Email | Roles |
 |---|---|---|
 | Administrator (founder) | `admin@volei-lisboa.test` | ADMIN, MEMBER |
 | Coach | `coach@volei-lisboa.test` | COACH, MEMBER |
+| Member | `member@volei-lisboa.test` | MEMBER |
 
-Both sign in with the password `dev-password-volley` (a throwaway dev database, not a secret).
+All three sign in with the password `dev-password-volley` (a throwaway dev database, not a secret).
 
 What is created, through the same use cases the API uses: the association **Volei Lisboa** (`volei-lisboa`) with the levels
 Beginner (entry), Intermediate and Advanced; one venue; one group, *Evening training*, Monday and Wednesday 20:00 (Lisbon), 90
-minutes, 12 seats, all levels, **coached by the coach**; a 10-credit pack (90 days, 30.00 EUR) assigned to the administrator and paid
-in full; and the group's sessions for the coming weeks. The administrator is deliberately not the group's coach, because a session's
+minutes, 12 seats, all levels, **coached by the coach**; a 10-credit pack (90 days, 30.00 EUR) assigned to the administrator and to the
+member and paid in full; and the group's sessions for the coming weeks. The administrator is deliberately not the group's coach, because a session's
 coach cannot book it (RN-02), so the administrator can book straight away:
 
 ```bash
@@ -196,10 +210,15 @@ curl -s localhost:8080/api/v1/sessions -H "Authorization: Bearer $TOKEN"        
 curl -s -X POST localhost:8080/api/v1/sessions/$SESSION_ID/bookings -H "Authorization: Bearer $TOKEN"   # CONFIRMED
 ```
 
-* **Reset:** `docker compose down -v` removes the database volume; the next start seeds again. If `volei-lisboa` already exists
-  (a manual test, or a seed that stopped half way) the seed does nothing, so reset the database or pick another short name.
+* **Quick sign-in:** under `npm run dev` the sign-in page shows one button per seeded account. It is behind
+  `import.meta.env.DEV`, so the production build has neither the buttons nor the accounts.
+* **Too many attempts:** sign-in allows 5 attempts per email in 15 minutes (successful ones count too). The counters are in memory:
+  restarting the API clears them.
+* **Reset:** `docker compose down -v` (or `scripts/dev.sh --reset`) removes the database volume; the next start seeds again. If
+  `volei-lisboa` already exists (a manual test, an older seed without the member account, or a seed that stopped half way) the seed
+  only tops up the sessions, so reset the database to get the full current seed.
 * **Disable:** `DEV_SEED_ENABLED=false` (or `regi-volley.dev-seed.enabled=false`). Tests never seed unless a test turns it on.
-* The seed logs ids only. The two accounts are activated directly (the dev password is set and the membership confirmed, and the
+* The seed logs ids only. The accounts are activated directly (the dev password is set and the membership confirmed, and the
   activation link that registration issued is closed), because a fresh database has no mailbox; the production activation flow is
   untouched. With `SMTP_HOST` set, Mailpit still receives the (already closed) activation mails and the welcome notice.
 

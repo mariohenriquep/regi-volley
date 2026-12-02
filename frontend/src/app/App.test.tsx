@@ -152,6 +152,31 @@ describe('sign in', () => {
     });
   });
 
+  it('signs in as a seeded dev account with one click under the dev server', async () => {
+    // Arrange
+    const { seen, record } = recorder();
+    server.use(
+      refreshRejected,
+      http.post('/api/v1/auth/login', async ({ request }) => {
+        await record(request);
+        return tokenResponse('dev-member');
+      }),
+      meWith('dev-member'),
+    );
+    const { user, router } = renderApp('/login');
+
+    // Act
+    await user.click(await screen.findByRole('button', { name: 'Sign in as Member' }));
+
+    // Assert
+    expect(await screen.findByRole('heading', homeHeading)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/');
+    expect(JSON.parse(seen[0]?.body ?? '')).toEqual({
+      email: 'member@volei-lisboa.test',
+      password: 'dev-password-volley',
+    });
+  });
+
   it("shows the API's message when the credentials are wrong", async () => {
     // Arrange
     server.use(
