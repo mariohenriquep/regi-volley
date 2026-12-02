@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
 import { SeatsMeter } from '@/components/SeatsMeter';
 import { Button } from '@/components/ui/button';
@@ -91,6 +92,14 @@ export function SessionCard({
       {opensLater && session.bookingOpensAt !== undefined && (
         <p className="text-sm">{t.sessions.bookingOpens(formatDateTime(session.bookingOpensAt))}</p>
       )}
+
+      <Link
+        to={`/sessions/${session.id}`}
+        className="w-fit text-sm font-medium text-primary underline underline-offset-4"
+      >
+        {t.sessionDetail.details}
+        <span className="sr-only"> {label}</span>
+      </Link>
 
       {myStatus === undefined && (
         <Button

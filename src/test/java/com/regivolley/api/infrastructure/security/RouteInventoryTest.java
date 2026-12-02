@@ -55,6 +55,7 @@ class RouteInventoryTest extends AbstractSecuredWebTest {
             Map.entry("GET /api/v1/sessions", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/sessions/{sessionId}/bookings", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/sessions/{sessionId}/bookings/{bookingId}/cancellation", Access.AUTHENTICATED),
+            Map.entry("GET /api/v1/sessions/{sessionId}", Access.AUTHENTICATED),
             // the staff
             Map.entry("GET /api/v1/coaching/sessions", Access.AUTHENTICATED),
             Map.entry("POST /api/v1/sessions/{sessionId}/cancellation", Access.AUTHENTICATED),
@@ -62,6 +63,8 @@ class RouteInventoryTest extends AbstractSecuredWebTest {
             Map.entry("PUT /api/v1/sessions/{sessionId}/schedule", Access.AUTHENTICATED),
             Map.entry("PUT /api/v1/sessions/{sessionId}/attendance", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/sessions/{sessionId}/roster", Access.AUTHENTICATED),
+            Map.entry("PUT /api/v1/sessions/{sessionId}/note", Access.AUTHENTICATED),
+            Map.entry("DELETE /api/v1/sessions/{sessionId}/note", Access.AUTHENTICATED),
             // the administrator
             Map.entry("GET /api/v1/levels", Access.AUTHENTICATED),
             Map.entry("GET /api/v1/association", Access.AUTHENTICATED),

@@ -29,7 +29,10 @@ import com.regivolley.api.application.usecase.EditTrainingGroupUseCase;
 import com.regivolley.api.application.usecase.EditVenueUseCase;
 import com.regivolley.api.application.usecase.GetMyRolesUseCase;
 import com.regivolley.api.application.usecase.GetMemberDetailUseCase;
+import com.regivolley.api.application.usecase.GetSessionDetailsUseCase;
 import com.regivolley.api.application.usecase.GetSessionRosterUseCase;
+import com.regivolley.api.application.usecase.RemoveSessionNoteUseCase;
+import com.regivolley.api.application.usecase.WriteSessionNoteUseCase;
 import com.regivolley.api.application.usecase.GrantRoleUseCase;
 import com.regivolley.api.application.usecase.ListBookableSessionsUseCase;
 import com.regivolley.api.application.usecase.ListCoachingSessionsUseCase;
@@ -186,6 +189,12 @@ public abstract class AbstractSecuredWebTest {
     protected GetMyRolesUseCase getMyRolesUseCase;
     @MockitoBean
     protected GetSessionRosterUseCase getSessionRosterUseCase;
+    @MockitoBean
+    protected GetSessionDetailsUseCase getSessionDetailsUseCase;
+    @MockitoBean
+    protected WriteSessionNoteUseCase writeSessionNoteUseCase;
+    @MockitoBean
+    protected RemoveSessionNoteUseCase removeSessionNoteUseCase;
     @MockitoBean
     protected GrantRoleUseCase grantRoleUseCase;
     @MockitoBean

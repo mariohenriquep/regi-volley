@@ -4,10 +4,13 @@ import com.regivolley.api.application.usecase.BookSessionUseCase;
 import com.regivolley.api.application.usecase.CancelBookingUseCase;
 import com.regivolley.api.application.usecase.CancelSessionUseCase;
 import com.regivolley.api.application.usecase.ChangeSessionCapacityUseCase;
+import com.regivolley.api.application.usecase.GetSessionDetailsUseCase;
 import com.regivolley.api.application.usecase.GetSessionRosterUseCase;
 import com.regivolley.api.application.usecase.ListBookableSessionsUseCase;
 import com.regivolley.api.application.usecase.MarkAttendanceUseCase;
+import com.regivolley.api.application.usecase.RemoveSessionNoteUseCase;
 import com.regivolley.api.application.usecase.RescheduleSessionUseCase;
+import com.regivolley.api.application.usecase.WriteSessionNoteUseCase;
 import com.regivolley.api.infrastructure.security.AuthenticatedActor;
 import com.regivolley.api.infrastructure.security.CurrentActor;
 import com.regivolley.api.infrastructure.web.dto.AttendanceMarkedResponse;
@@ -21,13 +24,18 @@ import com.regivolley.api.infrastructure.web.dto.MarkAttendanceRequest;
 import com.regivolley.api.infrastructure.web.dto.PlausibleDate;
 import com.regivolley.api.infrastructure.web.dto.RescheduleSessionRequest;
 import com.regivolley.api.infrastructure.web.dto.SessionCancelledResponse;
+import com.regivolley.api.infrastructure.web.dto.SessionDetailsResponse;
+import com.regivolley.api.infrastructure.web.dto.SessionNoteRequest;
+import com.regivolley.api.infrastructure.web.dto.SessionNoteResponse;
 import com.regivolley.api.infrastructure.web.dto.SessionResponse;
 import com.regivolley.api.infrastructure.web.dto.SessionRosterResponse;
 import com.regivolley.api.infrastructure.web.mapper.BookingWebMapper;
+import com.regivolley.api.infrastructure.web.mapper.SessionDetailsWebMapper;
 import com.regivolley.api.infrastructure.web.mapper.SessionWebMapper;
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -59,11 +67,16 @@ public class SessionController {
     private final MarkAttendanceUseCase markAttendance;
     private final GetSessionRosterUseCase getRoster;
     private final RescheduleSessionUseCase rescheduleSession;
+    private final GetSessionDetailsUseCase getDetails;
+    private final WriteSessionNoteUseCase writeNote;
+    private final RemoveSessionNoteUseCase removeNote;
 
     public SessionController(ListBookableSessionsUseCase listBookableSessions, BookSessionUseCase bookSession,
                              CancelBookingUseCase cancelBooking, CancelSessionUseCase cancelSession,
                              ChangeSessionCapacityUseCase changeCapacity, MarkAttendanceUseCase markAttendance,
-                             GetSessionRosterUseCase getRoster, RescheduleSessionUseCase rescheduleSession) {
+                             GetSessionRosterUseCase getRoster, RescheduleSessionUseCase rescheduleSession,
+                             GetSessionDetailsUseCase getDetails, WriteSessionNoteUseCase writeNote,
+                             RemoveSessionNoteUseCase removeNote) {
         this.listBookableSessions = listBookableSessions;
         this.bookSession = bookSession;
         this.cancelBooking = cancelBooking;
@@ -72,6 +85,9 @@ public class SessionController {
         this.markAttendance = markAttendance;
         this.getRoster = getRoster;
         this.rescheduleSession = rescheduleSession;
+        this.getDetails = getDetails;
+        this.writeNote = writeNote;
+        this.removeNote = removeNote;
     }
 
     /** The sessions the caller may book in the Lisbon week (Monday to Sunday) that contains {@code weekOf}; this week when it is absent. */
@@ -126,5 +142,28 @@ public class SessionController {
     public AttendanceMarkedResponse attendance(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId,
                                                @Valid @RequestBody MarkAttendanceRequest body) {
         return SessionWebMapper.toResponse(markAttendance.execute(SessionWebMapper.attendanceCommand(caller.actor(), sessionId, body)));
+    }
+
+    /**
+     * One session as a member opens it (issue #124): the coach, who holds a seat (short names only), how many wait, the caller's own
+     * booking and the staff's note. For the members who could book it, those booked in it, and staff; anyone else is a 403.
+     */
+    @GetMapping("/{sessionId}")
+    public SessionDetailsResponse details(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId) {
+        return SessionDetailsWebMapper.toResponse(getDetails.execute(SessionDetailsWebMapper.detailsQuery(caller.actor(), sessionId)));
+    }
+
+    /** Writes or rewrites the session's note: its coach or an administrator only (403 otherwise); blank or over 1000 characters is a 422. */
+    @PutMapping("/{sessionId}/note")
+    public SessionNoteResponse writeNote(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId,
+                                         @Valid @RequestBody SessionNoteRequest body) {
+        return SessionDetailsWebMapper.toResponse(writeNote.execute(SessionDetailsWebMapper.writeNoteCommand(caller.actor(), sessionId, body)));
+    }
+
+    /** Removes the session's note (its coach or an administrator only); removing one that is not there is fine too. */
+    @DeleteMapping("/{sessionId}/note")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeNote(@CurrentActor AuthenticatedActor caller, @PathVariable UUID sessionId) {
+        removeNote.execute(SessionDetailsWebMapper.removeNoteCommand(caller.actor(), sessionId));
     }
 }

@@ -3,6 +3,7 @@ import { accountPt } from './sections/account';
 import { publicPt } from './sections/public';
 import { memberPt } from './sections/member';
 import { coachingPt } from './sections/coaching';
+import { sessionDetailPt } from './sections/sessionDetail';
 import { adminPt } from './sections/admin';
 import { membersPt } from './sections/members';
 import { paymentsPt } from './sections/payments';
@@ -83,6 +84,7 @@ export const pt: Catalog = {
   ...accountPt,
   ...publicPt,
   ...coachingPt,
+  ...sessionDetailPt,
   ...adminPt,
   ...membersPt,
   ...paymentsPt,

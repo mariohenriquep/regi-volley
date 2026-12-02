@@ -412,7 +412,8 @@ What was built against this model, and where it differs.
      as on every other route (D-12).
   5. `GET /sessions/{id}/roster` (issue #38, `GetSessionRosterService`) gives the session's coach or an administrator the live bookings with
      booking ids, member ids and display names (no email, no phone), so a coach can call `PUT /sessions/{id}/attendance`.
-  6. The OpenAPI document is generated at build time (springdoc in test scope) and committed; the application serves no documentation
+  6. `GET /sessions/{id}` (issue #124, `GetSessionDetailsService`) shows a member the other people holding a seat. Privacy by design: only a short name ("Ana S."), no member id, no contact, no attendance mark, and the waitlist as a count; only members who could book the group (their level), who are or were booked in it, or staff may open it (403 otherwise, 404 across associations - IDOR matrix row). The session note (`PUT`/`DELETE /sessions/{id}/note`) is written only by the session's coach or an administrator (`Permissions.requireStaffOf`, 403 for anyone else, tested over the whole stack); it is free text, so it is never logged (audit lines carry ids only) and `SessionNote.toString` leaves it out.
+  7. The OpenAPI document is generated at build time (springdoc in test scope) and committed; the application serves no documentation
      endpoint, so "off under `prod`" holds by construction (section 7, HTTP hygiene).
 - **Added after review:** every refusal that depends on the input alone now precedes the throttle and every lookup in `SubmitJoinRequestService`
   (it used to follow the member / pending lookup, which made a missing consent an enumeration oracle, P1); join requests undecided after 30 days

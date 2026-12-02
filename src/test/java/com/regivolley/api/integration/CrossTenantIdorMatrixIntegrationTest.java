@@ -73,7 +73,11 @@ class CrossTenantIdorMatrixIntegrationTest extends AbstractApiIntegrationTest {
                     (own, other) -> "/api/v1/sessions/" + own.sessionId() + "/bookings/" + other.bookingId() + "/cancellation", (own, other) -> NO_BODY, 404),
             row("POST /api/v1/sessions/{sessionId}/bookings/{bookingId}/cancellation", Caller.MEMBER, "session of another association, own booking",
                     (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/bookings/" + own.bookingId() + "/cancellation", (own, other) -> NO_BODY, 404),
+            row("GET /api/v1/sessions/{sessionId}", Caller.MEMBER, (own, other) -> "/api/v1/sessions/" + other.sessionId(), (own, other) -> NO_BODY),
             // the staff of a session
+            row("PUT /api/v1/sessions/{sessionId}/note", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/note",
+                    (own, other) -> "{\"text\":\"Bring water\"}"),
+            row("DELETE /api/v1/sessions/{sessionId}/note", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/note", (own, other) -> NO_BODY),
             row("GET /api/v1/sessions/{sessionId}/roster", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/roster", (own, other) -> NO_BODY),
             row("POST /api/v1/sessions/{sessionId}/cancellation", Caller.STAFF, (own, other) -> "/api/v1/sessions/" + other.sessionId() + "/cancellation",
                     (own, other) -> "{\"reason\":\"closed\"}"),

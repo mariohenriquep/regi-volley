@@ -139,6 +139,7 @@ public final class ApiMessageWebMapper {
             Map.entry("locality", "a localidade"),
             Map.entry("location", "o local"),
             Map.entry("name", "o nome"),
+            Map.entry("note", "a nota"),
             Map.entry("no show limit", "o limite de faltas"),
             Map.entry("policy version", "a versão da política"),
             Map.entry("rejection reason", "o motivo da rejeição"),
@@ -228,7 +229,9 @@ public final class ApiMessageWebMapper {
             Map.entry("see the association's settings", "ver as definições da associação"),
             Map.entry("see the coaching sessions", "ver as sessões de treino"),
             Map.entry("see the levels", "ver os níveis"),
-            Map.entry("see who is in this session", "ver quem está nesta sessão"));
+            Map.entry("see this session", "ver esta sessão"),
+            Map.entry("see who is in this session", "ver quem está nesta sessão"),
+            Map.entry("write this session's note", "escrever a nota desta sessão"));
 
     private record Rule(Pattern pattern, Function<Matcher, String> portuguese) {
     }

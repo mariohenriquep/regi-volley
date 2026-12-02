@@ -674,6 +674,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{sessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sessionDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{sessionId}/attendance": {
         parameters: {
             query?: never;
@@ -749,6 +765,22 @@ export interface paths {
         put: operations["sessionCapacity"];
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{sessionId}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["sessionWriteNote"];
+        post?: never;
+        delete: operations["sessionRemoveNote"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1655,12 +1687,50 @@ export interface components {
             memberName?: string;
             status?: string;
         };
+        SessionAttendeeView: {
+            name?: string;
+            you?: boolean;
+        };
         SessionCancelledResponse: {
             /** Format: int32 */
             bookingsCancelled?: number;
             /** Format: int32 */
             creditsRefunded?: number;
             session?: components["schemas"]["SessionResponse"];
+        };
+        SessionDetailsResponse: {
+            attendees?: components["schemas"]["SessionAttendeeView"][];
+            canEditNote?: boolean;
+            cancellationReason?: string;
+            /** Format: int32 */
+            capacity?: number;
+            coachName?: string;
+            /** Format: date-time */
+            endsAt?: string;
+            groupName?: string;
+            /** Format: uuid */
+            myBookingId?: string;
+            myBookingStatus?: string;
+            note?: components["schemas"]["SessionNoteResponse"];
+            /** Format: int32 */
+            seatsTaken?: number;
+            /** Format: uuid */
+            sessionId?: string;
+            /** Format: date-time */
+            startsAt?: string;
+            status?: string;
+            venueName?: string;
+            /** Format: int32 */
+            waitlistSize?: number;
+        };
+        SessionNoteRequest: {
+            text?: string;
+        };
+        SessionNoteResponse: {
+            authorName?: string;
+            text?: string;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         SessionResponse: {
             bookings?: components["schemas"]["BookingView"][];
@@ -3292,6 +3362,33 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    sessionDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionDetailsResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     sessionAttendance: {
         parameters: {
             query?: never;
@@ -3440,6 +3537,66 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CapacityChangedResponse"];
                 };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sessionWriteNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionNoteResponse"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["RuleViolation"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    sessionRemoveNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthenticated"];
