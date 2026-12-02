@@ -42,7 +42,7 @@ function DetailsBody({ details }: { details: SessionDetails }) {
   return (
     <>
       <Link
-        to={`/?week=${week}`}
+        to={`/sessions?week=${week}`}
         className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />

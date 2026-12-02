@@ -52,7 +52,7 @@ describe('this week', () => {
     const { asked } = serveSessions([]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
@@ -75,7 +75,7 @@ describe('this week', () => {
     ]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     const tuesday = await screen.findByRole('region', { name: 'Tuesday 14/07/2026' });
@@ -98,7 +98,7 @@ describe('this week', () => {
       serveSessions([bookable()]);
 
       // Act
-      renderApp('/');
+      renderApp('/sessions');
 
       // Assert
       expect(await screen.findByText('20:30 – 22:00')).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('this week', () => {
     ]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     const confirmed = within(await screen.findByRole('article', { name: 'Tuesday evening' }));
@@ -138,7 +138,7 @@ describe('this week', () => {
     ]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     const card = within(await screen.findByRole('article', { name: 'Tuesday evening' }));
@@ -162,7 +162,7 @@ describe('this week', () => {
     ]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     const waitlisted = within(await screen.findByRole('article', { name: 'Thursday open play' }));
@@ -176,7 +176,7 @@ describe('this week', () => {
     serveSessions([bookable({ bookingOpensAt: '2026-07-20T08:00:00Z' })]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     const card = within(await screen.findByRole('article', { name: 'Tuesday evening' }));
@@ -189,7 +189,7 @@ describe('this week', () => {
     serveSessions([bookable()]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     await screen.findByRole('article', { name: 'Tuesday evening' });
@@ -201,7 +201,7 @@ describe('this week', () => {
     serveSessions([]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     expect(await screen.findByRole('status', { name: 'Loading sessions' })).toBeInTheDocument();
@@ -224,7 +224,7 @@ describe('this week', () => {
           : HttpResponse.json([bookable()]),
       ),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     const alert = await screen.findByRole('alert');
@@ -244,7 +244,7 @@ describe('week navigation', () => {
     const { asked } = serveSessions([bookable()], {
       '2026-07-20': [bookable({ groupName: 'Next week group', startsAt: '2026-07-21T19:30:00Z' })],
     });
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     const week = await screen.findByRole('navigation', { name: 'Week' });
     expect(within(week).getByText('This week · 13/07/2026 – 19/07/2026')).toBeInTheDocument();
 
@@ -264,7 +264,7 @@ describe('week navigation', () => {
     serveSessions([]);
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Previous week' })).toBeDisabled();
@@ -276,7 +276,7 @@ describe('week navigation', () => {
     serveSessions([]);
 
     // Act
-    renderApp('/?week=2026-09-07');
+    renderApp('/sessions?week=2026-09-07');
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Next week' })).toBeDisabled();
@@ -290,7 +290,7 @@ describe('week navigation', () => {
       const { asked } = serveSessions([]);
 
       // Act
-      renderApp(`/?week=${week}`);
+      renderApp(`/sessions?week=${week}`);
       await screen.findByText('No sessions this week');
 
       // Assert: a past, too-far or unreadable week is replaced; a mid-week day is moved to its Monday
@@ -308,7 +308,7 @@ describe('week navigation', () => {
           : new Promise<never>(() => undefined),
       ),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await screen.findByRole('article', { name: 'Tuesday evening' });
 
     // Act
@@ -338,7 +338,7 @@ describe('booking in two taps', () => {
         );
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act: tap 1
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -385,7 +385,7 @@ describe('booking in two taps', () => {
         );
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -402,7 +402,7 @@ describe('booking in two taps', () => {
     // Arrange
     serveSessions([bookable({ freeSeats: 0, waitlistSize: 2 })]);
     server.use(planHandler([subscription({ type: 'MONTHLY_UNLIMITED', remaining: undefined })]));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -416,7 +416,7 @@ describe('booking in two taps', () => {
     // Arrange
     serveSessions([bookable()]);
     server.use(planHandler([subscription({ type: 'PACK', remaining: 7 })]));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -430,7 +430,7 @@ describe('booking in two taps', () => {
     // Arrange
     serveSessions([bookable({ freeSeats: 0 })]);
     server.use(planHandler([subscription({ type: 'SINGLE_SESSION', remaining: 1 })]));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -446,7 +446,7 @@ describe('booking in two taps', () => {
     // Arrange
     serveSessions([bookable()]);
     server.use(planHandler([subscription({ type: 'MONTHLY_UNLIMITED', remaining: undefined })]));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -463,7 +463,7 @@ describe('booking in two taps', () => {
     // Arrange
     serveSessions([bookable()]);
     server.use(http.get('/api/v1/me/plan', () => apiError(500, 'INTERNAL_ERROR', 'boom')));
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -485,7 +485,7 @@ describe('booking in two taps', () => {
         return new HttpResponse(null, { status: 500 });
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -507,7 +507,7 @@ describe('booking in two taps', () => {
         return new Promise<never>(() => undefined);
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -580,7 +580,7 @@ describe('when the API refuses the booking', () => {
       planHandler(),
       http.post(bookingUrl, () => apiError(422, 'BUSINESS_RULE_VIOLATION', message, { reason })),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
@@ -605,7 +605,7 @@ describe('when the API refuses the booking', () => {
         }),
       ),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -627,7 +627,7 @@ describe('when the API refuses the booking', () => {
         apiError(422, 'BUSINESS_RULE_VIOLATION', "The member's subscription payment is overdue"),
       ),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -650,7 +650,7 @@ describe('when the API refuses the booking', () => {
         }),
       ),
     );
-    const { user, router } = renderApp('/');
+    const { user, router } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
     await user.click(await screen.findByRole('button', { name: 'Confirm booking' }));
 
@@ -674,7 +674,7 @@ describe('when the API refuses the booking', () => {
         });
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -698,7 +698,7 @@ describe('when the API refuses the booking', () => {
       planHandler(),
       http.post(bookingUrl, () => apiError(500, 'INTERNAL_ERROR', 'SQL exploded')),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -793,7 +793,7 @@ describe('cancelling', () => {
         return HttpResponse.json({ late: false, creditRefunded: true, promotedCount: 0 });
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
     await user.click(await screen.findByRole('button', { name: 'Confirm booking' }));
 
@@ -933,7 +933,7 @@ describe('focus and keyboard', () => {
     // Arrange
     serveSessions([bookable()]);
     server.use(planHandler());
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     const book = await screen.findByRole('button', { name: /^Book/ });
 
     // Act
@@ -963,7 +963,7 @@ describe('focus and keyboard', () => {
         );
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     const book = await screen.findByRole('button', { name: /^Book/ });
     book.focus();
 
@@ -990,7 +990,7 @@ describe('focus and keyboard', () => {
         );
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
 
     // Act
@@ -1025,7 +1025,7 @@ describe('what stays fresh', () => {
         );
       }),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
     await user.click(await screen.findByRole('button', { name: /^Book/ }));
     await user.click(await screen.findByRole('button', { name: 'Confirm booking' }));
     await screen.findByText("You're booked and confirmed.");
@@ -1065,7 +1065,7 @@ async function openCancelDialog(
       return HttpResponse.json(outcome);
     }),
   );
-  const app = renderApp('/');
+  const app = renderApp('/sessions');
   await app.user.click(await screen.findByRole('button', { name: /^Cancel/ }));
   const dialog = await screen.findByRole('alertdialog', { name: 'Cancel your booking?' });
   return { ...app, seen, dialog };

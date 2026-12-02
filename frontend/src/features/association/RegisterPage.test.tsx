@@ -315,7 +315,7 @@ describe('register association', () => {
     const { router } = renderApp('/register');
 
     // Assert
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sessions' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: /^Hello/ })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 });

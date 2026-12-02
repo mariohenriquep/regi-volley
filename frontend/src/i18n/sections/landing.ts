@@ -1,6 +1,6 @@
 import type { Widen } from '../widen';
 
-/** Texts of the landing page (what RegiVolley is, sign in or register) and of the theme choice in the footer. */
+/** Texts of the landing page (what RegiVolley is, sign in or register) and of the theme choice in the top bar. */
 export const landingEn = {
   landing: {
     pageTitle: 'Welcome',

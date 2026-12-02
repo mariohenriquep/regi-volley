@@ -5,7 +5,7 @@ import { QueryState } from '@/components/QueryState';
 import { labelOf, t } from '@/i18n';
 import { formatDay } from '@/lib/lisbon';
 import { usePageTitle } from '@/lib/usePageTitle';
-import type { Plan, Subscription } from './model';
+import { balanceOf, type Plan, type Subscription } from './model';
 import { usePlan } from './usePlan';
 
 // A Map, not an object: the status is the API's text, and a lookup of "constructor" must find nothing. Labels come
@@ -15,15 +15,6 @@ const PAYMENT_VARIANT = new Map<string, 'success' | 'warning' | 'destructive'>([
   ['PENDING', 'warning'],
   ['OVERDUE', 'destructive'],
 ]);
-
-function balance(subscription: Subscription): string | null {
-  const { type, remaining } = subscription;
-  if (type === 'MONTHLY_UNLIMITED') return t.plan.unlimited;
-  if (remaining === undefined) return null;
-  return type === 'MONTHLY_N_PER_WEEK'
-    ? t.plan.sessionsLeftThisWeek(remaining)
-    : t.plan.creditsLeft(remaining);
-}
 
 /** My plan (US-23): what the member holds, what is left, and whether the payment lets them book (RN-18). */
 export function MyPlanPage() {
@@ -61,7 +52,7 @@ function SubscriptionCard({ subscription, asOf }: { subscription: Subscription; 
   const titleId = useId();
   const paymentLabel = labelOf(t.plan.payment, subscription.paymentStatus);
   const paymentVariant = PAYMENT_VARIANT.get(subscription.paymentStatus);
-  const left = balance(subscription);
+  const left = balanceOf(subscription);
   const upcoming = asOf !== '' && subscription.startDate > asOf;
   return (
     <article aria-labelledby={titleId} className="grid gap-3 surface p-4">

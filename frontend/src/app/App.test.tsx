@@ -14,7 +14,7 @@ const meWith = (token: string) =>
       : unauthenticated(),
   );
 
-const homeHeading = { level: 1, name: 'Sessions' } as const;
+const homeHeading = { level: 1, name: /^Hello/ } as const;
 
 /** Opens the account menu and picks an item, the way a member signs out. */
 async function chooseFromAccountMenu(user: UserEvent, item: string) {
@@ -35,7 +35,9 @@ describe('start-up', () => {
 
     // Assert
     expect(await screen.findByRole('heading', homeHeading)).toBeInTheDocument();
-    expect(await screen.findByText('No sessions this week')).toBeInTheDocument();
+    expect(
+      await screen.findByText('You have no session booked for the next two weeks.'),
+    ).toBeInTheDocument();
   });
 
   it('shows a loading state while the session is being restored', () => {
@@ -231,11 +233,11 @@ describe('navigation', () => {
 
     // Assert
     expect(await screen.findByRole('button', { name: 'Account' })).toBeInTheDocument();
-    const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(within(nav).queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
 
-  it('gives a signed-in member a bottom bar to the three member screens, marking the current one', async () => {
+  it('gives a signed-in member a bottom bar to home and the three member screens, marking the current one', async () => {
     // Arrange
     server.use(
       http.post('/api/v1/auth/refresh', () => tokenResponse('restored')),
@@ -248,9 +250,10 @@ describe('navigation', () => {
 
     // Act
     const bar = await screen.findByRole('navigation', { name: 'Sections' });
+    expect(within(bar).getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     expect(within(bar).getByRole('link', { name: 'Sessions' })).toHaveAttribute(
-      'aria-current',
-      'page',
+      'href',
+      '/sessions',
     );
     await user.click(within(bar).getByRole('link', { name: 'My plan' }));
 
@@ -261,7 +264,7 @@ describe('navigation', () => {
       'aria-current',
       'page',
     );
-    expect(within(bar).getByRole('link', { name: 'Sessions' })).not.toHaveAttribute('aria-current');
+    expect(within(bar).getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
     expect(within(bar).getByRole('link', { name: 'History' })).toHaveAttribute(
       'href',
       '/me/history',
@@ -584,7 +587,7 @@ describe('cached data', () => {
     await user.type(email, 'ana@example.com');
     await user.type(screen.getByLabelText('Password'), 'a long passphrase');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    await screen.findByText('No sessions this week');
+    await screen.findByText('You have no session booked for the next two weeks.');
     const afterLogin = queryClient.getQueryData(['left-over']);
     await chooseFromAccountMenu(user, 'Sign out');
     await screen.findByRole('heading', { name: 'Sign in' });

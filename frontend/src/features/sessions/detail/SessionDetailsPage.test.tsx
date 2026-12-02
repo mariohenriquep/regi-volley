@@ -77,7 +77,7 @@ describe('the session detail', () => {
     expect(rows.map((row) => row.textContent)).toEqual(['ASAna S.', 'BCBruno C.you', 'CDCarla D.']);
     expect(screen.getByRole('link', { name: 'Back to sessions' })).toHaveAttribute(
       'href',
-      '/?week=2026-07-13',
+      '/sessions?week=2026-07-13',
     );
   });
 
@@ -138,7 +138,7 @@ describe('the session detail', () => {
       http.get('/api/v1/sessions', () => HttpResponse.json([bookable()])),
       http.get(detailsUrl, () => HttpResponse.json(details())),
     );
-    const { user } = renderApp('/');
+    const { user } = renderApp('/sessions');
 
     // Act
     await user.click(await screen.findByRole('link', { name: /^Details/ }));

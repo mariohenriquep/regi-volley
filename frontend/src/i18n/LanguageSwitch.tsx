@@ -14,13 +14,17 @@ export function LanguageSwitch() {
       type="button"
       lang={other === 'pt' ? 'pt-PT' : 'en-GB'}
       aria-label={t.language.switchLabel}
-      className="ml-auto inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-header-foreground outline-none hover:bg-header-foreground/8 focus-visible:ring-3 focus-visible:ring-highlight/60"
       onClick={() => {
         setLocale(other);
       }}
     >
       <LanguagesIcon className="size-4" aria-hidden="true" />
-      {t.language.switchTo}
+      {/* The language's name from a tablet up; its two-letter code on a phone, where the top bar is narrow. */}
+      <span className="hidden sm:inline">{t.language.switchTo}</span>
+      <span className="sm:hidden" aria-hidden="true">
+        {t.language.code}
+      </span>
     </button>
   );
 }

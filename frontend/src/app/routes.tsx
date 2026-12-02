@@ -23,12 +23,19 @@ export const routes: RouteObject[] = [
       {
         errorElement: <RouteError />,
         children: [
-          // The signed-in screens: the week (home), the plan, the history and, for staff, the coaching section and, for administrators, the admin section.
+          // The signed-in screens: the dashboard (home), the week of sessions, the plan, the history and, for staff, the coaching section and, for administrators, the admin section.
           {
             element: <RequireAuth />,
             children: [
               {
                 index: true,
+                handle: { wide: true } satisfies RouteHandle,
+                lazy: async () => ({
+                  Component: (await import('@/features/dashboard/DashboardPage')).DashboardPage,
+                }),
+              },
+              {
+                path: 'sessions',
                 lazy: async () => ({
                   Component: (await import('@/features/sessions/SessionsPage')).SessionsPage,
                 }),
