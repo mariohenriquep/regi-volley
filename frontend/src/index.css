@@ -12,8 +12,6 @@
   --color-header: var(--header);
   --color-header-foreground: var(--header-foreground);
   --color-highlight: var(--highlight);
-  --color-console: var(--console);
-  --color-console-foreground: var(--console-foreground);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -70,7 +68,6 @@
  *   button-gradient    violet -> blue, dark enough for white text (AA): primary buttons
  *   meter-full         pink -> orange: the seats bar of a full session
  *   aurora-1/2/3       the three glows painted on the page background
- *   console            always dark: the API line of the landing page demos
  *   highlight          cyan: the active-tab indicator and small accents, never body text
  *   success / warning (+ -soft)   booking states: confirmed, waitlisted
  */
@@ -98,8 +95,6 @@
   --header: rgb(255 255 255 / 0.55);
   --header-foreground: #14123a;
   --highlight: #12b5dd;
-  --console: #14123a;
-  --console-foreground: #e8e9ff;
   --highlight-foreground: #0b1030;
   --success: #047857;
   --success-soft: rgb(16 185 129 / 0.16);
@@ -159,8 +154,6 @@
   --header: rgb(8 10 31 / 0.55);
   --header-foreground: #ecebff;
   --highlight: #22d3ee;
-  --console: #05061a;
-  --console-foreground: #e8e9ff;
   --highlight-foreground: #0b1030;
   --success: #6ee7b7;
   --success-soft: rgb(16 185 129 / 0.18);

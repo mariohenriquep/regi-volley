@@ -18,8 +18,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * "See it in action": small, working copies of real screens (book, waitlist, roster, events) that run in the page with
- * made-up data and never call the server. Each action shows the API call the real screen makes, so a visitor sees both
- * what the app does and that there is an API behind it. Names, districts and dates are sample data, not UI text.
+ * made-up data and never call the server. Names, districts and dates are sample data, not UI text.
  */
 const TABS = [
   { key: 'book', icon: CalendarCheckIcon },
@@ -28,14 +27,6 @@ const TABS = [
   { key: 'events', icon: TrophyIcon },
 ] as const;
 type TabKey = (typeof TABS)[number]['key'];
-
-/** The call a demo action stands for: what the real screen sends and what the API answers. */
-interface ApiCall {
-  method: 'GET' | 'POST' | 'PUT';
-  path: string;
-  status: number;
-  note?: string;
-}
 
 export function LandingDemos() {
   const [active, setActive] = useState<TabKey>('book');
@@ -130,40 +121,12 @@ export function LandingDemos() {
   );
 }
 
-/** The request behind the last action, as a terminal line. Announced politely, so a screen reader hears each result. */
-function ApiLine({ call }: { call: ApiCall | undefined }) {
-  return (
-    <div
-      aria-live="polite"
-      className="grid min-h-16 gap-1 rounded-xl bg-console px-4 py-3 font-mono text-xs text-console-foreground ring-1 ring-white/10"
-    >
-      <span className="text-[0.65rem] tracking-widest uppercase opacity-60">
-        {t.landing.demo.apiLabel}
-      </span>
-      {call ? (
-        <span
-          key={`${call.method} ${call.path} ${String(call.status)} ${call.note ?? ''}`}
-          className="flex flex-wrap items-center gap-x-2 gap-y-1 duration-300 animate-in fade-in slide-in-from-left-1 motion-reduce:animate-none"
-        >
-          <span className="font-bold text-highlight">{call.method}</span>
-          <span className="break-all">{call.path}</span>
-          <span className="rounded bg-white/15 px-1.5 font-bold">{call.status}</span>
-          {call.note && <span className="opacity-75">· {call.note}</span>}
-        </span>
-      ) : (
-        <span className="opacity-50">…</span>
-      )}
-    </div>
-  );
-}
-
 const CREDITS = 10;
 const FREE_SEATS = 3;
 
 function BookDemo() {
   const text = t.landing.demo.book;
   const [booked, setBooked] = useState(false);
-  const [call, setCall] = useState<ApiCall>();
   const [message, setMessage] = useState<string>();
   const free = booked ? FREE_SEATS - 1 : FREE_SEATS;
   return (
@@ -200,20 +163,8 @@ function BookDemo() {
             variant={booked ? 'outline' : 'default'}
             onClick={() => {
               if (booked) {
-                setCall({
-                  method: 'POST',
-                  path: '/api/v1/sessions/42/bookings/7/cancellation',
-                  status: 200,
-                  note: 'CANCELLED',
-                });
                 setMessage(text.cancelled);
               } else {
-                setCall({
-                  method: 'POST',
-                  path: '/api/v1/sessions/42/bookings',
-                  status: 201,
-                  note: 'CONFIRMED',
-                });
                 setMessage(undefined);
               }
               setBooked(!booked);
@@ -224,7 +175,6 @@ function BookDemo() {
         </div>
         {message && <p className="text-sm text-muted-foreground">{message}</p>}
       </div>
-      <ApiLine call={call} />
     </>
   );
 }
@@ -235,7 +185,6 @@ function WaitlistDemo() {
   const text = t.landing.demo.waitlist;
   const [queue, setQueue] = useState(WAITING);
   const [promoted, setPromoted] = useState<string>();
-  const [call, setCall] = useState<ApiCall>();
   return (
     <>
       <div className="grid gap-4 rounded-2xl bg-background/60 p-4 ring-1 ring-foreground/10">
@@ -282,12 +231,6 @@ function WaitlistDemo() {
               if (next === undefined) return;
               setQueue(rest);
               setPromoted(next);
-              setCall({
-                method: 'POST',
-                path: '/api/v1/sessions/42/bookings/3/cancellation',
-                status: 200,
-                note: text.result(next),
-              });
             }}
           >
             {text.someoneCancels}
@@ -298,7 +241,6 @@ function WaitlistDemo() {
               onClick={() => {
                 setQueue(WAITING);
                 setPromoted(undefined);
-                setCall(undefined);
               }}
             >
               <RotateCcwIcon aria-hidden="true" />
@@ -307,7 +249,6 @@ function WaitlistDemo() {
           )}
         </div>
       </div>
-      <ApiLine call={call} />
     </>
   );
 }
@@ -317,7 +258,6 @@ const ROSTER = ['Joana', 'Miguel', 'Sofia', 'Tiago', 'Beatriz'];
 function CoachDemo() {
   const text = t.landing.demo.coach;
   const [present, setPresent] = useState<ReadonlySet<string>>(new Set(['Joana', 'Sofia']));
-  const [call, setCall] = useState<ApiCall>();
   return (
     <>
       <div className="grid gap-3 rounded-2xl bg-background/60 p-4 ring-1 ring-foreground/10">
@@ -341,12 +281,6 @@ function CoachDemo() {
                     if (here) next.delete(name);
                     else next.add(name);
                     setPresent(next);
-                    setCall({
-                      method: 'PUT',
-                      path: '/api/v1/sessions/42/attendance',
-                      status: 204,
-                      note: `${name}: ${here ? 'ABSENT' : 'PRESENT'}`,
-                    });
                   }}
                   className={cn(
                     'flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm ring-1 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -374,7 +308,6 @@ function CoachDemo() {
           })}
         </ul>
       </div>
-      <ApiLine call={call} />
     </>
   );
 }
@@ -390,7 +323,6 @@ const DISTRICTS = ['Lisboa', 'Porto', 'Braga'] as const;
 function EventsDemo() {
   const text = t.landing.demo.events;
   const [district, setDistrict] = useState<(typeof DISTRICTS)[number]>('Lisboa');
-  const [call, setCall] = useState<ApiCall>();
   const found = EVENTS.filter((event) => event.district === district);
   return (
     <>
@@ -403,13 +335,6 @@ function EventsDemo() {
               aria-pressed={name === district}
               onClick={() => {
                 setDistrict(name);
-                const count = EVENTS.filter((event) => event.district === name).length;
-                setCall({
-                  method: 'GET',
-                  path: `/api/v1/public/events?district=${name}`,
-                  status: 200,
-                  note: text.found(count),
-                });
               }}
               className={cn(
                 'rounded-full px-3 py-1.5 text-sm font-semibold ring-1 transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -422,6 +347,9 @@ function EventsDemo() {
             </button>
           ))}
         </div>
+        <p aria-live="polite" className="text-sm text-muted-foreground">
+          {text.found(found.length)}
+        </p>
         <ul className="grid gap-2">
           {found.map((event) => (
             <li
@@ -441,7 +369,6 @@ function EventsDemo() {
           ))}
         </ul>
       </div>
-      <ApiLine call={call} />
     </>
   );
 }
