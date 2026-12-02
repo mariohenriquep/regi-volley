@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.RequestPasswordResetCommand;
 import com.regivolley.api.application.exception.LinkAlreadyIssuedException;
 import com.regivolley.api.application.exception.RateLimitExceededException;
@@ -59,7 +60,7 @@ class RequestPasswordResetServiceTest {
     }
 
     private void request(String email) {
-        service.execute(new RequestPasswordResetCommand(email));
+        service.execute(new RequestPasswordResetCommand(email, Language.EN));
     }
 
     private void runQueued() {
@@ -130,7 +131,7 @@ class RequestPasswordResetServiceTest {
 
         // Assert
         ArgumentCaptor<AccountLink> link = ArgumentCaptor.forClass(AccountLink.class);
-        verify(mailer).send(eq(user.email()), eq(AccountLinkPurpose.PASSWORD_RESET), link.capture());
+        verify(mailer).send(eq(user.email()), eq(AccountLinkPurpose.PASSWORD_RESET), link.capture(), any());
         EmailLink stored = h.stores.links.findByTokenHash(h.secrets.hash(link.getValue().token())).orElseThrow();
         assertThat(stored.purpose()).isEqualTo(AccountLinkPurpose.PASSWORD_RESET);
         assertThat(stored.userId()).isEqualTo(user.id());
@@ -149,7 +150,7 @@ class RequestPasswordResetServiceTest {
 
         // Assert
         ArgumentCaptor<EmailAddress> address = ArgumentCaptor.forClass(EmailAddress.class);
-        verify(mailer).send(address.capture(), any(), any());
+        verify(mailer).send(address.capture(), any(), any(), any());
         assertThat(address.getValue()).isEqualTo(EmailAddress.of(CredentialsHarness.EMAIL)).isNotEqualTo(h.member.email());
     }
 
@@ -179,7 +180,7 @@ class RequestPasswordResetServiceTest {
 
         // Assert
         ArgumentCaptor<AccountLink> link = ArgumentCaptor.forClass(AccountLink.class);
-        verify(mailer).send(eq(user.email()), eq(AccountLinkPurpose.ACTIVATION), link.capture());
+        verify(mailer).send(eq(user.email()), eq(AccountLinkPurpose.ACTIVATION), link.capture(), any());
         EmailLink stored = h.stores.links.findByTokenHash(h.secrets.hash(link.getValue().token())).orElseThrow();
         assertThat(stored.membershipId()).isEqualTo(h.membershipOf(user).id());
     }
@@ -241,14 +242,14 @@ class RequestPasswordResetServiceTest {
         runQueued();
 
         // Assert
-        verify(mailer).send(any(), any(), any());
+        verify(mailer).send(any(), any(), any(), any());
     }
 
     @Test
     void aFailureInTheBackgroundWorkIsContained() {
         // Arrange
         h.confirmedUser();
-        doThrow(new IllegalStateException("mail provider rejected ana.silva@example.com")).when(mailer).send(any(), any(), any());
+        doThrow(new IllegalStateException("mail provider rejected ana.silva@example.com")).when(mailer).send(any(), any(), any(), any());
         request(CredentialsHarness.EMAIL);
         Runnable work = queued.get(0);
 
@@ -256,6 +257,19 @@ class RequestPasswordResetServiceTest {
         work.run();
 
         // Assert - it tried, failed, and nothing escaped
-        verify(mailer).send(any(), any(), any());
+        verify(mailer).send(any(), any(), any(), any());
+    }
+
+    @Test
+    void theResetLinkIsInTheLanguageOfThePageThatAskedForIt() {
+        // Arrange
+        h.confirmedUser();
+        service.execute(new RequestPasswordResetCommand(CredentialsHarness.EMAIL, Language.PT));
+
+        // Act
+        runQueued();
+
+        // Assert
+        verify(mailer).send(any(), eq(AccountLinkPurpose.PASSWORD_RESET), any(), eq(Language.PT));
     }
 }

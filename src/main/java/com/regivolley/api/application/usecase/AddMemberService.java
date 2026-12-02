@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.AddMemberCommand;
 import com.regivolley.api.application.port.AccountProvisioner;
 import com.regivolley.api.application.port.TransactionRunner;
@@ -39,14 +40,16 @@ public class AddMemberService implements AddMemberUseCase {
     private final AssociationRepository associations;
     private final MemberRepository members;
     private final AccountProvisioner provisioner;
+    private final LanguagePreferenceStore languages;
     private final UnitOfWork unitOfWork;
     private final Clock clock;
 
     public AddMemberService(AssociationRepository associations, MemberRepository members, AccountProvisioner provisioner,
-                            TransactionRunner transactions, Clock clock) {
+                            LanguagePreferenceStore languages, TransactionRunner transactions, Clock clock) {
         this.associations = associations;
         this.members = members;
         this.provisioner = provisioner;
+        this.languages = languages;
         this.unitOfWork = new UnitOfWork(transactions);
         this.clock = clock;
     }
@@ -76,6 +79,9 @@ public class AddMemberService implements AddMemberUseCase {
         if (command.levelId() != null) {
             member = member.changeLevel(association, command.levelId(), admin.id(), clock);
         }
-        return members.save(member);
+        Member stored = members.save(member);
+        // Until the new member opens the app, the best guess for their activation mail is the administrator's language (issue #117).
+        languages.rememberForMember(associationId, stored.id(), command.language());
+        return stored;
     }
 }

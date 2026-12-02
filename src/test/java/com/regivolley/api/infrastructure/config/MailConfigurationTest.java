@@ -3,6 +3,7 @@ package com.regivolley.api.infrastructure.config;
 import com.regivolley.api.application.port.AccountLinkMailer;
 import com.regivolley.api.domain.port.Notifier;
 import com.regivolley.api.domain.repository.AssociationRepository;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.domain.repository.JoinRequestRepository;
 import com.regivolley.api.domain.repository.MemberRepository;
 import com.regivolley.api.domain.repository.SessionRepository;
@@ -36,7 +37,8 @@ class MailConfigurationTest {
             .withBean(MemberRepository.class, () -> mock(MemberRepository.class))
             .withBean(SessionRepository.class, () -> mock(SessionRepository.class))
             .withBean(AssociationRepository.class, () -> mock(AssociationRepository.class))
-            .withBean(JoinRequestRepository.class, () -> mock(JoinRequestRepository.class));
+            .withBean(JoinRequestRepository.class, () -> mock(JoinRequestRepository.class))
+            .withBean(LanguagePreferenceStore.class, () -> mock(LanguagePreferenceStore.class));
 
     @Test
     void withoutAHostTheLoggingAdaptersStayActive() {

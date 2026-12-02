@@ -1,5 +1,9 @@
 package com.regivolley.api.application.usecase;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.GetMyRolesQuery;
 import com.regivolley.api.application.result.MyRoles;
 import com.regivolley.api.domain.exception.MemberNotFoundException;
@@ -27,6 +31,8 @@ import static org.mockito.Mockito.when;
 class GetMyRolesServiceTest {
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private MemberRepository members;
 
     private Association association;
@@ -35,12 +41,12 @@ class GetMyRolesServiceTest {
     @BeforeEach
     void setUp() {
         association = Data.association();
-        useCase = new GetMyRolesService(members);
+        useCase = new GetMyRolesService(members, languages);
     }
 
     private MyRoles rolesOf(Member who) {
         when(members.findById(association.id(), who.id())).thenReturn(Optional.of(who));
-        return useCase.execute(new GetMyRolesQuery(Data.actor(who)));
+        return useCase.execute(new GetMyRolesQuery(Data.actor(who), Language.EN));
     }
 
     @Test
@@ -76,7 +82,7 @@ class GetMyRolesServiceTest {
         when(members.findById(association.id(), coach.id())).thenReturn(Optional.of(revoked));
 
         // Act
-        MyRoles after = useCase.execute(new GetMyRolesQuery(Data.actor(coach)));
+        MyRoles after = useCase.execute(new GetMyRolesQuery(Data.actor(coach), Language.EN));
 
         // Assert
         assertThat(before.roles()).containsExactly(MemberRole.MEMBER, MemberRole.COACH);
@@ -100,7 +106,7 @@ class GetMyRolesServiceTest {
         // Arrange
         Member stranger = Data.member(association);
         when(members.findById(association.id(), stranger.id())).thenReturn(Optional.empty());
-        Executable act = () -> useCase.execute(new GetMyRolesQuery(Data.actor(stranger)));
+        Executable act = () -> useCase.execute(new GetMyRolesQuery(Data.actor(stranger), Language.EN));
 
         // Act
         assertThrows(MemberNotFoundException.class, act);
@@ -108,5 +114,32 @@ class GetMyRolesServiceTest {
         // Assert
         verify(members).findById(association.id(), stranger.id());
         verifyNoMoreInteractions(members);
+    }
+
+    @Test
+    void theCallersLanguageIsRememberedForTheirEmails() {
+        // Arrange
+        Member plain = Data.member(association);
+        when(members.findById(association.id(), plain.id())).thenReturn(Optional.of(plain));
+
+        // Act
+        useCase.execute(new GetMyRolesQuery(Data.actor(plain), Language.PT));
+
+        // Assert
+        verify(languages).rememberForMember(association.id(), plain.id(), Language.PT);
+    }
+
+    @Test
+    void failingToStoreTheLanguageStillAnswersWithTheRoles() {
+        // Arrange
+        Member coach = Data.coach(association);
+        when(members.findById(association.id(), coach.id())).thenReturn(Optional.of(coach));
+        doThrow(new IllegalStateException("duplicate key")).when(languages).rememberForMember(any(), any(), any());
+
+        // Act
+        MyRoles roles = useCase.execute(new GetMyRolesQuery(Data.actor(coach), Language.PT));
+
+        // Assert
+        assertThat(roles.roles()).contains(MemberRole.COACH);
     }
 }

@@ -27,6 +27,7 @@ import com.regivolley.api.infrastructure.web.dto.ForgotPasswordRequest;
 import com.regivolley.api.infrastructure.web.dto.LoginRequest;
 import com.regivolley.api.infrastructure.web.dto.ResetPasswordRequest;
 import com.regivolley.api.infrastructure.web.mapper.AuthWebMapper;
+import com.regivolley.api.infrastructure.web.mapper.LanguageWebMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -112,7 +113,7 @@ public class AuthController {
     @PostMapping("/password-reset-requests")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public AcknowledgementResponse requestPasswordReset(@Valid @RequestBody ForgotPasswordRequest body) {
-        requestPasswordReset.execute(new RequestPasswordResetCommand(body.email()));
+        requestPasswordReset.execute(new RequestPasswordResetCommand(body.email(), LanguageWebMapper.ofCurrentRequest()));
         return AcknowledgementResponse.received();
     }
 

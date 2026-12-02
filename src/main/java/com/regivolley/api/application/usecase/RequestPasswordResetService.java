@@ -1,5 +1,6 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.RequestPasswordResetCommand;
 import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
@@ -66,7 +67,7 @@ public class RequestPasswordResetService implements RequestPasswordResetUseCase 
         throttle.checkPasswordResetRequest(email);
         background.run(BackgroundWork.Lane.ACCOUNT_MAIL, () -> {
             try {
-                process(email);
+                process(email, command.language());
             } catch (RuntimeException e) {
                 LOG.warn("A password reset request could not be completed: cause={}", e.getClass().getSimpleName());
             }
@@ -74,7 +75,7 @@ public class RequestPasswordResetService implements RequestPasswordResetUseCase 
         return null;
     }
 
-    private void process(String email) {
+    private void process(String email, Language language) {
         Optional<UserAccount> found = parse(email).flatMap(users::findByEmail);
         if (found.isEmpty() || found.get().status() != UserStatus.ACTIVE) {
             return;
@@ -85,16 +86,17 @@ public class RequestPasswordResetService implements RequestPasswordResetUseCase 
             return;
         }
         if (user.hasPassword()) {
-            send(user, null, AccountLinkPurpose.PASSWORD_RESET);
+            send(user, null, AccountLinkPurpose.PASSWORD_RESET, language);
         } else {
             all.stream().filter(membership -> !membership.isConfirmed())
-                    .forEach(membership -> send(user, membership, AccountLinkPurpose.ACTIVATION));
+                    .forEach(membership -> send(user, membership, AccountLinkPurpose.ACTIVATION, language));
         }
     }
 
-    private void send(UserAccount user, Membership toConfirm, AccountLinkPurpose purpose) {
+    /** The link goes in the language of the page that asked for it (issue #117): the person is reading it right now. */
+    private void send(UserAccount user, Membership toConfirm, AccountLinkPurpose purpose, Language language) {
         AccountLink link = Conflicts.retrying(transactions, () -> links.issue(user, toConfirm, purpose));
-        mailer.send(user.email(), purpose, link);
+        mailer.send(user.email(), purpose, link, language);
         LOG.info("Link issued on request: purpose={} userId={} link={}", purpose, user.id(), link.reference());
     }
 

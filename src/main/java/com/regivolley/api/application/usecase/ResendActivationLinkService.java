@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.ResendActivationLinkCommand;
 import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
@@ -63,19 +65,22 @@ public class ResendActivationLinkService implements ResendActivationLinkUseCase 
     private final MembershipStore memberships;
     private final EmailLinkIssuer links;
     private final AccountLinkMailer mailer;
+    private final LanguagePreferenceStore languages;
     private final AccountProvisioner provisioner;
     private final AttemptThrottle throttle;
     private final BackgroundWork background;
     private final TransactionRunner transactions;
 
     public ResendActivationLinkService(MemberRepository members, UserAccountStore users, MembershipStore memberships, EmailLinkStore links,
-                                       SecretGenerator secrets, AccountLinkMailer mailer, AccountProvisioner provisioner,
+                                       SecretGenerator secrets, AccountLinkMailer mailer, LanguagePreferenceStore languages,
+                                       AccountProvisioner provisioner,
                                        AttemptThrottle throttle, BackgroundWork background, TransactionRunner transactions, Clock clock) {
         this.members = members;
         this.users = users;
         this.memberships = memberships;
         this.links = new EmailLinkIssuer(links, secrets, clock);
         this.mailer = mailer;
+        this.languages = languages;
         this.provisioner = provisioner;
         this.throttle = throttle;
         this.background = background;
@@ -112,7 +117,8 @@ public class ResendActivationLinkService implements ResendActivationLinkUseCase 
             case Step.Skip ignored -> LOG.info("Nothing to resend, the member has activated, is not active or the account is disabled: association={} member={}",
                     associationId, memberId);
             case Step.Send send -> {
-                mailer.send(send.account().email(), AccountLinkPurpose.ACTIVATION, send.link());
+                mailer.send(send.account().email(), AccountLinkPurpose.ACTIVATION, send.link(),
+                        languages.ofMember(associationId, memberId).orElse(Language.EN));
                 LOG.info("Activation link resent: association={} member={} link={}", associationId, memberId, send.link().reference());
             }
         }

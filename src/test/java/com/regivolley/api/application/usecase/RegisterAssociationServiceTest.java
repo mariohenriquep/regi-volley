@@ -1,5 +1,8 @@
 package com.regivolley.api.application.usecase;
 
+import static org.mockito.ArgumentMatchers.eq;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.RegisterAssociationCommand;
 import com.regivolley.api.application.exception.RateLimitExceededException;
 import com.regivolley.api.application.port.AccountProvisioner;
@@ -43,6 +46,8 @@ import static org.mockito.Mockito.when;
 class RegisterAssociationServiceTest {
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private AssociationRepository associations;
     @Mock
     private MemberRepository members;
@@ -57,7 +62,7 @@ class RegisterAssociationServiceTest {
 
     @BeforeEach
     void setUp() {
-        useCase = new RegisterAssociationService(associations, members, transactions, provisioner, throttle, Data.CLOCK);
+        useCase = new RegisterAssociationService(associations, members, transactions, provisioner, throttle, languages, Data.CLOCK);
         lenient().when(associations.save(any(Association.class))).thenAnswer(returnsFirstArg());
         lenient().when(members.save(any(Member.class))).thenAnswer(returnsFirstArg());
     }
@@ -65,7 +70,7 @@ class RegisterAssociationServiceTest {
     private RegisterAssociationCommand command(String shortName, boolean consent) {
         return new RegisterAssociationCommand("Volley Club", shortName, "123456789", "Lisbon", "info@volley.example",
                 List.of("Beginner", "Intermediate", "Advanced"), "Ana Silva", "ana@example.com", "912345678",
-                consent, "2026-01");
+                consent, "2026-01", Language.EN);
     }
 
     @Test
@@ -184,7 +189,7 @@ class RegisterAssociationServiceTest {
     void invalidFounderContactDataIsRejectedBeforeAnythingIsStored() {
         // Arrange
         RegisterAssociationCommand noEmail = new RegisterAssociationCommand("Volley Club", "volley-club", null, "Lisbon",
-                "info@volley.example", List.of("Beginner"), "Ana", "not-an-email", "912345678", true, "2026-01");
+                "info@volley.example", List.of("Beginner"), "Ana", "not-an-email", "912345678", true, "2026-01", Language.EN);
         Executable act = () -> useCase.execute(noEmail);
 
         // Act
@@ -272,5 +277,18 @@ class RegisterAssociationServiceTest {
         // Assert
         verify(associations, never()).existsByShortName(any(ShortName.class));
         verifyNoInteractions(members, provisioner);
+    }
+
+    @Test
+    void theFoundersLanguageIsRememberedForTheirActivationMail() {
+        // Arrange
+        RegisterAssociationCommand command = new RegisterAssociationCommand("Volley Club", "volley-club", "123456789", "Lisbon",
+                "info@volley.example", List.of("Beginner"), "Ana Silva", "ana@example.com", "912345678", true, "2026-01", Language.PT);
+
+        // Act
+        AssociationRegistered registered = useCase.execute(command);
+
+        // Assert
+        verify(languages).rememberForMember(any(), eq(registered.founderId()), eq(Language.PT));
     }
 }

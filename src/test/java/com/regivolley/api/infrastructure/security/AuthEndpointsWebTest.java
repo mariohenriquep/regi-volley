@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.security;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.ActivateAccountCommand;
 import com.regivolley.api.application.command.LoginCommand;
 import com.regivolley.api.application.command.ChangePasswordCommand;
@@ -645,7 +646,7 @@ class AuthEndpointsWebTest extends AbstractSecuredWebTest {
 
         // Assert
         result.andExpect(status().isAccepted()).andExpect(content().json("{\"status\":\"RECEIVED\"}"));
-        verify(requestPasswordResetUseCase).execute(new RequestPasswordResetCommand(email));
+        verify(requestPasswordResetUseCase).execute(new RequestPasswordResetCommand(email, Language.EN));
     }
 
     @Test

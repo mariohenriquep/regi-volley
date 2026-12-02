@@ -1,0 +1,8 @@
+Olá,
+
+Um membro de {{association}} atingiu o limite mensal de faltas a sessões.
+
+Membro: {{member}}
+Faltas este mês: {{count}}
+
+O membro também foi avisado. Nada é bloqueado automaticamente; pode decidir se quer dar seguimento.

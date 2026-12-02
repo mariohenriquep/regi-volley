@@ -1,0 +1,5 @@
+Olá,
+
+Atingiu o limite mensal de faltas a sessões em {{association}}: {{count}} este mês.
+
+Isto é um aviso, não um bloqueio. Cancele a tempo quando não puder ir, para que outras pessoas possam ficar com o seu lugar.

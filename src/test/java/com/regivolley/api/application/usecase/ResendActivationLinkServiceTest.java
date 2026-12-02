@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.domain.model.valueobject.Language;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.command.ResendActivationLinkCommand;
 import com.regivolley.api.application.exception.LinkAlreadyIssuedException;
 import com.regivolley.api.application.exception.RateLimitExceededException;
@@ -47,6 +49,7 @@ class ResendActivationLinkServiceTest {
 
     private CredentialsHarness h;
     private AccountLinkMailer mailer;
+    private final LanguagePreferenceStore languages = mock(LanguagePreferenceStore.class);
     private AccountProvisioner provisioner;
     private AttemptThrottle throttle;
     private InMemoryCredentialStores.Links links;
@@ -68,7 +71,7 @@ class ResendActivationLinkServiceTest {
         links = spy(h.stores.links);
         admin = Data.admin(h.association);
         knows(admin);
-        service = new ResendActivationLinkService(h.members, h.stores.users, h.stores.memberships, links, h.secrets, mailer, provisioner,
+        service = new ResendActivationLinkService(h.members, h.stores.users, h.stores.memberships, links, h.secrets, mailer, languages, provisioner,
                 throttle, background, h.transactions, h.clock);
     }
 
@@ -115,7 +118,7 @@ class ResendActivationLinkServiceTest {
         // Assert
         ArgumentCaptor<AccountLink> link = ArgumentCaptor.forClass(AccountLink.class);
         ArgumentCaptor<EmailAddress> address = ArgumentCaptor.forClass(EmailAddress.class);
-        verify(mailer).send(address.capture(), eq(AccountLinkPurpose.ACTIVATION), link.capture());
+        verify(mailer).send(address.capture(), eq(AccountLinkPurpose.ACTIVATION), link.capture(), any());
         assertThat(address.getValue()).isEqualTo(user.email()).isNotEqualTo(h.member.email());
         EmailLink stored = h.stores.links.findByTokenHash(h.secrets.hash(link.getValue().token())).orElseThrow();
         assertThat(stored.purpose()).isEqualTo(AccountLinkPurpose.ACTIVATION);
@@ -299,14 +302,14 @@ class ResendActivationLinkServiceTest {
         runQueued();
 
         // Assert
-        verify(mailer).send(any(), eq(AccountLinkPurpose.ACTIVATION), any());
+        verify(mailer).send(any(), eq(AccountLinkPurpose.ACTIVATION), any(), any());
     }
 
     @Test
     void aFailureInTheBackgroundWorkIsContained() {
         // Arrange
         h.pendingUser();
-        doThrow(new IllegalStateException("mail provider rejected ana.silva@example.com")).when(mailer).send(any(), any(), any());
+        doThrow(new IllegalStateException("mail provider rejected ana.silva@example.com")).when(mailer).send(any(), any(), any(), any());
         resendToMember();
         Runnable work = queued.get(0);
 
@@ -314,7 +317,7 @@ class ResendActivationLinkServiceTest {
         work.run();
 
         // Assert - it tried, failed, and nothing escaped
-        verify(mailer).send(any(), any(), any());
+        verify(mailer).send(any(), any(), any(), any());
     }
 
     @Test
@@ -348,7 +351,7 @@ class ResendActivationLinkServiceTest {
         // Arrange - an adapter whose lane is full drops the work (and logs it) without telling the caller
         List<Runnable> dropped = new ArrayList<>();
         ResendActivationLinkService saturated = new ResendActivationLinkService(h.members, h.stores.users, h.stores.memberships, links,
-                h.secrets, mailer, provisioner, throttle, (lane, work) -> dropped.add(work), h.transactions, h.clock);
+                h.secrets, mailer, languages, provisioner, throttle, (lane, work) -> dropped.add(work), h.transactions, h.clock);
         h.pendingUser();
 
         // Act
@@ -444,5 +447,19 @@ class ResendActivationLinkServiceTest {
         ArgumentCaptor<EmailAddress> address = ArgumentCaptor.forClass(EmailAddress.class);
         verify(provisioner).provision(eq(h.association.id()), eq(h.member.id()), address.capture());
         assertThat(address.getValue()).isEqualTo(h.member.email());
+    }
+
+    @Test
+    void theResentLinkIsInTheMembersLanguage() {
+        // Arrange
+        h.pendingUser();
+        when(languages.ofMember(h.association.id(), h.member.id())).thenReturn(Optional.of(Language.PT));
+        resendToMember();
+
+        // Act
+        runQueued();
+
+        // Assert
+        verify(mailer).send(any(), eq(AccountLinkPurpose.ACTIVATION), any(), eq(Language.PT));
     }
 }

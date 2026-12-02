@@ -27,12 +27,12 @@ public final class PublicWebMapper {
     public static RegisterAssociationCommand toCommand(RegisterAssociationRequest body) {
         return new RegisterAssociationCommand(body.name(), body.shortName(), body.nif(), body.locality(), body.contactEmail(),
                 body.levelNames(), body.founderName(), body.founderEmail(), body.founderPhone(), body.consentAccepted(),
-                body.policyVersion());
+                body.policyVersion(), LanguageWebMapper.ofCurrentRequest());
     }
 
     public static SubmitJoinRequestCommand toCommand(String shortName, JoinAssociationRequest body) {
         return new SubmitJoinRequestCommand(shortName, body.name(), body.email(), body.phone(), body.consentAccepted(),
-                body.policyVersion());
+                body.policyVersion(), LanguageWebMapper.ofCurrentRequest());
     }
 
     /** Echoes the short name the visitor typed, normalised by the domain's own rule ({@link ShortName}); nothing generated. */

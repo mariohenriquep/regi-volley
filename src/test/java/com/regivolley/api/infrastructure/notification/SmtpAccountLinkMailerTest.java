@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.identity.AccountLink;
 import com.regivolley.api.application.identity.AccountLinkPurpose;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
@@ -63,7 +64,7 @@ class SmtpAccountLinkMailerTest {
         AccountLink link = link(TOKEN, "2026-10-19T10:00:00Z");
 
         // Act
-        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link);
+        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link, Language.EN);
 
         // Assert
         SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
@@ -76,12 +77,27 @@ class SmtpAccountLinkMailerTest {
     }
 
     @Test
+    void mailsTheLinkInPortugueseWhenThatIsThePersonsLanguage() {
+        // Arrange
+        AccountLink link = link(TOKEN, "2026-10-19T10:00:00Z");
+
+        // Act
+        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link, Language.PT);
+
+        // Assert
+        SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
+        assertThat(mail.subject()).isEqualTo("Ative a sua conta RegiVolley");
+        assertThat(mail.text()).contains(ORIGIN + "/activate#token=" + TOKEN).contains("19/10/2026 11:00");
+        assertThat(mail.html()).contains("lang=\"pt-PT\"");
+    }
+
+    @Test
     void mailsThePasswordResetLinkOnItsOwnFrontendRoute() {
         // Arrange
         AccountLink link = link(TOKEN, "2026-11-20T10:30:00Z");
 
         // Act
-        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.PASSWORD_RESET, link);
+        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.PASSWORD_RESET, link, Language.EN);
 
         // Assert
         SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
@@ -96,7 +112,7 @@ class SmtpAccountLinkMailerTest {
         AccountLink link = link("a+b/c=d&e f\"<g>", "2026-10-19T10:00:00Z");
 
         // Act
-        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link);
+        mailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link, Language.EN);
 
         // Assert
         SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
@@ -129,7 +145,7 @@ class SmtpAccountLinkMailerTest {
         };
 
         // Act
-        mailerOver(refusing).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"));
+        mailerOver(refusing).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"), Language.EN);
 
         // Assert
         assertThat(dispatcher.awaitIdle(Duration.ofSeconds(5))).isTrue();
@@ -161,7 +177,7 @@ class SmtpAccountLinkMailerTest {
         flaky.setPort(smtp.port());
 
         // Act
-        mailerOver(flaky).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"));
+        mailerOver(flaky).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"), Language.EN);
 
         // Assert
         assertThat(smtp.awaitMessages(1)).hasSize(1);
@@ -180,8 +196,8 @@ class SmtpAccountLinkMailerTest {
         try (LogCapture logs = new LogCapture()) {
             // Act
             SmtpAccountLinkMailer failingMailer = mailerOver(failing);
-            failingMailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"));
-            mailer.send(EmailAddress.of("rita@example.com"), AccountLinkPurpose.PASSWORD_RESET, link(TOKEN, "2026-10-19T10:00:00Z"));
+            failingMailer.send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link(TOKEN, "2026-10-19T10:00:00Z"), Language.EN);
+            mailer.send(EmailAddress.of("rita@example.com"), AccountLinkPurpose.PASSWORD_RESET, link(TOKEN, "2026-10-19T10:00:00Z"), Language.EN);
             smtp.awaitMessages(1);
             assertThat(dispatcher.awaitIdle(Duration.ofSeconds(5))).isTrue();
 
@@ -204,7 +220,7 @@ class SmtpAccountLinkMailerTest {
         };
         try (LogCapture logs = new LogCapture()) {
             // Act
-            mailerOver(failing).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link);
+            mailerOver(failing).send(EmailAddress.of("ana.silva@example.com"), AccountLinkPurpose.ACTIVATION, link, Language.EN);
             assertThat(dispatcher.awaitIdle(Duration.ofSeconds(5))).isTrue();
 
             // Assert

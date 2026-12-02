@@ -1,5 +1,10 @@
 package com.regivolley.api.application.usecase;
 
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+import java.util.Optional;
+import com.regivolley.api.domain.model.valueobject.Language;
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.application.exception.AccountAlreadyExistsException;
 import com.regivolley.api.application.exception.LinkAlreadyIssuedException;
 import com.regivolley.api.application.identity.AccountLink;
@@ -37,6 +42,7 @@ class AccountProvisionerServiceTest {
 
     private CredentialsHarness h;
     private AccountLinkMailer mailer;
+    private final LanguagePreferenceStore languages = mock(LanguagePreferenceStore.class);
     private AccountProvisionerService provisioner;
     private InMemoryCredentialStores.Users users;
     private InMemoryCredentialStores.Links links;
@@ -59,12 +65,12 @@ class AccountProvisionerServiceTest {
                 }
             }
         };
-        provisioner = new AccountProvisionerService(users, h.stores.memberships, links, h.secrets, mailer, tracking, h.clock);
+        provisioner = new AccountProvisionerService(users, h.stores.memberships, links, h.secrets, mailer, languages, tracking, h.clock);
     }
 
     private AccountLink sentLink() {
         ArgumentCaptor<AccountLink> link = ArgumentCaptor.forClass(AccountLink.class);
-        verify(mailer).send(any(), any(), link.capture());
+        verify(mailer).send(any(), any(), link.capture(), any());
         return link.getValue();
     }
 
@@ -74,7 +80,7 @@ class AccountProvisionerServiceTest {
         doAnswer(invocation -> {
             assertThat(transactionOpen).as("the link is sent only after the commit").isFalse();
             return null;
-        }).when(mailer).send(any(), any(), any());
+        }).when(mailer).send(any(), any(), any(), any());
 
         // Act
         provisioner.provision(h.association.id(), h.member.id(), email);
@@ -106,7 +112,7 @@ class AccountProvisionerServiceTest {
 
         // Assert
         ArgumentCaptor<EmailAddress> address = ArgumentCaptor.forClass(EmailAddress.class);
-        verify(mailer).send(address.capture(), any(), any());
+        verify(mailer).send(address.capture(), any(), any(), any());
         assertThat(address.getValue()).isEqualTo(h.stores.users.findByEmail(email).orElseThrow().email()).isEqualTo(email);
     }
 
@@ -136,7 +142,7 @@ class AccountProvisionerServiceTest {
         assertThat(h.stores.memberships.byId).hasSize(1);
         assertThat(h.stores.links.byId.values()).hasSize(1).allMatch(link -> link.consumedAt() == null);
         ArgumentCaptor<AccountLink> sent = ArgumentCaptor.forClass(AccountLink.class);
-        verify(mailer, times(2)).send(any(), any(), sent.capture());
+        verify(mailer, times(2)).send(any(), any(), sent.capture(), any());
         assertThat(h.stores.links.findByTokenHash(h.secrets.hash(sent.getAllValues().get(0).token()))).isEmpty();
         assertThat(h.stores.links.findByTokenHash(h.secrets.hash(sent.getAllValues().get(1).token()))).isPresent();
     }
@@ -182,7 +188,7 @@ class AccountProvisionerServiceTest {
 
         // Assert
         assertThat(ex.getMessage()).doesNotContain("@");
-        verify(mailer, never()).send(any(), any(), any());
+        verify(mailer, never()).send(any(), any(), any(), any());
         assertThat(h.stores.users.byId).hasSize(1);
     }
 
@@ -201,7 +207,7 @@ class AccountProvisionerServiceTest {
         // Assert
         assertThat(h.stores.users.byId).containsOnlyKeys(winner.id());
         assertThat(h.membershipOf(winner).status()).isEqualTo(MembershipStatus.PENDING);
-        verify(mailer).send(any(), any(), any());
+        verify(mailer).send(any(), any(), any(), any());
     }
 
     @Test
@@ -216,7 +222,7 @@ class AccountProvisionerServiceTest {
 
         // Assert
         assertThat(h.stores.links.byId.values()).hasSize(1);
-        verify(mailer).send(any(), any(), any());
+        verify(mailer).send(any(), any(), any(), any());
     }
 
     @Test
@@ -275,5 +281,26 @@ class AccountProvisionerServiceTest {
         // Assert
         verifyNoInteractions(mailer);
         assertThat(h.stores.links.byId).isEmpty();
+    }
+
+    @Test
+    void theActivationLinkIsMailedInTheMembersLanguage() {
+        // Arrange
+        when(languages.ofMember(h.association.id(), h.member.id())).thenReturn(Optional.of(Language.PT));
+
+        // Act
+        provisioner.provision(h.association.id(), h.member.id(), email);
+
+        // Assert
+        verify(mailer).send(any(), eq(AccountLinkPurpose.ACTIVATION), any(), eq(Language.PT));
+    }
+
+    @Test
+    void aMemberWithNoKnownLanguageGetsTheLinkInEnglish() {
+        // Arrange / Act
+        provisioner.provision(h.association.id(), h.member.id(), email);
+
+        // Assert
+        verify(mailer).send(any(), any(), any(), eq(Language.EN));
     }
 }

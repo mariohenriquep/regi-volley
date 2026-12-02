@@ -31,6 +31,7 @@ import com.regivolley.api.infrastructure.security.RequestIds;
 import com.regivolley.api.infrastructure.web.dto.AcknowledgementResponse;
 import com.regivolley.api.infrastructure.web.dto.ApiError;
 import com.regivolley.api.infrastructure.web.mapper.ApiMessageWebMapper;
+import com.regivolley.api.infrastructure.web.mapper.LanguageWebMapper;
 import com.regivolley.api.infrastructure.web.mapper.RefusalReasonWebMapper;
 import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
@@ -46,8 +47,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -266,10 +265,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** The body in the language the request prefers (issue #115): Portuguese for {@code pt*}, otherwise English. */
     private static ApiError localized(ApiError body) {
-        String acceptLanguage = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes
-                ? attributes.getRequest().getHeader(HttpHeaders.ACCEPT_LANGUAGE)
-                : null;
-        return ApiMessageWebMapper.localize(body, acceptLanguage);
+        return ApiMessageWebMapper.localize(body, LanguageWebMapper.acceptLanguageOfCurrentRequest());
     }
 
     private static String requestId() {

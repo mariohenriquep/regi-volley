@@ -1,5 +1,7 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.domain.model.valueobject.Language;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -36,33 +38,44 @@ public final class MailTemplates {
     private static final String ZERO_WIDTH_SPACE = "\u200B";
     private static final String BODY = "@@body@@";
 
-    private final Map<NoticeKind, String> texts = new EnumMap<>(NoticeKind.class);
-    private final Map<NoticeKind, String> htmls = new EnumMap<>(NoticeKind.class);
+    /** The folder of each language's templates under {@code mail/}: English at the top, Portuguese in {@code pt/}. */
+    private static final Map<Language, String> FOLDERS = Map.of(Language.EN, "", Language.PT, "pt/");
+
+    private final Map<Language, Map<NoticeKind, String>> texts = new EnumMap<>(Language.class);
+    private final Map<Language, Map<NoticeKind, String>> htmls = new EnumMap<>(Language.class);
 
     private MailTemplates() {
     }
 
-    /** Reads every template from the class path; a missing one stops the start-up. */
+    /** Reads every template of every language from the class path; a missing one stops the start-up. */
     public static MailTemplates load() {
         MailTemplates loaded = new MailTemplates();
-        String textLayout = resource("layout.txt");
-        String htmlLayout = resource("layout.html");
-        for (NoticeKind kind : NoticeKind.values()) {
-            loaded.texts.put(kind, textLayout.replace(BODY, resource(kind.template() + ".txt").stripTrailing()));
-            loaded.htmls.put(kind, htmlLayout.replace(BODY, resource(kind.template() + ".html").stripTrailing()));
+        for (Language language : Language.values()) {
+            String folder = FOLDERS.get(language);
+            String textLayout = resource(folder + "layout.txt");
+            String htmlLayout = resource(folder + "layout.html");
+            Map<NoticeKind, String> texts = new EnumMap<>(NoticeKind.class);
+            Map<NoticeKind, String> htmls = new EnumMap<>(NoticeKind.class);
+            for (NoticeKind kind : NoticeKind.values()) {
+                texts.put(kind, textLayout.replace(BODY, resource(folder + kind.template() + ".txt").stripTrailing()));
+                htmls.put(kind, htmlLayout.replace(BODY, resource(folder + kind.template() + ".html").stripTrailing()));
+            }
+            loaded.texts.put(language, texts);
+            loaded.htmls.put(language, htmls);
         }
         return loaded;
     }
 
-    MailContent render(NoticeKind kind, Map<String, String> textValues, Map<String, String> linkValues) {
+    /** The message in the recipient's language (issue #117): template, layout and subject. */
+    MailContent render(NoticeKind kind, Language language, Map<String, String> textValues, Map<String, String> linkValues) {
         linkValues.forEach((name, value) -> {
             if (!LINK.matcher(value).matches()) {
                 throw new PermanentMailFailure("The value of " + name + " is not an http(s) link");
             }
         });
-        String text = fill(texts.get(kind), textValues, linkValues, false);
-        String html = fill(htmls.get(kind), textValues, linkValues, true);
-        return new MailContent(kind.subject(), text, html);
+        String text = fill(texts.get(language).get(kind), textValues, linkValues, false);
+        String html = fill(htmls.get(language).get(kind), textValues, linkValues, true);
+        return new MailContent(kind.subject(language), text, html);
     }
 
     private static String fill(String template, Map<String, String> textValues, Map<String, String> linkValues, boolean html) {

@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.AddMemberCommand;
 import com.regivolley.api.application.port.AccountProvisioner;
 import com.regivolley.api.domain.exception.InvalidFieldException;
@@ -41,6 +43,8 @@ class AddMemberServiceTest {
     private static final String EMAIL = "rita@example.com";
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private AssociationRepository associations;
     @Mock
     private MemberRepository members;
@@ -57,7 +61,7 @@ class AddMemberServiceTest {
     void setUp() {
         association = Data.association();
         admin = Data.admin(association);
-        useCase = new AddMemberService(associations, members, provisioner, transactions, Data.CLOCK);
+        useCase = new AddMemberService(associations, members, provisioner, languages, transactions, Data.CLOCK);
         lenient().when(associations.findById(association.id())).thenReturn(Optional.of(association));
         lenient().when(members.findById(association.id(), admin.id())).thenReturn(Optional.of(admin));
         lenient().when(members.findByEmail(any(), any())).thenReturn(Optional.empty());
@@ -65,7 +69,7 @@ class AddMemberServiceTest {
     }
 
     private AddMemberCommand command(Member actor, LevelId level, boolean coach) {
-        return new AddMemberCommand(Data.actor(actor), " Rita Costa ", EMAIL, "912 345 678", level, coach);
+        return new AddMemberCommand(Data.actor(actor), " Rita Costa ", EMAIL, "912 345 678", level, coach, Language.EN);
     }
 
     @Test
@@ -144,7 +148,7 @@ class AddMemberServiceTest {
     @Test
     void invalidContactDetailsAreRefusedBeforeAnythingIsRead() {
         // Arrange
-        AddMemberCommand bad = new AddMemberCommand(Data.actor(admin), "Rita", "not-an-email", "912345678", null, false);
+        AddMemberCommand bad = new AddMemberCommand(Data.actor(admin), "Rita", "not-an-email", "912345678", null, false, Language.EN);
 
         // Act
         InvalidFieldException refused = assertThrows(InvalidFieldException.class, () -> useCase.execute(bad));
@@ -188,5 +192,19 @@ class AddMemberServiceTest {
 
         // Assert
         assertThat(text).doesNotContain("Rita").doesNotContain(EMAIL).doesNotContain("912");
+    }
+
+    @Test
+    void theNewMembersLanguageStartsAsTheAdministratorsSoTheActivationMailIsReadable() {
+        // Arrange
+        AddMemberCommand command = new AddMemberCommand(Data.actor(admin), "Rita Costa", EMAIL, "912345678", null, false, Language.PT);
+
+        // Act
+        Member added = useCase.execute(command);
+
+        // Assert
+        var order = inOrder(languages, provisioner);
+        order.verify(languages).rememberForMember(association.id(), added.id(), Language.PT);
+        order.verify(provisioner).provision(association.id(), added.id(), added.email());
     }
 }

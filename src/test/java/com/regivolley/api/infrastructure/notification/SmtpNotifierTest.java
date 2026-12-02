@@ -1,5 +1,6 @@
 package com.regivolley.api.infrastructure.notification;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
 import com.regivolley.api.domain.factory.AssociationFactory;
 import com.regivolley.api.domain.factory.JoinRequestFactory;
 import com.regivolley.api.domain.factory.MemberFactory;
@@ -11,6 +12,7 @@ import com.regivolley.api.domain.model.entity.Session;
 import com.regivolley.api.domain.model.valueobject.AssociationId;
 import com.regivolley.api.domain.model.valueobject.ContactDetails;
 import com.regivolley.api.domain.model.valueobject.EmailAddress;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.domain.model.valueobject.GdprConsent;
 import com.regivolley.api.domain.model.valueobject.MemberRole;
 import com.regivolley.api.domain.model.valueobject.PhoneNumber;
@@ -59,6 +61,8 @@ class SmtpNotifierTest {
     private static final String HOSTILE_NAME = "<img src=x onerror=alert(1)>Club & \"Sons\"";
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private MemberRepository members;
     @Mock
     private SessionRepository sessions;
@@ -89,7 +93,7 @@ class SmtpNotifierTest {
 
     private SmtpNotifier notifierOver(JavaMailSenderImpl sender) {
         return new SmtpNotifier(dispatcher, new MailDelivery(sender, "no-reply@example.org"), MailTemplates.load(),
-                members, sessions, associations, joinRequests);
+                members, sessions, associations, joinRequests, languages);
     }
 
     private Member member(String name, String email, MemberRole... roles) {
@@ -237,6 +241,56 @@ class SmtpNotifierTest {
         assertThat(mail.to()).containsExactly("rita@example.com");
         assertThat(mail.subject()).isEqualTo("Your request to join was not approved");
         assertThat(mail.text()).contains("Volley Club").doesNotContain("Rita Costa");
+    }
+
+    @Test
+    void aMemberWhoUsesTheAppInPortugueseIsWrittenToInPortuguese() {
+        // Arrange
+        Member ana = member("Ana Silva", "ana.silva@example.com");
+        Session session = session();
+        when(languages.ofMember(association.id(), ana.id())).thenReturn(Optional.of(Language.PT));
+
+        // Act
+        notifier.bookingPromoted(association.id(), session.id(), ana.id());
+
+        // Assert
+        SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
+        assertThat(mail.subject()).isEqualTo("Saiu da lista de espera");
+        assertThat(mail.text()).contains("passou da lista de espera para a sessão").contains("14/10/2026 18:30");
+        assertThat(mail.html()).contains("lang=\"pt-PT\"").contains("<strong>Volley Club</strong>");
+    }
+
+    @Test
+    void aPortugueseMemberOfACancelledSessionWithoutAReasonReadsNenhum() {
+        // Arrange
+        Member ana = member("Ana Silva", "ana.silva@example.com");
+        Session session = session();
+        when(languages.ofMember(association.id(), ana.id())).thenReturn(Optional.of(Language.PT));
+
+        // Act
+        notifier.sessionCancelled(association.id(), session.id(), ana.id(), " ");
+
+        // Assert
+        SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
+        assertThat(mail.subject()).isEqualTo("Uma sessão que reservou foi cancelada");
+        assertThat(mail.text()).contains("Motivo indicado: nenhum");
+    }
+
+    @Test
+    void aRejectedApplicantIsWrittenToInTheLanguageOfTheirRequest() {
+        // Arrange
+        JoinRequest request = JoinRequestFactory.create(association.id(),
+                ContactDetails.of("Rita Costa", EmailAddress.of("rita@example.com"), PhoneNumber.of("912345678")),
+                GdprConsent.record(true, "2026-01", NOW), CLOCK);
+        when(joinRequests.findById(association.id(), request.id())).thenReturn(Optional.of(request));
+        when(languages.ofJoinRequest(association.id(), request.id())).thenReturn(Optional.of(Language.PT));
+
+        // Act
+        notifier.joinRequestRejected(association.id(), request.id());
+
+        // Assert
+        SmtpTestServer.Received mail = smtp.awaitMessages(1).get(0);
+        assertThat(mail.subject()).isEqualTo("O seu pedido de adesão não foi aprovado");
     }
 
     @Test

@@ -1,0 +1,7 @@
+Olá,
+
+O seu pedido para aderir a {{association}} foi aprovado: já é membro.
+
+Se ainda precisa de configurar o acesso ao RegiVolley, vai receber uma mensagem à parte com uma ligação de ativação.
+
+Se não pediu para aderir, ignore esta mensagem.

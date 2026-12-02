@@ -1,0 +1,9 @@
+Olá,
+
+A sessão para a qual tinha reserva foi cancelada.
+
+Associação: {{association}}
+Sessão: {{when}} (hora de Lisboa)
+Motivo indicado: {{reason}}
+
+A sua reserva foi cancelada com ela e o crédito que tinha usado foi devolvido.

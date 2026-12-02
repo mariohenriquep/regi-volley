@@ -1,5 +1,7 @@
 package com.regivolley.api.application.usecase;
 
+import com.regivolley.api.application.port.LanguagePreferenceStore;
+import com.regivolley.api.domain.model.valueobject.Language;
 import com.regivolley.api.application.command.SubmitJoinRequestCommand;
 import com.regivolley.api.application.exception.RateLimitExceededException;
 import com.regivolley.api.application.port.AttemptThrottle;
@@ -44,6 +46,8 @@ import static org.mockito.Mockito.when;
 class SubmitJoinRequestServiceTest {
 
     @Mock
+    private LanguagePreferenceStore languages;
+    @Mock
     private AssociationRepository associations;
     @Mock
     private MemberRepository members;
@@ -60,13 +64,13 @@ class SubmitJoinRequestServiceTest {
     @BeforeEach
     void setUp() {
         association = Data.association();
-        useCase = new SubmitJoinRequestService(associations, members, joinRequests, throttle, transactions, Data.CLOCK);
+        useCase = new SubmitJoinRequestService(associations, members, joinRequests, throttle, languages, transactions, Data.CLOCK);
         lenient().when(associations.findByShortName(association.shortName())).thenReturn(Optional.of(association));
         lenient().when(joinRequests.save(any(JoinRequest.class))).thenAnswer(returnsFirstArg());
     }
 
     private SubmitJoinRequestCommand command(String shortName, String email, boolean consent) {
-        return new SubmitJoinRequestCommand(shortName, "Rita Costa", email, "912345678", consent, "2026-01");
+        return new SubmitJoinRequestCommand(shortName, "Rita Costa", email, "912345678", consent, "2026-01", Language.EN);
     }
 
     @Test
@@ -234,9 +238,9 @@ class SubmitJoinRequestServiceTest {
     void aMissingPolicyVersionAndAnInvalidPhoneAreRefusedBeforeAnyLookupToo() {
         // Arrange
         Executable noPolicy = () -> useCase.execute(new SubmitJoinRequestCommand(association.shortName().value(), "Rita Costa",
-                "rita@example.com", "912345678", true, " "));
+                "rita@example.com", "912345678", true, " ", Language.EN));
         Executable badPhone = () -> useCase.execute(new SubmitJoinRequestCommand(association.shortName().value(), "Rita Costa",
-                "rita@example.com", "12", true, "2026-01"));
+                "rita@example.com", "12", true, "2026-01", Language.EN));
 
         // Act
         InvalidFieldException policy = assertThrows(InvalidFieldException.class, noPolicy);
@@ -259,5 +263,18 @@ class SubmitJoinRequestServiceTest {
         // Assert
         assertThat(ex.shortName()).isEqualTo("Not A Short Name!");
         verifyNoInteractions(throttle, associations, members, joinRequests);
+    }
+
+    @Test
+    void theRequestKeepsTheLanguageOfThePageItWasSentFrom() {
+        // Arrange
+        SubmitJoinRequestCommand command = new SubmitJoinRequestCommand(association.shortName().value(), "Rita Costa", "rita@example.com",
+                "912345678", true, "2026-01", Language.PT);
+
+        // Act
+        JoinRequestSubmitted submitted = useCase.execute(command);
+
+        // Assert
+        verify(languages).rememberForJoinRequest(association.id(), submitted.requestId(), Language.PT);
     }
 }
