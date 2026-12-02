@@ -8,12 +8,14 @@ import { useFormProblems } from '../setup/useFormProblems';
 import { isPaymentMethod, PAYMENT_METHODS, type PaymentMethod } from './model';
 import { useRecordPayment } from './usePayments';
 import { DateField } from '@/components/form/DateField';
+import { t } from '@/i18n';
 
-const LABELS = {
-  'payment-amount': 'Amount (€)',
-  'payment-method': 'Method',
-  'payment-date': 'Paid on',
-};
+/** Read when rendering, so the error summary follows the active language. */
+const labels = () => ({
+  'payment-amount': t.recordPayment.amount,
+  'payment-method': t.recordPayment.method,
+  'payment-date': t.recordPayment.paidOn,
+});
 // A 400 names the request property, a 422 the rule's label: both meet in one normalised key.
 const FIELD_MAP = {
   amountcents: 'payment-amount',
@@ -55,12 +57,11 @@ export function RecordPaymentSheet({
     const cents = parseEuros(amount);
     if (cents === null || cents === 0) {
       missing['payment-amount'] = amount.trim()
-        ? 'Enter an amount in euros with at most two decimals, such as 19.99.'
-        : 'Enter the amount in euros';
+        ? t.recordPayment.badAmount
+        : t.recordPayment.enterAmount;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn))
-      missing['payment-date'] = 'Enter the day of the payment';
-    else if (paidOn > today) missing['payment-date'] = 'A payment cannot be dated after today.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(paidOn)) missing['payment-date'] = t.recordPayment.enterDay;
+    else if (paidOn > today) missing['payment-date'] = t.recordPayment.future;
     if (Object.keys(missing).length > 0 || cents === null) {
       fail(missing);
       return;
@@ -78,25 +79,25 @@ export function RecordPaymentSheet({
 
   return (
     <FormSheet
-      title="Record a payment"
+      title={t.recordPayment.title}
       description={
         outstandingCents > 0
-          ? `${formatCents(outstandingCents)} is still due. A partial payment is fine.`
-          : 'Nothing is due on this subscription.'
+          ? t.recordPayment.due(formatCents(outstandingCents))
+          : t.recordPayment.nothingDue
       }
-      submitLabel="Record payment"
-      pendingLabel="Recording…"
+      submitLabel={t.recordPayment.submit}
+      pendingLabel={t.recordPayment.pending}
       pending={record.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="payment-amount"
-        label="Amount (€)"
-        hint="In euros, up to two decimals, for example 19.99."
+        label={t.recordPayment.amount}
+        hint={t.recordPayment.amountHint}
         inputMode="decimal"
         autoComplete="off"
         maxLength={10}
@@ -109,7 +110,7 @@ export function RecordPaymentSheet({
       />
       <SelectField
         id="payment-method"
-        label="Method"
+        label={t.recordPayment.method}
         value={method}
         error={problems?.fields['payment-method']}
         onChange={(event) => {
@@ -117,14 +118,14 @@ export function RecordPaymentSheet({
         }}
       >
         {PAYMENT_METHODS.map((option) => (
-          <option key={option.method} value={option.method}>
-            {option.label}
+          <option key={option} value={option}>
+            {t.payments.methods[option]}
           </option>
         ))}
       </SelectField>
       <DateField
         id="payment-date"
-        label="Paid on"
+        label={t.recordPayment.paidOn}
         required
         value={paidOn}
         error={problems?.fields['payment-date']}

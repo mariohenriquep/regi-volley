@@ -19,21 +19,7 @@ import {
   type SubscriptionEntry,
 } from './model';
 import { useCsvExport, useSubscriptionsByStatus } from './usePayments';
-
-const EMPTY: Record<PaymentStatus, { title: string; hint: string }> = {
-  PENDING: {
-    title: 'Nothing pending',
-    hint: 'Every subscription ending around now is paid or marked overdue.',
-  },
-  OVERDUE: {
-    title: 'Nobody is overdue',
-    hint: 'Mark a pending subscription as overdue from its page.',
-  },
-  PAID: {
-    title: 'No paid subscriptions',
-    hint: 'Payments you record appear here once a subscription is paid in full.',
-  },
-};
+import { t } from '@/i18n';
 
 /**
  * Who has paid (US-22, RN-18): the subscriptions in one payment status, pending first, with a CSV of the same list. The
@@ -49,12 +35,12 @@ export function PaymentsPage() {
   const planNames = new Map((plans.data ?? []).map((plan) => [plan.id, plan.name]));
 
   return (
-    <SetupScreen title="Payments" forbidden={isForbidden(subscriptions.error)}>
+    <SetupScreen title={t.payments.title} forbidden={isForbidden(subscriptions.error)}>
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-40 flex-1">
           <SelectField
             id="payment-status"
-            label="Payment status"
+            label={t.payments.status}
             value={status}
             onChange={(event) => {
               const chosen = resolvePaymentStatus(event.target.value);
@@ -85,20 +71,20 @@ export function PaymentsPage() {
           }}
         >
           <DownloadIcon aria-hidden="true" />
-          {csv.isPending ? 'Preparing…' : 'Download CSV'}
+          {csv.isPending ? t.payments.preparing : t.payments.download}
         </Button>
       </div>
       {csv.error != null && <ErrorAlert error={csv.error} />}
 
-      <QueryState query={subscriptions} loadingLabel="Loading subscriptions">
+      <QueryState query={subscriptions} loadingLabel={t.payments.loading}>
         {(rows) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">{EMPTY[status].title}</p>
-              <p className="text-sm text-muted-foreground">{EMPTY[status].hint}</p>
+              <p className="font-medium">{t.payments.empty[status].title}</p>
+              <p className="text-sm text-muted-foreground">{t.payments.empty[status].hint}</p>
             </div>
           ) : (
-            <ul aria-label={`${filterLabel(status)} subscriptions`} className="grid gap-3">
+            <ul aria-label={t.payments.list(filterLabel(status))} className="grid gap-3">
               {rows.map((row) => (
                 <li key={row.subscriptionId}>
                   <SubscriptionRow
@@ -112,9 +98,7 @@ export function PaymentsPage() {
           )
         }
       </QueryState>
-      <p className="text-sm text-muted-foreground">
-        Subscriptions ending up to a year before or after today. The CSV holds the same rows.
-      </p>
+      <p className="text-sm text-muted-foreground">{t.payments.range}</p>
     </SetupScreen>
   );
 }
@@ -129,7 +113,7 @@ function SubscriptionRow({
   status: PaymentStatus;
 }) {
   const badge = paymentBadge(row.paymentStatus);
-  const name = row.memberName || 'Member';
+  const name = row.memberName || t.payments.member;
   return (
     <Link
       to={`/admin/subscriptions/${row.subscriptionId}`}
@@ -137,7 +121,7 @@ function SubscriptionRow({
         memberName: name,
         planName,
         backTo: `/admin/payments?status=${status}`,
-        backLabel: 'Back to Payments',
+        backLabel: t.payments.back,
       }}
       aria-label={planName ? `${name}, ${planName}` : name}
       className="flex items-center gap-3 surface p-4 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -154,7 +138,7 @@ function SubscriptionRow({
           </span>
         )}
         {row.priceCents !== undefined && (
-          <span className="text-sm">Price {formatCents(row.priceCents)}</span>
+          <span className="text-sm">{t.payments.price(formatCents(row.priceCents))}</span>
         )}
       </span>
       <ChevronRightIcon className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />

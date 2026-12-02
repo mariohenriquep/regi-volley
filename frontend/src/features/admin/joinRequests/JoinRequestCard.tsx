@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/lisbon';
 import type { JoinRequest } from './model';
+import { t } from '@/i18n';
 
 /** One person waiting for a decision: who they are, how to reach them, when they asked. */
 export function JoinRequestCard({
@@ -23,7 +24,7 @@ export function JoinRequestCard({
         <p className="text-sm break-all">{request.email}</p>
         <p className="text-sm">{request.phone}</p>
         <p className="text-sm text-muted-foreground">
-          Requested {formatDateTime(request.requestedAt)}
+          {t.joinRequests.requested(formatDateTime(request.requestedAt))}
         </p>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -33,7 +34,8 @@ export function JoinRequestCard({
             onApprove(request, event.currentTarget);
           }}
         >
-          Approve<span className="sr-only"> {request.name}</span>
+          {t.joinRequests.approve}
+          <span className="sr-only"> {request.name}</span>
         </Button>
         <Button
           variant="outline"
@@ -42,7 +44,8 @@ export function JoinRequestCard({
             onReject(request, event.currentTarget);
           }}
         >
-          Reject<span className="sr-only"> {request.name}</span>
+          {t.joinRequests.reject}
+          <span className="sr-only"> {request.name}</span>
         </Button>
       </div>
     </article>

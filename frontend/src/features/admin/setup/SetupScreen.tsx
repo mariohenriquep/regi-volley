@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { NotAdmin } from '../NotAdmin';
+import { t } from '@/i18n';
 
 /** The frame of a setup screen: its title, the way back to the Admin home, and what the API said when the caller is no administrator. */
 export function SetupScreen({
@@ -28,7 +29,7 @@ export function SetupScreen({
             className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
           >
             <ArrowLeftIcon className="size-4" aria-hidden="true" />
-            Back to Admin
+            {t.admin.back}
           </Link>
           {children}
         </>

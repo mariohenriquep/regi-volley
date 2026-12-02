@@ -5,23 +5,20 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import type { AdminNotice } from '../useAdminNotice';
 import type { MemberDetail } from './model';
 import { type ManagedRole, useChangeRole } from './useMemberMutations';
+import { t } from '@/i18n';
 
-const ROLES: {
+/** Read when rendering, so the names and questions follow the active language. */
+const roles = (): {
   role: ManagedRole;
   name: string;
   /** Said in the question that precedes the change; `null` for a role that needs no question. */
   confirm: { grant: string; revoke: string } | null;
-}[] = [
-  { role: 'COACH', name: 'Coach', confirm: null },
+}[] => [
+  { role: 'COACH', name: t.memberRoles.coach, confirm: null },
   {
     role: 'ADMIN',
-    name: 'Administrator',
-    confirm: {
-      grant:
-        'Administrators manage members, roles, plans and payments, and see everyone’s contact details.',
-      revoke:
-        'They will no longer be able to manage members, plans or payments. The association must keep at least one active administrator.',
-    },
+    name: t.memberRoles.admin,
+    confirm: { grant: t.memberRoles.grantAdmin, revoke: t.memberRoles.revokeAdmin },
   },
 ];
 
@@ -33,16 +30,15 @@ const ROLES: {
 export function RolesSection({ member, notice }: { member: MemberDetail; notice: AdminNotice }) {
   const change = useChangeRole(member.id);
   const [asking, setAsking] = useState<{ role: ManagedRole; grant: boolean } | null>(null);
-  const target = ROLES.find(({ role }) => role === asking?.role);
+  const target = roles().find(({ role }) => role === asking?.role);
 
   const apply = (role: ManagedRole, grant: boolean, onDone?: () => void) => {
-    const name = ROLES.find((entry) => entry.role === role)?.name ?? role;
     change.mutate(
       { role, grant },
       {
         onSuccess: () => {
           onDone?.();
-          notice.announce({ text: roleNotice(member.name, role, name, grant) });
+          notice.announce({ text: roleNotice(member.name, role, grant) });
         },
       },
     );
@@ -51,14 +47,14 @@ export function RolesSection({ member, notice }: { member: MemberDetail; notice:
   return (
     <section aria-labelledby="roles-heading" className="grid gap-3">
       <h2 id="roles-heading" className="text-lg font-semibold">
-        Roles
+        {t.memberRoles.title}
       </h2>
       <ul className="grid gap-2">
         <li className="flex items-center justify-between gap-3">
-          <span className="font-medium">Member</span>
-          <span className="text-sm text-muted-foreground">Every member</span>
+          <span className="font-medium">{t.memberRoles.member}</span>
+          <span className="text-sm text-muted-foreground">{t.memberRoles.everyMember}</span>
         </li>
-        {ROLES.map(({ role, name, confirm }) => {
+        {roles().map(({ role, name, confirm }) => {
           const held = member.roles.includes(role);
           return (
             <li key={role} className="flex items-center justify-between gap-3">
@@ -74,7 +70,7 @@ export function RolesSection({ member, notice }: { member: MemberDetail; notice:
                   else apply(role, !held);
                 }}
               >
-                {held ? `Remove ${name.toLowerCase()} role` : `Make ${name.toLowerCase()}`}
+                {held ? t.memberRoles.remove[role] : t.memberRoles.make[role]}
               </Button>
             </li>
           );
@@ -86,12 +82,12 @@ export function RolesSection({ member, notice }: { member: MemberDetail; notice:
         open={asking !== null && target?.confirm != null}
         title={
           asking?.grant
-            ? `Make ${member.name} an administrator?`
-            : `Remove the administrator role from ${member.name}?`
+            ? t.memberRoles.grantTitle(member.name)
+            : t.memberRoles.revokeTitle(member.name)
         }
         description={asking?.grant ? target?.confirm?.grant : target?.confirm?.revoke}
-        confirmLabel={asking?.grant ? 'Make administrator' : 'Remove role'}
-        pendingLabel="Saving…"
+        confirmLabel={asking?.grant ? t.memberRoles.grantConfirm : t.memberRoles.revokeConfirm}
+        pendingLabel={t.admin.saving}
         destructive={asking?.grant === false}
         pending={change.isPending}
         error={change.error}
@@ -111,7 +107,7 @@ export function RolesSection({ member, notice }: { member: MemberDetail; notice:
   );
 }
 
-function roleNotice(member: string, role: ManagedRole, name: string, grant: boolean): string {
-  if (!grant) return `The ${name.toLowerCase()} role was removed from ${member}.`;
-  return role === 'COACH' ? `${member} can now coach.` : `${member} is now an administrator.`;
+function roleNotice(member: string, role: ManagedRole, grant: boolean): string {
+  if (!grant) return t.memberRoles.removed[role](member);
+  return role === 'COACH' ? t.memberRoles.canCoach(member) : t.memberRoles.isAdmin(member);
 }

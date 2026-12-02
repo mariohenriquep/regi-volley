@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { plural } from '@/features/coaching/model';
 import { formatDateTime } from '@/lib/lisbon';
 import { ConfirmDialog } from '../../ConfirmDialog';
 import { isForbidden } from '../../forbidden';
@@ -18,11 +17,9 @@ import { GroupSheet } from './GroupSheet';
 import { type Group, isArchived, slotText } from './model';
 import { useArchiveGroup } from './useGroupMutations';
 import { useGroups } from './useGroups';
+import { t } from '@/i18n';
 
 type Editing = { group: Group | null };
-
-/** Sessions are made by the daily generation (RN-01), which has no HTTP route: saving a group does not make any. */
-export const GENERATION_NOTE = 'Sessions for this group appear after the next daily generation.';
 
 /**
  * The association's training groups (US-09, RN-21): name, accepted levels, venue, weekly schedule in Lisbon time, seats, coach
@@ -40,7 +37,7 @@ export function GroupsPage() {
   const archive = useArchiveGroup();
 
   return (
-    <SetupScreen title="Training groups" forbidden={isForbidden(groups.error)}>
+    <SetupScreen title={t.groups.title} forbidden={isForbidden(groups.error)}>
       {notice.notice}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
@@ -51,7 +48,7 @@ export function GroupsPage() {
           }}
         >
           <PlusIcon aria-hidden="true" />
-          Add group
+          {t.groups.add}
         </Button>
         <div className="flex items-center gap-3">
           <Checkbox
@@ -63,23 +60,20 @@ export function GroupsPage() {
             }}
           />
           <Label htmlFor="show-archived" className="text-base font-normal md:text-sm">
-            Show archived groups
+            {t.groups.showArchived}
           </Label>
         </div>
       </div>
 
-      <QueryState query={groups} loadingLabel="Loading training groups">
+      <QueryState query={groups} loadingLabel={t.groups.loading}>
         {(rows) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">No training groups yet</p>
-              <p className="text-sm text-muted-foreground">
-                A group needs a venue and a coach. Add a group and its weekly schedule; sessions are
-                created from it every day.
-              </p>
+              <p className="font-medium">{t.groups.none}</p>
+              <p className="text-sm text-muted-foreground">{t.groups.noneHint}</p>
             </div>
           ) : (
-            <ul aria-label="Training groups" className="grid gap-3">
+            <ul aria-label={t.groups.list} className="grid gap-3">
               {rows.map((group) => (
                 <li key={group.id}>
                   <GroupCard
@@ -119,7 +113,8 @@ export function GroupsPage() {
               const created = editing.group === null;
               setEditing(null);
               notice.announce({
-                text: `${name} was ${created ? 'added' : 'saved'}. ${GENERATION_NOTE}`,
+                // Sessions are made by the daily generation (RN-01), which has no HTTP route: saving a group makes none.
+                text: `${created ? t.setup.added(name) : t.setup.saved(name)} ${t.groups.generationNote}`,
               });
             }}
             onClose={() => {
@@ -143,7 +138,10 @@ export function GroupsPage() {
             onAdded={(startsAt) => {
               setAdding(null);
               notice.announce({
-                text: `A session of ${adding.name} was added${startsAt ? ` on ${formatDateTime(startsAt)}` : ''}. Members can book it now.`,
+                text: t.groups.sessionAdded(
+                  adding.name,
+                  startsAt ? formatDateTime(startsAt) : undefined,
+                ),
               });
             }}
             onClose={() => {
@@ -156,10 +154,10 @@ export function GroupsPage() {
 
       <ConfirmDialog
         open={archiving !== null}
-        title={`Archive ${archiving?.name ?? 'the group'}?`}
-        description="The group stops creating new sessions. Sessions that already exist are not changed or cancelled, and members keep their bookings. Archiving cannot be undone in the app, and an archived group cannot be edited."
-        confirmLabel="Archive group"
-        pendingLabel="Archiving…"
+        title={t.groups.archiveTitle(archiving?.name)}
+        description={t.groups.archiveBody}
+        confirmLabel={t.groups.archiveConfirm}
+        pendingLabel={t.groups.archiving}
         destructive
         pending={archive.isPending}
         error={archive.error}
@@ -169,7 +167,7 @@ export function GroupsPage() {
             onSuccess: () => {
               setArchiving(null);
               notice.announce({
-                text: `${archiving.name} was archived. Its existing sessions are unchanged.`,
+                text: t.groups.archived(archiving.name),
               });
             },
           });
@@ -204,20 +202,23 @@ function GroupCard({
           {group.name}
         </h2>
         {group.status === 'ACTIVE' ? (
-          <Badge variant="success">Active</Badge>
+          <Badge variant="success">{t.groups.active}</Badge>
         ) : (
-          <Badge variant="secondary">{archived ? 'Archived' : group.status}</Badge>
+          <Badge variant="secondary">{archived ? t.groups.archivedBadge : group.status}</Badge>
         )}
       </div>
       <dl className="grid gap-1 text-sm">
-        <Row term="Levels" value={group.acceptedLevels.map(({ name }) => name).join(', ')} />
-        <Row term="Venue" value={group.venue?.name} />
-        <Row term="Coach" value={group.coach?.name} />
-        <Row term="Seats" value={plural(group.capacity, 'seat', 'seats')} />
+        <Row
+          term={t.groups.levels}
+          value={group.acceptedLevels.map(({ name }) => name).join(', ')}
+        />
+        <Row term={t.groups.venue} value={group.venue?.name} />
+        <Row term={t.groups.coach} value={group.coach?.name} />
+        <Row term={t.groups.seats} value={t.groups.seatCount(group.capacity)} />
       </dl>
       <div className="grid gap-1">
-        <h3 className="text-sm font-medium">Weekly schedule (Lisbon time)</h3>
-        <ul aria-label="Weekly schedule" className="grid gap-0.5 text-sm">
+        <h3 className="text-sm font-medium">{t.groups.schedule}</h3>
+        <ul aria-label={t.groups.scheduleList} className="grid gap-0.5 text-sm">
           {group.schedule.map((slot) => (
             <li key={`${slot.dayOfWeek}-${slot.startTime}`}>{slotText(slot)}</li>
           ))}
@@ -232,7 +233,7 @@ function GroupCard({
               onEdit(event.currentTarget);
             }}
           >
-            Edit <span className="sr-only">{group.name}</span>
+            {t.setup.edit} <span className="sr-only">{group.name}</span>
           </Button>
           <Button
             variant="outline"
@@ -241,7 +242,8 @@ function GroupCard({
               onAddSession(event.currentTarget);
             }}
           >
-            Add session <span className="sr-only">to {group.name}</span>
+            {t.groups.addSession}{' '}
+            <span className="sr-only">{t.groups.addSessionTo(group.name)}</span>
           </Button>
           <Button
             variant="outline"
@@ -250,7 +252,7 @@ function GroupCard({
               onArchive(event.currentTarget);
             }}
           >
-            Archive <span className="sr-only">{group.name}</span>
+            {t.groups.archive} <span className="sr-only">{group.name}</span>
           </Button>
         </div>
       )}
@@ -262,7 +264,7 @@ function Row({ term, value }: { term: string; value: string | undefined }) {
   if (!value) return null;
   return (
     <div className="flex gap-2">
-      <dt className="w-16 shrink-0 text-muted-foreground">{term}</dt>
+      <dt className="w-20 shrink-0 text-muted-foreground">{term}</dt>
       <dd>{value}</dd>
     </div>
   );

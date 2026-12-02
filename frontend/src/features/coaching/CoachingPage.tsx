@@ -10,10 +10,11 @@ import { MAX_WEEKS_AHEAD, MAX_WEEKS_BACK, resolveCoachingWeek } from './model';
 import { useCoachingWeek } from './useCoaching';
 import { useStaffActions } from './useStaffActions';
 import { WeekNavigator } from './WeekNavigator';
+import { t } from '@/i18n';
 
 /** The staff's week: the sessions a coach leads (an administrator sees all), and what can be done with each (US-11, US-12, US-17). */
 export function CoachingPage() {
-  usePageTitle('Coaching');
+  usePageTitle(t.coaching.title);
   const today = useLisbonToday();
   const [params, setParams] = useSearchParams();
   const thisWeek = mondayOf(today);
@@ -30,10 +31,10 @@ export function CoachingPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Coaching</h1>
+      <h1 className="text-2xl font-semibold">{t.coaching.title}</h1>
 
       {notStaff ? (
-        <p className="py-8 text-center font-medium">Coaching is for coaches and administrators.</p>
+        <p className="py-8 text-center font-medium">{t.coaching.notStaff}</p>
       ) : (
         <>
           <WeekNavigator
@@ -46,14 +47,12 @@ export function CoachingPage() {
 
           {actions.notice}
 
-          <QueryState query={sessions} loadingLabel="Loading sessions">
+          <QueryState query={sessions} loadingLabel={t.coaching.loading}>
             {(lines) =>
               lines.length === 0 ? (
                 <div className="grid gap-1 py-8 text-center">
-                  <p className="font-medium">No sessions this week</p>
-                  <p className="text-sm text-muted-foreground">
-                    Try another week, or check back later.
-                  </p>
+                  <p className="font-medium">{t.coaching.none}</p>
+                  <p className="text-sm text-muted-foreground">{t.coaching.noneHint}</p>
                 </div>
               ) : (
                 <div className="grid gap-6">

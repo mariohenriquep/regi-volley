@@ -1,6 +1,7 @@
 import type { components } from '@/api/schema.gen';
 import { isInstant } from '@/lib/dates';
 import { addDays, dayHeading, formatTime, lisbonDay, mondayOf } from '@/lib/lisbon';
+import { t } from '@/i18n';
 
 type Schemas = components['schemas'];
 
@@ -43,7 +44,7 @@ export function toCoachingSession(raw: Schemas['CoachingSessionResponse']): Coac
   if (!sessionId || !isInstant(startsAt) || !isInstant(endsAt)) return null;
   return {
     id: sessionId,
-    groupName: raw.groupName ?? 'Training session',
+    groupName: raw.groupName ?? t.coaching.untitled,
     venueName: raw.venueName,
     startsAt,
     endsAt,
@@ -79,7 +80,7 @@ export function attendanceLine(session: CoachingSession): string | null {
   const { status, attendedCount, noShowCount, unmarkedCount, canMarkAttendance } = session;
   if (status === 'CANCELLED') return null;
   if (!canMarkAttendance && attendedCount + noShowCount === 0) return null;
-  return `${String(attendedCount)} attended · ${String(noShowCount)} no-show · ${String(unmarkedCount)} to mark`;
+  return t.coaching.attendanceLine(attendedCount, noShowCount, unmarkedCount);
 }
 
 /** The week (its Monday) the address asks for; anything unreadable or outside the navigator's range is this week. */
@@ -145,5 +146,5 @@ export function plural(count: number, one: string, many: string): string {
 
 /** The sentence a screen reader hears after a button: which session. */
 export function sessionLabel({ groupName, startsAt }: CoachingSession): string {
-  return `${groupName}, ${dayHeading(lisbonDay(startsAt))} at ${formatTime(startsAt)}`;
+  return t.coaching.sessionLabel(groupName, dayHeading(lisbonDay(startsAt)), formatTime(startsAt));
 }

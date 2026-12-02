@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import type { AdminNotice } from '../useAdminNotice';
 import type { MemberDetail } from './model';
 import type { useDeactivation } from './useDeactivation';
+import { t } from '@/i18n';
 
 /**
  * Deactivating (US-08): the member can no longer sign in or book, their future bookings are cancelled and their history
@@ -25,11 +26,9 @@ export function DeactivateSection({
   return (
     <section aria-labelledby="deactivate-heading" className="grid gap-3">
       <h2 id="deactivate-heading" className="text-lg font-semibold">
-        Deactivate
+        {t.deactivate.title}
       </h2>
-      <p className="text-sm text-muted-foreground">
-        A deactivated member can no longer sign in or book. Their history is kept.
-      </p>
+      <p className="text-sm text-muted-foreground">{t.deactivate.hint}</p>
       <Button
         variant="destructive"
         className="h-11"
@@ -39,27 +38,21 @@ export function DeactivateSection({
           setAsking(true);
         }}
       >
-        Deactivate member
+        {t.deactivate.button}
       </Button>
 
       <ConfirmDialog
         open={asking}
-        title={`Deactivate ${member.name}?`}
+        title={t.deactivate.ask(member.name)}
         description={
           <>
-            <span className="block">
-              Their future bookings will be cancelled and any credits given back; people on a
-              waitlist move up.
-            </span>
-            <span className="block">
-              They can no longer sign in or book. Their history is kept. You can reactivate them
-              later.
-            </span>
+            <span className="block">{t.deactivate.bookings}</span>
+            <span className="block">{t.deactivate.kept}</span>
           </>
         }
-        confirmLabel="Deactivate"
-        cancelLabel="Keep active"
-        pendingLabel="Deactivating…"
+        confirmLabel={t.deactivate.confirm}
+        cancelLabel={t.deactivate.keep}
+        pendingLabel={t.deactivate.pending}
         destructive
         pending={deactivate.isPending}
         error={deactivate.error}

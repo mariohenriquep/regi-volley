@@ -1,4 +1,5 @@
 import { wholeNumber, wholeNumberHint } from '@/features/admin/setup/numbers';
+import { t } from '@/i18n';
 
 /** The API's limits for the length of one session (`RescheduleSessionRequest`, `ExtraSessionRequest`). */
 export const SESSION_MINUTES = { min: 1, max: 240 } as const;
@@ -10,11 +11,12 @@ export const TIME_CONTROLS = {
   minutes: 'session-minutes',
 } as const;
 
-export const TIME_LABELS: Record<string, string> = {
-  [TIME_CONTROLS.date]: 'Date',
-  [TIME_CONTROLS.time]: 'Start time',
-  [TIME_CONTROLS.minutes]: 'Length in minutes',
-};
+/** Read when rendering, so the error summary follows the active language. */
+export const timeLabels = (): Record<string, string> => ({
+  [TIME_CONTROLS.date]: t.reschedule.date,
+  [TIME_CONTROLS.time]: t.reschedule.startTime,
+  [TIME_CONTROLS.minutes]: t.reschedule.minutes,
+});
 
 /** A 400 names the request property and a 422 the rule's field: both meet on the same control. */
 export const TIME_FIELD_MAP = {
@@ -47,8 +49,8 @@ export function readSessionTime(input: SessionTimeInput): {
   missing: Record<string, string>;
 } {
   const missing: Record<string, string> = {};
-  if (!DAY.test(input.date)) missing[TIME_CONTROLS.date] = 'Enter the date';
-  if (!TIME.test(input.time)) missing[TIME_CONTROLS.time] = 'Enter the start time';
+  if (!DAY.test(input.date)) missing[TIME_CONTROLS.date] = t.reschedule.enterDate;
+  if (!TIME.test(input.time)) missing[TIME_CONTROLS.time] = t.reschedule.enterTime;
   const minutes = wholeNumber(input.minutes, SESSION_MINUTES.min, SESSION_MINUTES.max);
   if (minutes === null) {
     missing[TIME_CONTROLS.minutes] = wholeNumberHint(SESSION_MINUTES.min, SESSION_MINUTES.max);

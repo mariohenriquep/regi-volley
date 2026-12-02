@@ -12,6 +12,7 @@ import { SetupScreen } from '../setup/SetupScreen';
 import { useAdminNotice } from '../useAdminNotice';
 import { EventSheet } from './EventSheet';
 import { useCancelEvent, useEvents } from './useEvents';
+import { t } from '@/i18n';
 
 type Editing = { event: EventView | null };
 
@@ -29,7 +30,7 @@ export function EventsAdminPage() {
   const [now] = useState(() => Date.now());
 
   return (
-    <SetupScreen title="Events" forbidden={isForbidden(events.error)}>
+    <SetupScreen title={t.eventsAdmin.title} forbidden={isForbidden(events.error)}>
       {notice.notice}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
@@ -40,25 +41,22 @@ export function EventsAdminPage() {
           }}
         >
           <PlusIcon aria-hidden="true" />
-          Publish event
+          {t.eventsAdmin.publish}
         </Button>
         <Link to="/events" className="text-sm text-primary underline underline-offset-4">
-          See the public list
+          {t.eventsAdmin.publicList}
         </Link>
       </div>
 
-      <QueryState query={events} loadingLabel="Loading events">
+      <QueryState query={events} loadingLabel={t.eventsAdmin.loading}>
         {(rows) => {
           const upcoming = rows.filter((event) => Date.parse(event.endsAt) > now);
           const past = rows.filter((event) => Date.parse(event.endsAt) <= now).reverse();
           if (rows.length === 0) {
             return (
               <div className="grid justify-items-center gap-2 py-8 text-center">
-                <p className="font-medium">No events yet</p>
-                <p className="text-sm text-muted-foreground">
-                  Publish a tournament or a get-together. Anyone can find it in the public list of
-                  events, by district and date.
-                </p>
+                <p className="font-medium">{t.eventsAdmin.none}</p>
+                <p className="text-sm text-muted-foreground">{t.eventsAdmin.noneHint}</p>
               </div>
             );
           }
@@ -66,12 +64,12 @@ export function EventsAdminPage() {
             <>
               <section aria-labelledby="upcoming-events" className="grid gap-3">
                 <h2 id="upcoming-events" className="text-lg font-semibold">
-                  Upcoming
+                  {t.eventsAdmin.upcoming}
                 </h2>
                 {upcoming.length === 0 && (
-                  <p className="text-sm text-muted-foreground">Nothing coming up.</p>
+                  <p className="text-sm text-muted-foreground">{t.eventsAdmin.nothingUpcoming}</p>
                 )}
-                <ul aria-label="Upcoming events" className="grid gap-3">
+                <ul aria-label={t.eventsAdmin.upcomingList} className="grid gap-3">
                   {upcoming.map((event) => (
                     <li key={event.id}>
                       <EventCard
@@ -88,7 +86,7 @@ export function EventsAdminPage() {
                                   setEditing({ event });
                                 }}
                               >
-                                Edit <span className="sr-only">{event.title}</span>
+                                {t.eventsAdmin.edit} <span className="sr-only">{event.title}</span>
                               </Button>
                               <Button
                                 variant="outline"
@@ -99,7 +97,8 @@ export function EventsAdminPage() {
                                   setCancelling(event);
                                 }}
                               >
-                                Cancel event <span className="sr-only">{event.title}</span>
+                                {t.eventsAdmin.cancel}{' '}
+                                <span className="sr-only">{event.title}</span>
                               </Button>
                             </div>
                           )
@@ -112,9 +111,9 @@ export function EventsAdminPage() {
               {past.length > 0 && (
                 <section aria-labelledby="past-events" className="grid gap-3">
                   <h2 id="past-events" className="text-lg font-semibold">
-                    Past
+                    {t.eventsAdmin.past}
                   </h2>
-                  <ul aria-label="Past events" className="grid gap-3">
+                  <ul aria-label={t.eventsAdmin.pastList} className="grid gap-3">
                     {past.map((event) => (
                       <li key={event.id}>
                         <EventCard event={event} showOrganiser={false} />
@@ -142,7 +141,7 @@ export function EventsAdminPage() {
               const created = editing.event === null;
               setEditing(null);
               notice.announce({
-                text: created ? `${title} was published.` : `${title} was saved.`,
+                text: created ? t.eventsAdmin.published(title) : t.eventsAdmin.saved(title),
               });
             }}
             onClose={() => {
@@ -155,11 +154,11 @@ export function EventsAdminPage() {
 
       <ConfirmDialog
         open={cancelling !== null}
-        title={`Cancel ${cancelling?.title ?? 'the event'}?`}
-        description="The event stays in the public list, marked as cancelled, until it would have ended, so nobody turns up. Tell the people who signed up yourself: sign-up happens outside the app. A cancelled event cannot be changed again."
-        confirmLabel="Cancel event"
-        cancelLabel="Keep event"
-        pendingLabel="Cancelling…"
+        title={t.eventsAdmin.cancelTitle(cancelling?.title)}
+        description={t.eventsAdmin.cancelBody}
+        confirmLabel={t.eventsAdmin.cancel}
+        cancelLabel={t.eventsAdmin.keep}
+        pendingLabel={t.eventsAdmin.cancelling}
         destructive
         pending={cancel.isPending}
         error={cancel.error}
@@ -168,7 +167,7 @@ export function EventsAdminPage() {
           cancel.mutate(cancelling.id, {
             onSuccess: () => {
               setCancelling(null);
-              notice.announce({ text: `${cancelling.title} was cancelled.` });
+              notice.announce({ text: t.eventsAdmin.cancelled(cancelling.title) });
             },
           });
         }}

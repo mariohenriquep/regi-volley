@@ -10,21 +10,26 @@ import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { useSaveEvent } from './useEvents';
 import { DateField } from '@/components/form/DateField';
+import { t } from '@/i18n';
 
 type Schemas = components['schemas'];
 type Via = 'link' | 'email';
 
-const LABELS: Record<string, string> = {
-  'event-title': 'Title',
-  'event-date': 'Date',
-  'event-start': 'Start time',
-  'event-end': 'End time',
-  'event-location': 'Place',
-  'event-district': 'District',
-  'event-description': 'Description',
-  'event-registration': 'How to sign up',
-  'event-link': 'Sign-up link',
-  'event-email': 'Sign-up email',
+/** Read when rendering, so the error summary follows the active language. */
+const labels = (): Record<string, string> => {
+  const fields = t.eventsAdmin.fields;
+  return {
+    'event-title': fields.title,
+    'event-date': fields.date,
+    'event-start': fields.start,
+    'event-end': fields.end,
+    'event-location': fields.location,
+    'event-district': fields.district,
+    'event-description': fields.description,
+    'event-registration': fields.registration,
+    'event-link': fields.link,
+    'event-email': fields.email,
+  };
 };
 const FIELD_MAP = {
   title: 'event-title',
@@ -76,14 +81,14 @@ export function EventSheet({
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!title.trim()) missing['event-title'] = 'Enter the title';
-    if (!DAY.test(date)) missing['event-date'] = 'Enter the date';
-    if (!TIME.test(start)) missing['event-start'] = 'Enter the start time';
-    if (!TIME.test(end)) missing['event-end'] = 'Enter the end time';
-    if (!location.trim()) missing['event-location'] = 'Enter the place';
-    if (!district) missing['event-district'] = 'Choose the district';
-    if (via === 'link' && !link.trim()) missing['event-link'] = 'Enter the sign-up link';
-    if (via === 'email' && !email.trim()) missing['event-email'] = 'Enter the sign-up email';
+    if (!title.trim()) missing['event-title'] = t.eventsAdmin.missing.title;
+    if (!DAY.test(date)) missing['event-date'] = t.eventsAdmin.missing.date;
+    if (!TIME.test(start)) missing['event-start'] = t.eventsAdmin.missing.start;
+    if (!TIME.test(end)) missing['event-end'] = t.eventsAdmin.missing.end;
+    if (!location.trim()) missing['event-location'] = t.eventsAdmin.missing.location;
+    if (!district) missing['event-district'] = t.eventsAdmin.missing.district;
+    if (via === 'link' && !link.trim()) missing['event-link'] = t.eventsAdmin.missing.link;
+    if (via === 'email' && !email.trim()) missing['event-email'] = t.eventsAdmin.missing.email;
     if (Object.keys(missing).length > 0) {
       fail(missing);
       return;
@@ -114,21 +119,21 @@ export function EventSheet({
 
   return (
     <FormSheet
-      title={event ? `Edit ${event.title}` : 'Publish an event'}
-      description="Events are listed publicly at once, with your association's name. Times are Lisbon time."
-      submitLabel={event ? 'Save event' : 'Publish event'}
-      pendingLabel="Saving…"
+      title={event ? t.eventsAdmin.sheetEdit(event.title) : t.eventsAdmin.sheetNew}
+      description={t.eventsAdmin.sheetBody}
+      submitLabel={event ? t.eventsAdmin.save : t.eventsAdmin.publish}
+      pendingLabel={t.admin.saving}
       pending={save.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <TextField
         id="event-title"
-        label="Title"
-        hint="For example: Christmas tournament, end-of-season dinner."
+        label={t.eventsAdmin.fields.title}
+        hint={t.eventsAdmin.hints.title}
         maxLength={MAX.title}
         required
         value={title}
@@ -139,7 +144,7 @@ export function EventSheet({
       />
       <DateField
         id="event-date"
-        label="Date"
+        label={t.eventsAdmin.fields.date}
         required
         value={date}
         error={problems?.fields['event-date']}
@@ -148,7 +153,7 @@ export function EventSheet({
       <div className="grid grid-cols-2 gap-3">
         <TextField
           id="event-start"
-          label="Start time"
+          label={t.eventsAdmin.fields.start}
           type="time"
           required
           value={start}
@@ -159,8 +164,8 @@ export function EventSheet({
         />
         <TextField
           id="event-end"
-          label="End time"
-          hint="Before the start means the next day."
+          label={t.eventsAdmin.fields.end}
+          hint={t.eventsAdmin.hints.end}
           type="time"
           required
           value={end}
@@ -172,8 +177,8 @@ export function EventSheet({
       </div>
       <TextField
         id="event-location"
-        label="Place"
-        hint="The venue and its address."
+        label={t.eventsAdmin.fields.location}
+        hint={t.eventsAdmin.hints.location}
         maxLength={MAX.location}
         required
         value={location}
@@ -184,15 +189,15 @@ export function EventSheet({
       />
       <SelectField
         id="event-district"
-        label="District"
-        hint="Visitors look for events by district."
+        label={t.eventsAdmin.fields.district}
+        hint={t.eventsAdmin.hints.district}
         value={district}
         error={problems?.fields['event-district']}
         onChange={(change) => {
           setDistrict(change.target.value);
         }}
       >
-        <option value="">Choose a district</option>
+        <option value="">{t.eventsAdmin.chooseDistrict}</option>
         {DISTRICTS.map(({ code, name }) => (
           <option key={code} value={code}>
             {name}
@@ -200,7 +205,7 @@ export function EventSheet({
         ))}
       </SelectField>
       <div className="grid gap-2">
-        <Label htmlFor="event-description">Description (optional)</Label>
+        <Label htmlFor="event-description">{t.eventsAdmin.fields.descriptionOptional}</Label>
         <Textarea
           id="event-description"
           rows={4}
@@ -224,12 +229,12 @@ export function EventSheet({
         className="grid gap-3"
         aria-describedby={registrationError ? 'event-registration-error' : undefined}
       >
-        <legend className="mb-2 text-sm font-medium">How to sign up</legend>
+        <legend className="mb-2 text-sm font-medium">{t.eventsAdmin.fields.registration}</legend>
         <div className="flex flex-wrap gap-4">
           {(
             [
-              ['link', 'With a link'],
-              ['email', 'By email'],
+              ['link', t.eventsAdmin.withLink],
+              ['email', t.eventsAdmin.byEmail],
             ] as const
           ).map(([value, text]) => (
             <label key={value} className="flex items-center gap-2 text-base md:text-sm">
@@ -254,8 +259,8 @@ export function EventSheet({
         {via === 'link' ? (
           <TextField
             id="event-link"
-            label="Sign-up link"
-            hint="A web address starting with https://, such as an online form."
+            label={t.eventsAdmin.fields.link}
+            hint={t.eventsAdmin.hints.link}
             type="url"
             inputMode="url"
             maxLength={MAX.link}
@@ -268,8 +273,8 @@ export function EventSheet({
         ) : (
           <TextField
             id="event-email"
-            label="Sign-up email"
-            hint="People write to this address to sign up. It is shown publicly."
+            label={t.eventsAdmin.fields.email}
+            hint={t.eventsAdmin.hints.email}
             type="email"
             inputMode="email"
             maxLength={MAX.email}

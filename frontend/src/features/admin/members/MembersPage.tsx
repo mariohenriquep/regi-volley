@@ -6,7 +6,6 @@ import { SelectField } from '@/components/form/SelectField';
 import { TextField } from '@/components/form/TextField';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { plural } from '@/features/coaching/model';
 import { usePageTitle } from '@/lib/usePageTitle';
 import { isForbidden } from '../forbidden';
 import { NotAdmin } from '../NotAdmin';
@@ -14,18 +13,17 @@ import { AddMemberSheet } from './AddMemberSheet';
 import { MemberCard } from './MemberCard';
 import { MAX_SEARCH, resolveStatus, STATUS_FILTERS } from './model';
 import { useMembers } from './useMembers';
+import { t } from '@/i18n';
 
 /** How long typing must pause before the search is written to the address (and so asked of the API). */
 const SEARCH_PAUSE_MS = 300;
-
-const STATUS_LABELS = { ACTIVE: 'Active', INACTIVE: 'Inactive' } as const;
 
 /**
  * The association's members (US-07, US-08), by name. The search and the status filter live in the address (`?q=&status=`), so
  * a reload, the back button and a shared link all show the same list; the search is written there once typing pauses.
  */
 export function MembersPage() {
-  usePageTitle('Members');
+  usePageTitle(t.members.title);
   const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const returnFocusTo = useRef<HTMLElement | null>(null);
@@ -67,7 +65,7 @@ export function MembersPage() {
   if (isForbidden(members.error)) {
     return (
       <section className="grid gap-4">
-        <h1 className="text-2xl font-semibold">Members</h1>
+        <h1 className="text-2xl font-semibold">{t.members.title}</h1>
         <NotAdmin />
       </section>
     );
@@ -88,13 +86,13 @@ export function MembersPage() {
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Members</h1>
+      <h1 className="text-2xl font-semibold">{t.members.title}</h1>
       <Link
         to="/admin"
         className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
-        Back to Admin
+        {t.admin.back}
       </Link>
       <Button
         className="h-11 w-fit"
@@ -104,7 +102,7 @@ export function MembersPage() {
         }}
       >
         <UserPlusIcon aria-hidden="true" />
-        Add member
+        {t.members.add}
       </Button>
       <Dialog
         open={adding}
@@ -131,7 +129,7 @@ export function MembersPage() {
 
       <form
         role="search"
-        aria-label="Find members"
+        aria-label={t.members.find}
         className="grid gap-3"
         onSubmit={(event) => {
           event.preventDefault();
@@ -139,8 +137,8 @@ export function MembersPage() {
       >
         <TextField
           id="member-search"
-          label="Search members"
-          hint="By name or email."
+          label={t.members.search}
+          hint={t.members.searchHint}
           type="search"
           autoComplete="off"
           maxLength={MAX_SEARCH}
@@ -151,26 +149,26 @@ export function MembersPage() {
         />
         <SelectField
           id="member-status"
-          label="Status"
+          label={t.members.status}
           value={status ?? ''}
           onChange={(event) => {
             chooseStatus(event.target.value);
           }}
         >
-          <option value="">All</option>
+          <option value="">{t.members.all}</option>
           {STATUS_FILTERS.map((value) => (
             <option key={value} value={value}>
-              {STATUS_LABELS[value]}
+              {t.members.statuses[value]}
             </option>
           ))}
         </SelectField>
       </form>
 
-      <QueryState query={members} loadingLabel="Loading members">
+      <QueryState query={members} loadingLabel={t.members.loading}>
         {({ members: rows, truncated }) =>
           rows.length === 0 ? (
             <div className="grid justify-items-center gap-2 py-8 text-center">
-              <p className="font-medium">{filtered ? 'No members match' : 'No members yet'}</p>
+              <p className="font-medium">{filtered ? t.members.noMatch : t.members.none}</p>
               {filtered ? (
                 <Button
                   variant="outline"
@@ -180,25 +178,19 @@ export function MembersPage() {
                     setParams({}, { replace: true });
                   }}
                 >
-                  Clear search and filter
+                  {t.members.clear}
                 </Button>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Members appear here once you add them or approve their join requests.
-                </p>
+                <p className="text-sm text-muted-foreground">{t.members.noneHint}</p>
               )}
             </div>
           ) : (
             <div className="grid gap-3">
               <p role="status" className="text-sm text-muted-foreground">
-                {plural(rows.length, 'member', 'members')}
+                {t.members.count(rows.length)}
               </p>
-              {truncated && (
-                <p className="text-sm text-muted-foreground">
-                  Not every member is shown. Search or filter to narrow the list.
-                </p>
-              )}
-              <ul aria-label="Members" className="grid gap-3">
+              {truncated && <p className="text-sm text-muted-foreground">{t.members.truncated}</p>}
+              <ul aria-label={t.members.list} className="grid gap-3">
                 {rows.map((member) => (
                   <li key={member.id}>
                     <MemberCard member={member} search={search} />

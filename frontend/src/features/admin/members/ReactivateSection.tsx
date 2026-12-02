@@ -3,6 +3,7 @@ import type { AdminNotice } from '../useAdminNotice';
 import { errorText } from './errorText';
 import type { MemberDetail } from './model';
 import { useReactivateMember } from './useMemberMutations';
+import { t } from '@/i18n';
 
 /**
  * Reactivating a deactivated member: they can sign in and book again. Nothing is lost by it and it can be undone by deactivating,
@@ -21,12 +22,9 @@ export function ReactivateSection({
   return (
     <section aria-labelledby="reactivate-heading" className="grid gap-3">
       <h2 id="reactivate-heading" className="text-lg font-semibold">
-        Reactivate
+        {t.reactivate.title}
       </h2>
-      <p className="text-sm text-muted-foreground">
-        They can sign in and book again. Bookings cancelled when they were deactivated stay
-        cancelled.
-      </p>
+      <p className="text-sm text-muted-foreground">{t.reactivate.hint}</p>
       {reactivate.error && (
         <p role="alert" className="text-sm text-destructive">
           {errorText(reactivate.error)}
@@ -38,12 +36,12 @@ export function ReactivateSection({
         onClick={() => {
           reactivate.mutate(undefined, {
             onSuccess: () => {
-              notice.announce({ text: `${member.name} was reactivated.` });
+              notice.announce({ text: t.reactivate.done(member.name) });
             },
           });
         }}
       >
-        {reactivate.isPending ? 'Reactivating…' : 'Reactivate member'}
+        {reactivate.isPending ? t.reactivate.pending : t.reactivate.button}
       </Button>
     </section>
   );

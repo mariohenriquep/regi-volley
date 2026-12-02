@@ -16,17 +16,18 @@ import { StatusBadge } from './StatusBadge';
 import { useRoster } from './useCoaching';
 import { type Mark, useSaveAttendance } from './useCoachingMutations';
 import { useStaffActions } from './useStaffActions';
+import { labelOf, t } from '@/i18n';
 
 /** Who holds a seat and who waits, and the attendance form (US-17); the cancel and seats actions of the session (US-11, US-12). */
 export function SessionRosterPage() {
-  usePageTitle('Roster');
+  usePageTitle(t.roster.title);
   const { sessionId = '' } = useParams();
   const roster = useRoster(sessionId);
 
   return (
     <section className="grid gap-4">
-      <h1 className="text-2xl font-semibold">Roster</h1>
-      <QueryState query={roster} loadingLabel="Loading the roster">
+      <h1 className="text-2xl font-semibold">{t.roster.title}</h1>
+      <QueryState query={roster} loadingLabel={t.roster.loading}>
         {(data) =>
           data ? <RosterBody sessionId={sessionId} roster={data} /> : <ErrorAlert error={null} />
         }
@@ -49,7 +50,7 @@ function RosterBody({ sessionId, roster }: { sessionId: string; roster: Roster }
         className="flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
       >
         <ArrowLeftIcon className="size-4" aria-hidden="true" />
-        Back to Coaching
+        {t.roster.back}
       </Link>
 
       {actions.notice}
@@ -84,12 +85,6 @@ function RosterBody({ sessionId, roster }: { sessionId: string; roster: Roster }
   );
 }
 
-const MARK_WORDS = new Map([
-  ['CONFIRMED', 'Booked'],
-  ['ATTENDED', 'Attended'],
-  ['NO_SHOW', 'No-show'],
-]);
-
 function Seats({
   sessionId,
   roster,
@@ -119,7 +114,7 @@ function Seats({
   return (
     <section aria-labelledby="seats-heading" className="grid gap-3">
       <h2 id="seats-heading" className="text-lg font-semibold">
-        Seats · {roster.seats.length} of {roster.capacity}
+        {t.roster.seats(roster.seats.length, roster.capacity)}
       </h2>
       {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
 
@@ -131,14 +126,14 @@ function Seats({
             setChosen(Object.fromEntries(unmarked.map(({ bookingId }) => [bookingId, 'ATTENDED'])));
           }}
         >
-          Mark everyone as attended
+          {t.roster.markEveryone}
         </Button>
       )}
 
       {roster.seats.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nobody holds a seat.</p>
+        <p className="text-sm text-muted-foreground">{t.roster.nobody}</p>
       ) : (
-        <ul aria-label="Seats" className="grid gap-2">
+        <ul aria-label={t.groups.seats} className="grid gap-2">
           {roster.seats.map((entry) => (
             <li key={entry.bookingId} className="surface p-3">
               {canMark && entry.status === 'CONFIRMED' ? (
@@ -175,10 +170,10 @@ function Seats({
             }}
           >
             {save.isPending
-              ? 'Saving…'
+              ? t.roster.saving
               : count === 0
-                ? 'Save attendance'
-                : `Save attendance (${String(count)})`}
+                ? t.roster.save
+                : t.roster.saveCount(count)}
           </Button>
         </div>
       )}
@@ -192,8 +187,8 @@ function Seats({
  */
 function attendanceHint(line: CoachingSession | undefined, unmarked: number): string | null {
   if (!line || line.status === 'CANCELLED') return null;
-  if (unmarked > 0) return 'Attendance can be marked once the session has started.';
-  return line.attendedCount + line.noShowCount > 0 ? 'Attendance is complete.' : null;
+  if (unmarked > 0) return t.roster.notStarted;
+  return line.attendedCount + line.noShowCount > 0 ? t.roster.complete : null;
 }
 
 function SeatLine({ entry }: { entry: RosterEntry }) {
@@ -209,7 +204,7 @@ function SeatLine({ entry }: { entry: RosterEntry }) {
               : 'secondary'
         }
       >
-        {MARK_WORDS.get(entry.status) ?? entry.status}
+        {labelOf(t.roster.mark, entry.status) ?? entry.status}
       </Badge>
     </div>
   );
@@ -220,9 +215,9 @@ function Waitlist({ entries }: { entries: RosterEntry[] }) {
   return (
     <section aria-labelledby="waitlist-heading" className="grid gap-3">
       <h2 id="waitlist-heading" className="text-lg font-semibold">
-        Waitlist · {entries.length}
+        {t.roster.waitlistCount(entries.length)}
       </h2>
-      <ol aria-label="Waitlist" className="grid gap-2">
+      <ol aria-label={t.roster.waitlist} className="grid gap-2">
         {entries.map((entry, index) => (
           <li key={entry.bookingId} className="flex items-center gap-3 surface p-3">
             <span aria-hidden="true" className="w-6 text-sm text-muted-foreground">

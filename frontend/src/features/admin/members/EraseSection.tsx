@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../ConfirmDialog';
 import type { AdminNotice } from '../useAdminNotice';
 import type { MemberDetail } from './model';
 import { useEraseMember } from './useMemberMutations';
+import { t } from '@/i18n';
 
 /**
  * RGPD erasure at the person's request, for a deactivated member only (the API refuses an active one). Asks first and says it
@@ -20,14 +21,14 @@ export function EraseSection({ member, notice }: { member: MemberDetail; notice:
       onSuccess: ({ credentialsErased }) => {
         onDone?.();
         if (credentialsErased) {
-          notice.announce({ text: `${member.name}’s personal data was erased.` });
+          notice.announce({ text: t.erase.done(member.name) });
           return;
         }
         notice.announce({
           tone: 'warning',
           text: (
             <>
-              The personal data was erased, but the sign-in account could not be removed yet.{' '}
+              {t.erase.partly}{' '}
               <Button
                 variant="outline"
                 size="sm"
@@ -36,7 +37,7 @@ export function EraseSection({ member, notice }: { member: MemberDetail; notice:
                   run();
                 }}
               >
-                Try again
+                {t.erase.retry}
               </Button>
             </>
           ),
@@ -48,12 +49,9 @@ export function EraseSection({ member, notice }: { member: MemberDetail; notice:
   return (
     <section aria-labelledby="erase-heading" className="grid gap-3">
       <h2 id="erase-heading" className="text-lg font-semibold">
-        Erase personal data
+        {t.erase.title}
       </h2>
-      <p className="text-sm text-muted-foreground">
-        When a person asks for their data to be erased: their name, email and phone are removed and
-        they can no longer sign in. Attendance and payments are kept without their name.
-      </p>
+      <p className="text-sm text-muted-foreground">{t.erase.hint}</p>
       <Button
         variant="destructive"
         className="h-11"
@@ -63,23 +61,21 @@ export function EraseSection({ member, notice }: { member: MemberDetail; notice:
           setAsking(true);
         }}
       >
-        Erase personal data
+        {t.erase.title}
       </Button>
 
       <ConfirmDialog
         open={asking}
-        title={`Erase ${member.name}’s personal data?`}
+        title={t.erase.ask(member.name)}
         description={
           <>
-            <span className="block">
-              Their name, email and phone are replaced and their sign-in account is deleted.
-            </span>
-            <span className="block font-medium">This cannot be undone.</span>
+            <span className="block">{t.erase.what}</span>
+            <span className="block font-medium">{t.erase.final}</span>
           </>
         }
-        confirmLabel="Erase"
-        cancelLabel="Keep data"
-        pendingLabel="Erasing…"
+        confirmLabel={t.erase.confirm}
+        cancelLabel={t.erase.keep}
+        pendingLabel={t.erase.pending}
         destructive
         pending={erase.isPending}
         error={erase.error}

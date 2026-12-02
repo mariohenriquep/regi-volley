@@ -10,6 +10,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { t } from '@/i18n';
 
 /**
  * A question with a safe answer: focus starts on the cancelling button, and the dialog stays open until the API has
@@ -21,7 +22,7 @@ export function ConfirmDialog({
   description,
   confirmLabel,
   pendingLabel,
-  cancelLabel = 'Not now',
+  cancelLabel = t.admin.notNow,
   destructive = false,
   pending,
   error,

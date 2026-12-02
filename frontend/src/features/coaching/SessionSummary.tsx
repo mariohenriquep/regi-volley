@@ -4,6 +4,7 @@ import { durationText } from '@/features/association/schedule';
 import { durationMinutes, formatTime } from '@/lib/lisbon';
 import { attendanceLine, type CoachingSession } from './model';
 import { StatusBadge } from './StatusBadge';
+import { t } from '@/i18n';
 
 /** What a coach wants at a glance: group, time, venue, status, seats, waitlist and attendance. */
 export function SessionSummary({
@@ -44,18 +45,16 @@ export function SessionSummary({
           {venueName && <p className="text-sm text-muted-foreground">{venueName}</p>}
         </div>
         <div className="flex flex-wrap justify-end gap-1">
-          {session.extra && <Badge variant="outline">Extra</Badge>}
-          {session.rescheduled && <Badge variant="outline">Moved</Badge>}
+          {session.extra && <Badge variant="outline">{t.coaching.extra}</Badge>}
+          {session.rescheduled && <Badge variant="outline">{t.coaching.moved}</Badge>}
           <StatusBadge status={status} />
         </div>
       </div>
       {status !== 'CANCELLED' && (
         <SeatsMeter taken={confirmedCount} capacity={capacity}>
           <div className="flex flex-wrap gap-x-4 text-sm text-muted-foreground">
-            <p>
-              {confirmedCount} of {capacity} confirmed
-            </p>
-            {waitlistCount > 0 && <p>{waitlistCount} on the waitlist</p>}
+            <p>{t.coaching.confirmedOf(confirmedCount, capacity)}</p>
+            {waitlistCount > 0 && <p>{t.coaching.onWaitlist(waitlistCount)}</p>}
           </div>
         </SeatsMeter>
       )}

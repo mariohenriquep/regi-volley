@@ -14,11 +14,11 @@ import {
 import { dayHeading, formatTime, lisbonDay } from '@/lib/lisbon';
 import type { CoachingSession } from './model';
 import { type CapacityChanged, useChangeCapacity } from './useCoachingMutations';
+import { t } from '@/i18n';
 
 /** The API's limits for a session's capacity (`ChangeCapacityRequest`). */
 const MIN_SEATS = 1;
 const MAX_SEATS = 1000;
-const SEATS_INVALID = `Enter a whole number from ${String(MIN_SEATS)} to ${String(MAX_SEATS)}.`;
 
 /**
  * Changes the seats of one session (US-12). Raising them promotes people from the waitlist, and the answer says how many.
@@ -78,9 +78,9 @@ function SeatsSheet({
     apiError?.status === 422
       ? apiError.message
       : apiError?.status === 400
-        ? SEATS_INVALID
+        ? t.seats.invalid(MIN_SEATS, MAX_SEATS)
         : undefined;
-  const fieldError = invalid ? SEATS_INVALID : apiFieldError;
+  const fieldError = invalid ? t.seats.invalid(MIN_SEATS, MAX_SEATS) : apiFieldError;
 
   useEffect(() => {
     if (apiFieldError) input.current?.focus();
@@ -104,14 +104,13 @@ function SeatsSheet({
     );
   };
 
-  const waiting =
-    session.waitlistCount > 0 ? `${String(session.waitlistCount)} waiting` : 'nobody is waiting';
+  const waiting = t.seats.waiting(session.waitlistCount);
 
   return (
     <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
       <form noValidate method="post" onSubmit={submit} className="grid gap-4">
         <DialogHeader>
-          <DialogTitle>Change the seats</DialogTitle>
+          <DialogTitle>{t.seats.title}</DialogTitle>
           <DialogDescription>
             <span className="block font-medium text-foreground">{session.groupName}</span>
             <span className="block">
@@ -121,15 +120,12 @@ function SeatsSheet({
           </DialogDescription>
         </DialogHeader>
 
-        <p className="text-sm">
-          Raising the seats moves people up from the waitlist ({waiting}). {session.confirmedCount}{' '}
-          confirmed now.
-        </p>
+        <p className="text-sm">{t.seats.explain(waiting, session.confirmedCount)}</p>
 
         <TextField
           id="capacity"
           ref={input}
-          label="Seats"
+          label={t.seats.label}
           type="number"
           inputMode="numeric"
           min={MIN_SEATS}
@@ -146,10 +142,10 @@ function SeatsSheet({
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" className="h-11" onClick={onClose}>
-            Not now
+            {t.seats.notNow}
           </Button>
           <Button type="submit" size="lg" className="h-11" disabled={change.isPending}>
-            {change.isPending ? 'Saving…' : 'Save seats'}
+            {change.isPending ? t.seats.saving : t.seats.save}
           </Button>
         </DialogFooter>
       </form>

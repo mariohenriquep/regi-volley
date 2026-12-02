@@ -2,6 +2,11 @@ import type { Catalog } from './en';
 import { accountPt } from './sections/account';
 import { publicPt } from './sections/public';
 import { memberPt } from './sections/member';
+import { coachingPt } from './sections/coaching';
+import { adminPt } from './sections/admin';
+import { membersPt } from './sections/members';
+import { paymentsPt } from './sections/payments';
+import { setupPt } from './sections/setup';
 
 /** Os textos em português europeu. A mesma forma que `en.ts`; a compilação falha se faltar uma chave. */
 const plural = (count: number, one: string, other: string) =>
@@ -76,9 +81,16 @@ export const pt: Catalog = {
   ...memberPt,
   ...accountPt,
   ...publicPt,
+  ...coachingPt,
+  ...adminPt,
+  ...membersPt,
+  ...paymentsPt,
+  ...setupPt,
   form: {
     checkTheFollowing: 'Verifique o seguinte:',
     datePlaceholder: 'dd/mm/aaaa',
     dateHint: 'Dia/mês/ano, por exemplo 25/12/2026.',
+    wholeNumber: (min: number, max: number) =>
+      `Indique um número inteiro de ${String(min)} a ${String(max)}.`,
   },
 };

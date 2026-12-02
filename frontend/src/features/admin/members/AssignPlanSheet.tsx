@@ -7,8 +7,13 @@ import { FormSheet } from '../setup/FormSheet';
 import { useFormProblems } from '../setup/useFormProblems';
 import { useAssignPlan } from '../payments/usePayments';
 import { DateField } from '@/components/form/DateField';
+import { t } from '@/i18n';
 
-const LABELS = { 'assign-plan': 'Plan', 'assign-start': 'Starts on' };
+/** Read when rendering, so the error summary follows the active language. */
+const labels = () => ({
+  'assign-plan': t.memberPlans.plan,
+  'assign-start': t.memberPlans.startsOn,
+});
 const FIELD_MAP = { planid: 'assign-plan', plan: 'assign-plan', startdate: 'assign-start' };
 
 /**
@@ -39,8 +44,8 @@ export function AssignPlanSheet({
 
   const submit = () => {
     const missing: Record<string, string> = {};
-    if (!chosen) missing['assign-plan'] = 'Choose a plan';
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) missing['assign-start'] = 'Enter the first day';
+    if (!chosen) missing['assign-plan'] = t.memberPlans.choose;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate)) missing['assign-start'] = t.memberPlans.enterStart;
     if (Object.keys(missing).length > 0 || !chosen) {
       fail(missing);
       return;
@@ -58,27 +63,27 @@ export function AssignPlanSheet({
 
   return (
     <FormSheet
-      title={`Assign a plan to ${memberName}`}
-      description="The subscription keeps today's price and terms of the plan. It is pending until it is paid."
-      submitLabel="Assign plan"
-      pendingLabel="Assigning…"
+      title={t.memberPlans.sheetTitle(memberName)}
+      description={t.memberPlans.sheetBody}
+      submitLabel={t.memberPlans.assign}
+      pendingLabel={t.memberPlans.pending}
       pending={assign.isPending}
       problems={problems}
-      labels={LABELS}
+      labels={labels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
       <SelectField
         id="assign-plan"
-        label="Plan"
+        label={t.memberPlans.plan}
         value={planId}
         disabled={plans.isPending}
         hint={
           plans.isPending
-            ? 'Loading plans…'
+            ? t.memberPlans.loadingPlans
             : options.length === 0
-              ? 'There are no plans yet: add one under Admin, Plans.'
+              ? t.memberPlans.noPlans
               : chosen
                 ? [termsText(chosen), priceText(chosen)].filter(Boolean).join(' · ')
                 : undefined
@@ -88,7 +93,7 @@ export function AssignPlanSheet({
           setPlanId(event.target.value);
         }}
       >
-        <option value="">Choose a plan</option>
+        <option value="">{t.memberPlans.choose}</option>
         {options.map((plan) => (
           <option key={plan.id} value={plan.id}>
             {plan.name}
@@ -97,7 +102,7 @@ export function AssignPlanSheet({
       </SelectField>
       <DateField
         id="assign-start"
-        label="Starts on"
+        label={t.memberPlans.startsOn}
         required
         value={startDate}
         error={problems?.fields['assign-start']}

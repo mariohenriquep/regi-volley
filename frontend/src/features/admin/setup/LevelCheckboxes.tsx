@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import type { LevelOption } from '../members/model';
+import { t } from '@/i18n';
 
 /**
  * A set of levels to tick, lowest first, as the API lists them (`GET /levels`): the accepted levels of a group, the allowed
@@ -46,7 +47,7 @@ export function LevelCheckboxes({
       <p id={hintId} className="text-sm text-muted-foreground">
         {hint}
       </p>
-      {levels.isPending && <p role="status">Loading levels…</p>}
+      {levels.isPending && <p role="status">{t.setup.loadingLevels}</p>}
       {levels.error != null && (
         <div className="grid gap-2">
           <ErrorAlert error={levels.error} />
@@ -58,7 +59,7 @@ export function LevelCheckboxes({
               void levels.refetch();
             }}
           >
-            Try again
+            {t.setup.tryAgain}
           </Button>
         </div>
       )}

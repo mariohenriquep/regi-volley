@@ -5,8 +5,9 @@ import { useFormProblems } from '@/features/admin/setup/useFormProblems';
 import { dayHeading, durationMinutes, formatTime, lisbonDay } from '@/lib/lisbon';
 import type { CoachingSession } from './model';
 import { SessionTimeFields } from './SessionTimeFields';
-import { readSessionTime, type SessionTimeInput, TIME_FIELD_MAP, TIME_LABELS } from './sessionTime';
+import { readSessionTime, type SessionTimeInput, TIME_FIELD_MAP, timeLabels } from './sessionTime';
 import { type SessionRescheduled, useRescheduleSession } from './useCoachingMutations';
+import { t } from '@/i18n';
 
 /**
  * Moves one session to another day or time. Bookings stay as they are, and everyone booked or waiting is told by email. A time
@@ -82,30 +83,27 @@ function RescheduleSheet({
 
   return (
     <FormSheet
-      title="Change the time"
+      title={t.reschedule.title}
       description={
         <>
           <span className="block font-medium text-foreground">{session.groupName}</span>
           <span className="block">
-            Now {dayHeading(lisbonDay(session.startsAt))}, {formatTime(session.startsAt)} –{' '}
-            {formatTime(session.endsAt)}
+            {t.reschedule.now(
+              `${dayHeading(lisbonDay(session.startsAt))}, ${formatTime(session.startsAt)} – ${formatTime(session.endsAt)}`,
+            )}
           </span>
         </>
       }
-      submitLabel="Save time"
-      pendingLabel="Saving…"
+      submitLabel={t.reschedule.save}
+      pendingLabel={t.reschedule.saving}
       pending={reschedule.isPending}
       problems={problems}
-      labels={TIME_LABELS}
+      labels={timeLabels()}
       onSubmit={submit}
       onClose={onClose}
       onCloseAutoFocus={onCloseAutoFocus}
     >
-      <p className="text-sm">
-        {told === 0
-          ? 'Nobody has booked this session yet.'
-          : `Bookings stay as they are. ${told === 1 ? 'The 1 member' : `The ${String(told)} members`} booked or waiting will be emailed the new time.`}
-      </p>
+      <p className="text-sm">{told === 0 ? t.reschedule.nobodyBooked : t.reschedule.told(told)}</p>
       <SessionTimeFields
         value={input}
         errors={problems?.fields}

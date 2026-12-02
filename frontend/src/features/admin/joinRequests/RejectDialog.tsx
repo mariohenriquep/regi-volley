@@ -100,15 +100,12 @@ function RejectSheet({
     <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
       <form noValidate method="post" onSubmit={submit} className="grid gap-4">
         <DialogHeader>
-          <DialogTitle>Reject {request.name}?</DialogTitle>
-          <DialogDescription>
-            They are emailed that the request was declined. The reason is kept with the request and
-            is not included in the email.
-          </DialogDescription>
+          <DialogTitle>{t.joinRequests.rejectTitle(request.name)}</DialogTitle>
+          <DialogDescription>{t.joinRequests.rejectBody}</DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-2">
-          <Label htmlFor="rejection-reason">Reason (optional)</Label>
+          <Label htmlFor="rejection-reason">{t.joinRequests.reason}</Label>
           <Textarea
             id="rejection-reason"
             ref={field}
@@ -131,10 +128,10 @@ function RejectSheet({
 
         <DialogFooter>
           <Button type="button" variant="outline" size="lg" className="h-11" onClick={onClose}>
-            Not now
+            {t.admin.notNow}
           </Button>
           <Button type="submit" variant="destructive" size="lg" className="h-11" disabled={pending}>
-            {pending ? 'Rejecting…' : 'Reject request'}
+            {pending ? t.joinRequests.rejecting : t.joinRequests.rejectConfirm}
           </Button>
         </DialogFooter>
       </form>
