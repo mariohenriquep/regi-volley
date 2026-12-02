@@ -12,7 +12,7 @@ const sections = () =>
     .map((link) => link.textContent);
 
 describe('the Admin section in the navigation', () => {
-  it('is offered to an administrator, from the roles in /me, after the other sections', async () => {
+  it('is offered to an administrator, from the roles in /me, after the other sections (History gives its place)', async () => {
     // Arrange
     server.use(
       signedIn,
@@ -21,13 +21,13 @@ describe('the Admin section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     const bar = await screen.findByRole('navigation', { name: 'Sections' });
     expect(within(bar).getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History', 'Coaching', 'Admin']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'Coaching', 'Admin']);
   });
 
   it('is not offered to a coach, who keeps Coaching', async () => {
@@ -39,12 +39,12 @@ describe('the Admin section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     await screen.findByRole('navigation', { name: 'Sections' });
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History', 'Coaching']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History', 'Coaching']);
   });
 
   it('is not offered to a plain member', async () => {
@@ -55,12 +55,12 @@ describe('the Admin section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     await screen.findByRole('navigation', { name: 'Sections' });
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History']);
   });
 
   it('is dropped when the role is revoked, as soon as the page is in front again', async () => {

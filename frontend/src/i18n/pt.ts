@@ -9,6 +9,7 @@ import { membersPt } from './sections/members';
 import { paymentsPt } from './sections/payments';
 import { setupPt } from './sections/setup';
 import { landingPt } from './sections/landing';
+import { dashboardPt } from './sections/dashboard';
 
 /** Os textos em português europeu. A mesma forma que `en.ts`; a compilação falha se faltar uma chave. */
 const plural = (count: number, one: string, other: string) =>
@@ -22,12 +23,15 @@ export const pt: Catalog = {
     dismiss: 'Fechar',
   },
   language: {
+    /** The other language's code, shown instead of its name on a phone. */
+    code: 'EN',
     switchTo: 'English',
     switchLabel: 'Switch to English',
   },
   nav: {
     main: 'Principal',
     sections: 'Secções',
+    home: 'Início',
     sessions: 'Sessões',
     myPlan: 'O meu plano',
     history: 'Histórico',
@@ -90,6 +94,7 @@ export const pt: Catalog = {
   ...paymentsPt,
   ...setupPt,
   ...landingPt,
+  ...dashboardPt,
   form: {
     checkTheFollowing: 'Verifique o seguinte:',
     datePlaceholder: 'dd/mm/aaaa',

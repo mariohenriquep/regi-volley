@@ -61,8 +61,8 @@ describe('the Coaching section in the navigation', () => {
       .map((link) => link.textContent);
 
   it.each([
-    ['COACH' as const, ['Sessions', 'My plan', 'History', 'Coaching']],
-    ['ADMIN' as const, ['Sessions', 'My plan', 'History', 'Coaching', 'Admin']],
+    ['COACH' as const, ['Home', 'Sessions', 'My plan', 'History', 'Coaching']],
+    ['ADMIN' as const, ['Home', 'Sessions', 'My plan', 'Coaching', 'Admin']],
   ])(
     'is offered to a member holding %s, from the roles in /me, without asking the coaching list',
     async (role, expectedSections) => {
@@ -79,7 +79,7 @@ describe('the Coaching section in the navigation', () => {
       );
 
       // Act
-      renderApp('/');
+      renderApp('/sessions');
       await screen.findByText('No sessions this week');
 
       // Assert
@@ -106,12 +106,12 @@ describe('the Coaching section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     await screen.findByRole('navigation', { name: 'Sections' });
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History']);
     expect(seen).toHaveLength(0);
   });
 
@@ -131,7 +131,7 @@ describe('the Coaching section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
     const beforeAnswer = screen.queryByRole('navigation', { name: 'Sections' });
     answer();
@@ -139,7 +139,7 @@ describe('the Coaching section in the navigation', () => {
 
     // Assert
     expect(beforeAnswer).not.toBeInTheDocument();
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History', 'Coaching']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History', 'Coaching']);
   });
 
   it('stays without the section when /me fails, and the bar still appears', async () => {
@@ -151,12 +151,12 @@ describe('the Coaching section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     await screen.findByRole('navigation', { name: 'Sections' });
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History']);
   });
 
   it('ignores a role word it does not know', async () => {
@@ -168,12 +168,12 @@ describe('the Coaching section in the navigation', () => {
     );
 
     // Act
-    renderApp('/');
+    renderApp('/sessions');
     await screen.findByText('No sessions this week');
 
     // Assert
     await screen.findByRole('navigation', { name: 'Sections' });
-    expect(sections()).toEqual(['Sessions', 'My plan', 'History']);
+    expect(sections()).toEqual(['Home', 'Sessions', 'My plan', 'History']);
   });
 
   it('drops the section when the role is revoked, as soon as the page is in front again', async () => {

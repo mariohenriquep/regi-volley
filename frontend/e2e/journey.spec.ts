@@ -33,6 +33,17 @@ async function signIn(page: Page, email: string, password: string) {
   await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
+/** The signed-in home: the dashboard, greeting the member. */
+const home = (page: Page) => page.getByRole('heading', { level: 1, name: /^Hello/ });
+
+/** Opens the week of sessions from the sections bar. */
+async function openSessions(page: Page) {
+  await page
+    .getByRole('navigation', { name: 'Sections' })
+    .getByRole('link', { name: 'Sessions', exact: true })
+    .click();
+}
+
 /** The sessions are a day or two ahead: on a Saturday or Sunday that is next week. Shows the week that has `card`. */
 async function showWeekWith(page: Page, card: Locator) {
   await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
@@ -63,13 +74,13 @@ async function activateAndSignIn(
   await expect(page.getByRole('heading', { name: 'Account activated' })).toBeVisible();
   await page.goto('/login');
   await signIn(page, email, password);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
+  await expect(home(page)).toBeVisible();
 }
 
 async function signInActivated(page: Page, email: string) {
   await page.goto('/login');
   await signIn(page, email, PASSWORD);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
+  await expect(home(page)).toBeVisible();
 }
 
 // Registration is limited to 3 an hour per address, so one registration serves the whole journey: the founder
@@ -129,12 +140,12 @@ test('a founder registers through the UI, activates by the emailed link and sign
   // Sign in, see the home page, survive a reload through the refresh cookie, sign out
   await page.goto('/login');
   await signIn(page, founderEmail, PASSWORD);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
-  await expect(page.getByText('No sessions this week')).toBeVisible();
+  await expect(home(page)).toBeVisible();
+  await expect(page.getByText('You have no session booked for the next two weeks.')).toBeVisible();
   const refresh = page.waitForResponse('**/api/v1/auth/refresh');
   await page.reload();
   expect((await refresh).status()).toBe(200);
-  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
+  await expect(home(page)).toBeVisible();
   await page.getByRole('button', { name: 'Account' }).click();
   await page.getByRole('menuitem', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
@@ -186,7 +197,7 @@ test('a member who forgot the password resets it through the UI', async ({ page,
   await expect(page.getByRole('alert')).toContainText('Invalid email or password');
   await page.getByLabel('Password').fill(NEW_PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Sessions' })).toBeVisible();
+  await expect(home(page)).toBeVisible();
 });
 
 test.describe('a member on a phone', () => {
@@ -207,6 +218,8 @@ test.describe('a member on a phone', () => {
     );
     await page.goto('/login');
     await signIn(page, email, NEW_PASSWORD);
+    await expect(home(page)).toBeVisible();
+    await openSessions(page);
     const firstCard = page.getByRole('article', { name: groupName }).first();
     await showWeekWith(page, firstCard);
     await expect(firstCard).toContainText('12 of 12 seats free');
@@ -217,7 +230,7 @@ test.describe('a member on a phone', () => {
     const dialog = page.getByRole('dialog', { name: 'Book this session?' });
     await expect(dialog).toContainText("You'll use 1 credit (10 left).");
     const otherDevice = await page.context().newPage();
-    await otherDevice.goto('/');
+    await otherDevice.goto('/sessions');
     const otherCard = otherDevice.getByRole('article', { name: groupName }).first();
     await showWeekWith(otherDevice, otherCard);
     await otherCard.getByRole('button', { name: /^Book/ }).click();
@@ -243,7 +256,10 @@ test.describe('a member on a phone', () => {
     await expect(plan.getByText('Paid')).toBeVisible();
 
     // Cancel (free: more than a day ahead): the credit comes back
-    await page.getByRole('link', { name: 'Sessions' }).tap();
+    await page
+      .getByRole('navigation', { name: 'Sections' })
+      .getByRole('link', { name: 'Sessions', exact: true })
+      .tap();
     await showWeekWith(page, firstCard);
     await firstCard.getByRole('button', { name: /^Cancel/ }).tap();
     const cancelDialog = page.getByRole('alertdialog', { name: 'Cancel your booking?' });
@@ -387,6 +403,7 @@ test.describe('a coach on a phone', () => {
     await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
     await activateAndSignIn(page, request, seeded.playerEmail, PASSWORD);
     await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('link')).toHaveText([
+      'Home',
       'Sessions',
       'My plan',
       'History',

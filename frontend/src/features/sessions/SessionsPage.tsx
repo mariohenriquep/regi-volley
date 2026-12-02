@@ -24,7 +24,7 @@ interface NoticeContent {
   tone: 'info' | 'warning';
 }
 
-/** Home: this week's sessions, book in two taps, cancel (US-13, US-14, US-15). */
+/** The week of sessions (`/sessions`): book in two taps, cancel (US-13, US-14, US-15). */
 export function SessionsPage() {
   usePageTitle(t.sessions.title);
   const today = useLisbonToday();

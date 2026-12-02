@@ -9,6 +9,7 @@ import { membersEn } from './sections/members';
 import { paymentsEn } from './sections/payments';
 import { setupEn } from './sections/setup';
 import { landingEn } from './sections/landing';
+import { dashboardEn } from './sections/dashboard';
 
 /**
  * The English texts: the source catalogue. Plain strings, or functions where a text carries a value (counts take care
@@ -25,6 +26,8 @@ export const en = {
     dismiss: 'Dismiss',
   },
   language: {
+    /** The other language's code, shown instead of its name on a phone. */
+    code: 'PT',
     /** The switch shows the other language, in that language. */
     switchTo: 'Português',
     switchLabel: 'Mudar para português',
@@ -32,6 +35,7 @@ export const en = {
   nav: {
     main: 'Main',
     sections: 'Sections',
+    home: 'Home',
     sessions: 'Sessions',
     myPlan: 'My plan',
     history: 'History',
@@ -94,6 +98,7 @@ export const en = {
   ...paymentsEn,
   ...setupEn,
   ...landingEn,
+  ...dashboardEn,
   form: {
     checkTheFollowing: 'Please check the following:',
     datePlaceholder: 'dd/mm/yyyy',

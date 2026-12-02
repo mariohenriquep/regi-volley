@@ -4,6 +4,7 @@ import {
   CalendarDaysIcon,
   ClipboardCheckIcon,
   HistoryIcon,
+  HouseIcon,
   ShieldCheckIcon,
   TicketIcon,
   UserRoundIcon,
@@ -31,10 +32,18 @@ const navLink = 'rounded-sm px-1 py-1 whitespace-nowrap underline-offset-4 hover
 
 /** Each `label` is a key of `t.nav`, read when rendering so it follows the active language. */
 const SECTIONS = [
-  { to: '/', label: 'sessions', icon: CalendarDaysIcon, end: true },
+  { to: '/', label: 'home', icon: HouseIcon, end: true },
+  { to: '/sessions', label: 'sessions', icon: CalendarDaysIcon, end: false },
   { to: '/me/plan', label: 'myPlan', icon: TicketIcon, end: false },
-  { to: '/me/history', label: 'history', icon: HistoryIcon, end: false },
 ] as const;
+
+/** History gives its place to Coaching and Admin when both are shown: five sections fit a phone's bar, six do not. */
+const HISTORY = {
+  to: '/me/history',
+  label: 'history',
+  icon: HistoryIcon,
+  end: false,
+} as const;
 
 /** Only for coaches and administrators: shown when `GET /me` lists one of those roles (see `useIsStaff`). */
 const COACHING = {
@@ -75,7 +84,8 @@ export function AppLayout() {
   const signedIn = status === 'authenticated';
   const { settled, staff } = useIsStaff();
   const { admin } = useIsAdmin();
-  const sections = [...SECTIONS, ...(staff ? [COACHING] : []), ...(admin ? [ADMIN] : [])];
+  const roleSections = [...(staff ? [COACHING] : []), ...(admin ? [ADMIN] : [])];
+  const sections = [...SECTIONS, ...(roleSections.length < 2 ? [HISTORY] : []), ...roleSections];
   const { reset: clearSignOutError } = signOutEverywhere;
   // A failure belongs to the session it happened in: forget it when the user changes (sign-out, sign-in, session end).
   useEffect(() => {
@@ -88,7 +98,7 @@ export function AppLayout() {
       <header className="relative border-b border-border bg-header text-header-foreground before:pointer-events-none before:absolute before:inset-0 before:backdrop-blur-xl before:backdrop-saturate-150">
         {/* The sections bar sits in the header on wide screens and is fixed to the bottom edge on phones: one element,
             so there is a single "Sections" landmark at every width. */}
-        <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="relative mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
           <Link
             to="/"
             className="flex items-center gap-2 rounded-sm text-lg font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-highlight/60"
@@ -128,20 +138,20 @@ export function AppLayout() {
               ))}
             </nav>
           )}
-          <nav
-            aria-label={t.nav.main}
-            className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-sm"
-          >
+          {/* The preferences sit at the top on every screen, signed in or not, next to the account menu. */}
+          <div className="flex items-center gap-1.5">
+            <LanguageSwitch />
+            <ThemeSwitch />
             {signedIn && (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="h-9 border-border bg-header-foreground/6 px-3 text-header-foreground hover:bg-header-foreground/12 aria-expanded:bg-header-foreground/12 aria-expanded:text-header-foreground"
+                    className="h-9 border-border bg-header-foreground/6 px-2.5 text-header-foreground sm:px-3 hover:bg-header-foreground/12 aria-expanded:bg-header-foreground/12 aria-expanded:text-header-foreground"
                   >
                     <UserRoundIcon aria-hidden="true" />
-                    {t.nav.account}
+                    <span className="sr-only sm:not-sr-only">{t.nav.account}</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
@@ -166,20 +176,24 @@ export function AppLayout() {
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
-            {status === 'anonymous' && (
-              <>
-                <Link to="/events" className={navLink}>
-                  {t.nav.events}
-                </Link>
-                <Link to="/login" className={navLink}>
-                  {t.nav.signIn}
-                </Link>
-                <Link to="/register" className={navLink}>
-                  {t.nav.registerAssociation}
-                </Link>
-              </>
-            )}
-          </nav>
+          </div>
+          {/* A visitor's links take a row of their own on a phone, under the brand and the preferences. */}
+          {status === 'anonymous' && (
+            <nav
+              aria-label={t.nav.main}
+              className="order-last flex w-full flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:order-none sm:w-auto sm:flex-1 sm:justify-end"
+            >
+              <Link to="/events" className={navLink}>
+                {t.nav.events}
+              </Link>
+              <Link to="/login" className={navLink}>
+                {t.nav.signIn}
+              </Link>
+              <Link to="/register" className={navLink}>
+                {t.nav.registerAssociation}
+              </Link>
+            </nav>
+          )}
         </div>
       </header>
       <UpdatePrompt />
@@ -210,8 +224,6 @@ export function AppLayout() {
         <Link to="/privacy" className="text-primary underline underline-offset-4">
           {t.nav.privacyPolicy}
         </Link>
-        <LanguageSwitch />
-        <ThemeSwitch />
       </footer>
     </div>
   );

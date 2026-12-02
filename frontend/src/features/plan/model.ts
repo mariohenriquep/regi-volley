@@ -87,3 +87,13 @@ export function creditNote(
   const left = credits.reduce((sum, { remaining }) => sum + (remaining ?? 0), 0);
   return t.sessions.creditUse(left);
 }
+
+/** What is left on a subscription, in words ("3 credits left", "Unlimited sessions"); null when the API did not say. */
+export function balanceOf(subscription: Subscription): string | null {
+  const { type, remaining } = subscription;
+  if (type === 'MONTHLY_UNLIMITED') return t.plan.unlimited;
+  if (remaining === undefined) return null;
+  return type === 'MONTHLY_N_PER_WEEK'
+    ? t.plan.sessionsLeftThisWeek(remaining)
+    : t.plan.creditsLeft(remaining);
+}

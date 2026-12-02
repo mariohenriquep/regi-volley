@@ -807,8 +807,9 @@ is the source catalogue (nested plain strings, functions for texts that carry a 
 `t.errors.minutes(15)`), from components and plain functions alike. The language is the saved choice, else the
 browser's (`pt*` gives Portuguese), else English (`i18n/locale.ts`); it is kept in localStorage (`regivolley.locale`,
 a language code and nothing personal: the one exception to the no-storage lint rule). `I18nProvider` switches it:
-it sets `<html lang>`, saves the choice and remounts the app under a new key, so every text is read again. The footer
-has the switch (`LanguageSwitch`). Dates keep Lisbon time and follow the language for words (`lib/lisbon.ts`: "Terça-feira,
+it sets `<html lang>`, saves the choice and remounts the app under a new key, so every text is read again. The top bar
+has the switch (`LanguageSwitch`, the language's name from a tablet up, its code on a phone), next to the theme choice
+(`ThemeSwitch`), on every screen (issue #126). Dates keep Lisbon time and follow the language for words (`lib/lisbon.ts`: "Terça-feira,
 14 de julho"); euros follow it too (`lib/money.ts`: "50,00 €"). Tests run in English: `test/setup.ts` resets the language
 after each test. Every API call sends `Accept-Language` with the language shown (`auth/session.ts`: `en-GB` or `pt-PT`), so
 the API's own messages arrive in it (section 12, *Language of the messages*), and the API remembers it for the member's emails
@@ -886,7 +887,7 @@ body.
   Every form is `method="post"` as insurance: if one were ever submitted without the script, nothing typed would reach an address.
 
 **Screens** (F2, issue #46). Public routes are open to everyone, signed in or not; `login`, `register` and `forgot-password` are
-`PublicOnly` (a signed-in user goes home); `/` stays the authenticated home and sends an anonymous visitor to `/login`.
+`PublicOnly` (a signed-in user goes home); `/` stays the authenticated home (the dashboard) and sends an anonymous visitor to `/welcome`.
 
 | Route | Screen | API |
 |---|---|---|
@@ -926,12 +927,14 @@ body.
 - **Public text is text.** The association's name, venues and contact email are typed by visitors: they render as text only (no
   HTML), and the contact email is a `mailto:` link only when it is a plain address.
 
-**Member screens** (F3, issue #47). All are behind `RequireAuth`; the shell shows a bottom bar (*Sessions*, *My plan*, *History*)
-and an *Account* menu (*Sign out*, *Sign out on all devices*) to signed-in members only.
+**Member screens** (F3, issue #47). All are behind `RequireAuth`; the shell shows a bottom bar (*Home*, *Sessions*, *My plan*,
+*History*, then *Coaching* and *Admin* by role; *History* gives its place when both are shown, so the bar never holds more than
+five) and an *Account* menu (*Sign out*, *Sign out on all devices*) to signed-in members only.
 
 | Route | Screen | API |
 |---|---|---|
-| `/` | this week's sessions grouped by Lisbon day, with venue and the member's waitlist place; previous / next week in `?week=` (not before this week, at most 8 weeks ahead); book, cancel | `GET /sessions?weekOf=`, `POST /sessions/{id}/bookings`, `POST .../bookings/{id}/cancellation` |
+| `/` | the dashboard (issue #126): a greeting, the next booked session of this week or next (linking its detail) or *Book a session*, the current plan in a line, then a shortcut to every feature, grouped *For you* / *Coaching* (COACH or ADMIN) / *Administration* (ADMIN: the four everyday screens and a link to `/admin`) | `GET /me/profile`, `GET /sessions?weekOf=` (two weeks), `GET /me/plan`, `GET /me` |
+| `/sessions` | this week's sessions grouped by Lisbon day, with venue and the member's waitlist place; previous / next week in `?week=` (not before this week, at most 8 weeks ahead); book, cancel | `GET /sessions?weekOf=`, `POST /sessions/{id}/bookings`, `POST .../bookings/{id}/cancellation` |
 | `/me/plan` | subscriptions: plan, type, validity, credits or sessions left, payment status, overdue warning | `GET /me/plan` |
 | `/me/history` | last three months as the API orders them, group, venue and status per booking, this month's no-shows and the near-the-limit warning | `GET /me/history` |
 | `/account` (from the *Account* menu) | *Details*: name and phone (the sign-in email shown, not editable); *Password*: current, new and confirmation. A change keeps this device signed in with the new token (`AuthSession.changePassword`) and signs out every other one; *Your data*: *Download my data* saves the API's JSON file as is (`lib/download.ts`) | `GET` / `PUT /me/profile`, `POST /auth/password-change`, `GET /me/data-export` |
