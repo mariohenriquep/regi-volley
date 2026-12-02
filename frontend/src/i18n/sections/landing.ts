@@ -24,9 +24,8 @@ export const landingEn = {
     demo: {
       title: 'See it in action',
       intro:
-        'Try it: these are small versions of the real screens. Each tap shows the API call behind it.',
+        'Try it: these are small versions of the real screens. Tap around to see what each one does.',
       tabsLabel: 'What RegiVolley does',
-      apiLabel: 'API call',
       reset: 'Start again',
       tabs: {
         book: {
@@ -64,7 +63,6 @@ export const landingEn = {
         empty: 'Nobody waiting',
         someoneCancels: 'A player cancels',
         promoted: (name: string) => `${name} moved up: confirmed, email sent`,
-        result: (name: string) => `${name} promoted`,
       },
       coach: {
         session: 'Thursday 19:00 · Beginners',
@@ -131,9 +129,8 @@ export const landingPt: Widen<typeof landingEn> = {
     demo: {
       title: 'Veja como funciona',
       intro:
-        'Experimente: são versões pequenas dos ecrãs reais. Cada toque mostra o pedido à API que está por trás.',
+        'Experimente: são versões pequenas dos ecrãs reais. Toque para ver o que cada uma faz.',
       tabsLabel: 'O que o RegiVolley faz',
-      apiLabel: 'Pedido à API',
       reset: 'Recomeçar',
       tabs: {
         book: {
@@ -171,7 +168,6 @@ export const landingPt: Widen<typeof landingEn> = {
         empty: 'Ninguém em espera',
         someoneCancels: 'Um jogador cancela',
         promoted: (name: string) => `${name} subiu: confirmado, email enviado`,
-        result: (name: string) => `${name} promovido`,
       },
       coach: {
         session: 'Quinta 19:00 · Iniciados',

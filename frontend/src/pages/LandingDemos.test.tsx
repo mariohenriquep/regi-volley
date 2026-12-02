@@ -12,7 +12,7 @@ async function openDemos() {
 }
 
 describe('LandingDemos', () => {
-  it('books a seat in the demo and shows the API call behind it', async () => {
+  it('books a seat in the demo', async () => {
     // Arrange
     const { user } = await openDemos();
     expect(screen.getByRole('tab', { name: /Book a session/ })).toHaveAttribute(
@@ -27,7 +27,6 @@ describe('LandingDemos', () => {
     expect(within(screen.getByRole('tabpanel')).getByText('You’re booked')).toBeInTheDocument();
     expect(screen.getByText('2 of 14 seats free')).toBeInTheDocument();
     expect(screen.getByText('9 credits left in your plan')).toBeInTheDocument();
-    expect(screen.getByText('/api/v1/sessions/42/bookings')).toBeInTheDocument();
   });
 
   it('promotes the next in line when a player cancels', async () => {
@@ -58,7 +57,6 @@ describe('LandingDemos', () => {
       'true',
     );
     expect(screen.getByText('3 of 5 present')).toBeInTheDocument();
-    expect(screen.getByText('/api/v1/sessions/42/attendance')).toBeInTheDocument();
   });
 
   it('filters the events by district, with dates as dd/mm/yyyy', async () => {
