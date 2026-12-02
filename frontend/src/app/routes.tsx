@@ -34,6 +34,13 @@ export const routes: RouteObject[] = [
                 }),
               },
               {
+                path: 'sessions/:sessionId',
+                lazy: async () => ({
+                  Component: (await import('@/features/sessions/detail/SessionDetailsPage'))
+                    .SessionDetailsPage,
+                }),
+              },
+              {
                 path: 'coaching',
                 lazy: async () => ({
                   Component: (await import('@/features/coaching/CoachingPage')).CoachingPage,

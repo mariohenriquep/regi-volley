@@ -3,6 +3,7 @@ import { accountEn } from './sections/account';
 import { publicEn } from './sections/public';
 import { memberEn } from './sections/member';
 import { coachingEn } from './sections/coaching';
+import { sessionDetailEn } from './sections/sessionDetail';
 import { adminEn } from './sections/admin';
 import { membersEn } from './sections/members';
 import { paymentsEn } from './sections/payments';
@@ -87,6 +88,7 @@ export const en = {
   ...accountEn,
   ...publicEn,
   ...coachingEn,
+  ...sessionDetailEn,
   ...adminEn,
   ...membersEn,
   ...paymentsEn,

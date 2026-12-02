@@ -20,7 +20,7 @@ import java.lang.annotation.Target;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({AssociationRepositoryAdapter.class, EmailLinkStoreAdapter.class, EventRepositoryAdapter.class, JoinRequestRepositoryAdapter.class,
         LanguagePreferenceStoreAdapter.class, MemberRepositoryAdapter.class, MembershipStoreAdapter.class, RefreshTokenStoreAdapter.class,
-        SecurityAccountLookupAdapter.class, UserAccountStoreAdapter.class, PaymentRepositoryAdapter.class, PlanRepositoryAdapter.class, SessionRepositoryAdapter.class, SubscriptionRepositoryAdapter.class,
+        SecurityAccountLookupAdapter.class, UserAccountStoreAdapter.class, PaymentRepositoryAdapter.class, PlanRepositoryAdapter.class, SessionNoteRepositoryAdapter.class, SessionRepositoryAdapter.class, SubscriptionRepositoryAdapter.class,
         TrainingGroupRepositoryAdapter.class, VenueRepositoryAdapter.class})
 public @interface PersistenceTest {
 }
