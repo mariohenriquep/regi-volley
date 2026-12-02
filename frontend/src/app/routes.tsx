@@ -1,7 +1,7 @@
 import { redirect, type RouteObject } from 'react-router';
 import { PublicOnly, RequireAuth } from '@/auth/guards';
 import { Loading } from '@/components/Loading';
-import { AppLayout } from '@/layout/AppLayout';
+import { AppLayout, type RouteHandle } from '@/layout/AppLayout';
 import { accountLinkLoader, neverRevalidate } from '@/pages/accountLink';
 import { LoginPage } from '@/pages/LoginPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -148,6 +148,14 @@ export const routes: RouteObject[] = [
           {
             element: <PublicOnly />,
             children: [
+              // The landing page, where an anonymous visitor of the home page is sent (RequireAuth).
+              {
+                path: 'welcome',
+                handle: { wide: true } satisfies RouteHandle,
+                lazy: async () => ({
+                  Component: (await import('@/pages/LandingPage')).LandingPage,
+                }),
+              },
               { path: 'login', element: <LoginPage /> },
               {
                 path: 'register',

@@ -8,7 +8,7 @@ import {
   TicketIcon,
   UserRoundIcon,
 } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useMatches } from 'react-router';
 import { useAuth } from '@/auth/context';
 import { BrandMark } from '@/components/BrandMark';
 import { ErrorAlert } from '@/components/ErrorAlert';
@@ -25,6 +25,7 @@ import { t } from '@/i18n';
 import { LanguageSwitch } from '@/i18n/LanguageSwitch';
 import { cn } from '@/lib/utils';
 import { UpdatePrompt } from '@/pwa/UpdatePrompt';
+import { ThemeSwitch } from '@/theme/ThemeSwitch';
 
 const navLink = 'rounded-sm px-1 py-1 whitespace-nowrap underline-offset-4 hover:underline';
 
@@ -58,7 +59,17 @@ const BAR_COLUMNS: Record<number, string> = {
   5: 'grid-cols-5',
 };
 
+/** What a route can tell the shell: `wide` pages (the landing page) use the full width instead of the reading column. */
+export interface RouteHandle {
+  wide?: boolean;
+}
+
+function useWidePage(): boolean {
+  return useMatches().some((match) => (match.handle as RouteHandle | undefined)?.wide === true);
+}
+
 export function AppLayout() {
+  const wide = useWidePage();
   const { status, logout, logoutAll } = useAuth();
   const signOutEverywhere = useMutation({ mutationFn: logoutAll });
   const signedIn = status === 'authenticated';
@@ -176,6 +187,7 @@ export function AppLayout() {
       <main
         className={cn(
           'mx-auto w-full max-w-md flex-1 p-4 md:max-w-xl',
+          wide && 'max-w-5xl md:max-w-5xl',
           signedIn && 'pb-28 md:pb-4',
         )}
       >
@@ -184,6 +196,7 @@ export function AppLayout() {
       <footer
         className={cn(
           'mx-auto flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-2 px-4 pb-6 text-sm md:max-w-xl',
+          wide && 'max-w-5xl md:max-w-5xl',
           signedIn && 'pb-24 md:pb-6',
         )}
       >
@@ -194,6 +207,7 @@ export function AppLayout() {
           {t.nav.privacyPolicy}
         </Link>
         <LanguageSwitch />
+        <ThemeSwitch />
       </footer>
     </div>
   );

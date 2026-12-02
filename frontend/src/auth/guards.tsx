@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { Loading } from '@/components/Loading';
 import { useAuth } from './context';
@@ -20,12 +21,22 @@ function isOwnPath(path: string | undefined): path is string {
   }
 }
 
-/** Pages for a signed-in user only: an anonymous visitor goes to /login and comes back after signing in. */
+/**
+ * Pages for a signed-in user only: an anonymous visitor goes to /login and comes back after signing in. The home page is
+ * the exception: a visitor who opens the app's address sees the landing page (/welcome) and picks sign-in or register.
+ * Someone who was signed in a moment ago (signed out, session expired) goes to sign-in as before, where a failed
+ * sign-out is reported.
+ */
 export function RequireAuth() {
   const { status } = useAuth();
   const location = useLocation();
+  const [wasSignedIn, setWasSignedIn] = useState(false);
+  if (status === 'authenticated' && !wasSignedIn) setWasSignedIn(true);
   if (status === 'unknown') return <Loading />;
   if (status === 'anonymous') {
+    if (!wasSignedIn && location.pathname === '/' && !location.search) {
+      return <Navigate to="/welcome" replace />;
+    }
     const state: ReturnTo = { from: location.pathname + location.search };
     return <Navigate to="/login" replace state={state} />;
   }
