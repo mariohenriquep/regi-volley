@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * How full a session is: a bar over the line that says it in words. The bar is decorative (`aria-hidden`); the line
- * passed as children ("2 of 12 seats free") is what a screen reader hears. Full sessions turn the bar to the highlight
- * (ball yellow). The width is set through the DOM style property, which the production CSP (style-src 'self') allows.
+ * passed as children ("2 of 12 seats free") is what a screen reader hears. Full sessions turn the bar from the brand
+ * gradient to the pink-orange `--meter-full`. The width is set through the DOM style property, which the production CSP (style-src 'self') allows.
  */
 export function SeatsMeter({
   taken,
@@ -27,7 +27,10 @@ export function SeatsMeter({
         className="h-1.5 overflow-hidden rounded-full bg-muted"
       >
         <div
-          className={cn('h-full rounded-full', full ? 'bg-highlight' : 'bg-primary')}
+          className={cn(
+            'h-full rounded-full',
+            full ? 'bg-highlight bg-[image:var(--meter-full)]' : 'bg-primary bg-brand',
+          )}
           style={{ width: `${String(percent)}%` }}
         />
       </div>

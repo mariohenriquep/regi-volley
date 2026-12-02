@@ -83,23 +83,27 @@ export function AppLayout() {
   }, [status, clearSignOutError]);
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-header text-header-foreground">
+      {/* The glass blur sits on a pseudo-element: a backdrop-filter on the header itself would become the containing block
+          of the fixed bottom bar on phones and pull it up into the header. */}
+      <header className="relative border-b border-border bg-header text-header-foreground before:pointer-events-none before:absolute before:inset-0 before:backdrop-blur-xl before:backdrop-saturate-150">
         {/* The sections bar sits in the header on wide screens and is fixed to the bottom edge on phones: one element,
             so there is a single "Sections" landmark at every width. */}
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="relative mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Link
             to="/"
             className="flex items-center gap-2 rounded-sm text-lg font-extrabold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-highlight/60"
           >
-            <BrandMark />
+            <span className="inline-flex size-8 items-center justify-center rounded-xl bg-brand text-white shadow-[0_6px_18px_-6px_rgb(88_71_238/0.7)]">
+              <BrandMark className="size-5 text-white" />
+            </span>
             RegiVolley
           </Link>
           {signedIn && settled && (
             <nav
               aria-label={t.nav.sections}
               className={cn(
-                'fixed inset-x-0 bottom-0 z-40 grid border-t bg-card pb-[env(safe-area-inset-bottom)]',
-                'md:static md:z-auto md:flex md:flex-1 md:gap-1 md:border-0 md:bg-transparent md:pb-0',
+                'fixed inset-x-0 bottom-0 z-40 grid border-t bg-header pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150',
+                'md:static md:z-auto md:flex md:flex-1 md:gap-1 md:border-0 md:bg-transparent md:pb-0 md:backdrop-blur-none',
                 BAR_COLUMNS[sections.length],
               )}
             >
@@ -113,8 +117,8 @@ export function AppLayout() {
                       'relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-ring/50',
                       'md:min-h-9 md:flex-row md:gap-1.5 md:rounded-full md:px-3 md:text-sm md:focus-visible:ring-highlight/60',
                       isActive
-                        ? 'font-semibold text-primary before:absolute before:inset-x-1/4 before:top-0 before:h-[3px] before:rounded-b-full before:bg-highlight md:bg-white/15 md:text-header-foreground md:before:inset-x-3 md:before:top-auto md:before:-bottom-1 md:before:rounded-full'
-                        : 'text-muted-foreground md:text-header-foreground/80 md:hover:bg-white/10 md:hover:text-header-foreground',
+                        ? 'font-semibold text-primary before:absolute before:inset-x-1/4 before:top-0 before:h-[3px] before:rounded-b-full before:bg-highlight md:bg-primary/12 md:text-primary md:before:inset-x-3 md:before:top-auto md:before:-bottom-1 md:before:rounded-full'
+                        : 'text-muted-foreground md:text-header-foreground/80 md:hover:bg-header-foreground/8 md:hover:text-header-foreground',
                     )
                   }
                 >
@@ -134,7 +138,7 @@ export function AppLayout() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    className="h-9 border-white/20 bg-white/10 px-3 text-header-foreground hover:bg-white/20 aria-expanded:bg-white/20 aria-expanded:text-header-foreground"
+                    className="h-9 border-border bg-header-foreground/6 px-3 text-header-foreground hover:bg-header-foreground/12 aria-expanded:bg-header-foreground/12 aria-expanded:text-header-foreground"
                   >
                     <UserRoundIcon aria-hidden="true" />
                     {t.nav.account}

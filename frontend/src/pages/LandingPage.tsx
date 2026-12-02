@@ -50,17 +50,17 @@ function Hero() {
   return (
     <section
       aria-labelledby="landing-title"
-      className="relative isolate overflow-hidden rounded-3xl bg-header px-6 py-10 text-header-foreground md:px-10 md:py-14"
+      className="surface relative isolate overflow-hidden rounded-3xl px-6 py-10 md:px-10 md:py-14"
     >
       {/* Decoration: a large ball mark bleeding off the corner and a soft glow behind the preview card. */}
-      <BrandMark className="pointer-events-none absolute -top-16 -right-16 -z-10 size-72 opacity-15 md:size-96" />
+      <BrandMark className="pointer-events-none absolute -top-16 -right-16 -z-10 size-72 text-primary opacity-10 md:size-96" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 size-80 rounded-full bg-primary/40 blur-3xl"
+        className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 size-80 rounded-full bg-brand opacity-40 blur-3xl"
       />
       <div className="grid items-center gap-10 md:grid-cols-[1.15fr_1fr]">
         <div className="grid gap-5">
-          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold tracking-wide uppercase ring-1 ring-white/15">
+          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold tracking-wide text-primary uppercase ring-1 ring-primary/15">
             <span aria-hidden="true" className="size-1.5 rounded-full bg-highlight" />
             {t.landing.eyebrow}
           </p>
@@ -70,33 +70,22 @@ function Hero() {
           >
             {t.landing.title}
           </h1>
-          <p className="max-w-prose text-base text-header-foreground/80 md:text-lg">
-            {t.landing.lead}
-          </p>
+          <p className="max-w-prose text-base text-muted-foreground md:text-lg">{t.landing.lead}</p>
           <div className="flex flex-wrap gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="h-11 bg-highlight px-5 text-highlight-foreground hover:bg-highlight/90"
-            >
+            <Button asChild size="lg" className="h-11 px-5">
               <Link to="/login">
                 <LogInIcon aria-hidden="true" />
                 {t.landing.signIn}
               </Link>
             </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="h-11 border-white/30 bg-white/5 px-5 text-header-foreground hover:bg-white/15 hover:text-header-foreground dark:border-white/30 dark:bg-white/5 dark:hover:bg-white/15"
-            >
+            <Button asChild size="lg" variant="outline" className="h-11 px-5">
               <Link to="/register">
                 {t.landing.register}
                 <ArrowRightIcon aria-hidden="true" />
               </Link>
             </Button>
           </div>
-          <p className="text-sm text-header-foreground/70">{t.landing.memberHint}</p>
+          <p className="text-sm text-muted-foreground">{t.landing.memberHint}</p>
         </div>
         <SessionPreview />
       </div>
@@ -112,7 +101,7 @@ function SessionPreview() {
       aria-label={preview.label}
       className="relative mx-auto w-full max-w-sm rotate-1 md:rotate-2"
     >
-      <div className="surface grid gap-4 p-5 shadow-2xl shadow-black/30">
+      <div className="surface grid gap-4 p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-primary">{preview.day}</p>
@@ -154,7 +143,7 @@ function Features() {
             key={key}
             className="surface group grid content-start gap-3 p-5 transition-shadow hover:shadow-lg"
           >
-            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-secondary text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+            <span className="inline-flex size-10 items-center justify-center rounded-xl bg-brand text-white shadow-[0_6px_18px_-6px_rgb(88_71_238/0.6)]">
               <Icon className="size-5" aria-hidden="true" />
             </span>
             <h3 className="text-base font-bold">{t.landing.features[key].title}</h3>

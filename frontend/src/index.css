@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './styles/shadcn.css';
-@import '@fontsource-variable/archivo';
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /* Dark mode follows the theme the user picked (light, dark or the system's), applied as data-theme on <html> (src/theme). */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --color-header: var(--header);
   --color-header-foreground: var(--header-foreground);
   --color-highlight: var(--highlight);
@@ -59,108 +59,125 @@
 }
 
 /*
- * RegiVolley theme "Rede": the deep blue and yellow of an indoor ball (issue #100).
+ * RegiVolley theme "Aurora": frosted glass over soft violet / cyan glows (chosen 02/12/2026, replaces "Rede").
  * Light values on :root, dark values on :root[data-theme='dark'] (src/theme sets it before the first render). Components
  * read only these tokens, so another visual direction swaps this block and nothing else.
- *   header      the app bar (stays deep blue in both modes)
- *   highlight   ball yellow: brand mark and the active-tab indicator, never body text
+ *   card / header      translucent: the `surface` utility and the app bar blur what is behind them (glass)
+ *   popover            opaque, so menus and dialogs stay readable over anything
+ *   brand-gradient     violet -> blue -> cyan: the brand mark and the seats bar (decoration)
+ *   button-gradient    violet -> blue, dark enough for white text (AA): primary buttons
+ *   meter-full         pink -> orange: the seats bar of a full session
+ *   aurora-1/2/3       the three glows painted on the page background
+ *   highlight          cyan: the active-tab indicator and small accents, never body text
  *   success / warning (+ -soft)   booking states: confirmed, waitlisted
  */
 :root {
   color-scheme: light;
-  --background: #f3f6fb;
-  --foreground: #0f1a33;
-  --card: #ffffff;
-  --card-foreground: #0f1a33;
+  --background: #f5f6ff;
+  --foreground: #14123a;
+  --card: rgb(255 255 255 / 0.66);
+  --card-foreground: #14123a;
   --popover: #ffffff;
-  --popover-foreground: #0f1a33;
-  --primary: #0b3d91;
+  --popover-foreground: #14123a;
+  --primary: #5847ee;
   --primary-foreground: #ffffff;
-  --secondary: #e4ebf7;
-  --secondary-foreground: #0f1a33;
-  --muted: #e9eef6;
-  --muted-foreground: #53607a;
-  --accent: #e4ebf7;
-  --accent-foreground: #0f1a33;
-  --destructive: #c42b2b;
-  --danger-soft: #fde4e4;
-  --border: #d9e1ee;
-  --input: #c9d3e4;
-  --ring: #3d6fd6;
-  --header: #0b3d91;
-  --header-foreground: #ffffff;
-  --highlight: #ffc928;
-  --highlight-foreground: #0f1a33;
-  --success: #116b50;
-  --success-soft: #daf2e8;
-  --warning: #7d5100;
-  --warning-soft: #fff1c2;
-  --chart-1: #0b3d91;
-  --chart-2: #ffc928;
-  --chart-3: #3d6fd6;
-  --chart-4: #116b50;
-  --chart-5: #53607a;
-  --radius: 0.875rem;
+  --secondary: rgb(109 94 252 / 0.1);
+  --secondary-foreground: #14123a;
+  --muted: rgb(20 18 58 / 0.06);
+  --muted-foreground: #55577d;
+  --accent: rgb(109 94 252 / 0.1);
+  --accent-foreground: #14123a;
+  --destructive: #c42b4b;
+  --danger-soft: #fde4ea;
+  --border: rgb(20 18 58 / 0.1);
+  --input: rgb(20 18 58 / 0.16);
+  --ring: #6d5efc;
+  --header: rgb(255 255 255 / 0.55);
+  --header-foreground: #14123a;
+  --highlight: #12b5dd;
+  --highlight-foreground: #0b1030;
+  --success: #047857;
+  --success-soft: rgb(16 185 129 / 0.16);
+  --warning: #a14a06;
+  --warning-soft: rgb(251 146 60 / 0.2);
+  --brand-gradient: linear-gradient(135deg, #6d5efc, #3b82f6 60%, #22c3ee);
+  --button-gradient: linear-gradient(135deg, #5847ee, #3466e8);
+  --meter-full: linear-gradient(90deg, #f472b6, #fb923c);
+  --aurora-1: rgb(165 180 252 / 0.7);
+  --aurora-2: rgb(103 232 249 / 0.45);
+  --aurora-3: rgb(240 171 252 / 0.45);
+  --chart-1: #6d5efc;
+  --chart-2: #22c3ee;
+  --chart-3: #f472b6;
+  --chart-4: #10b981;
+  --chart-5: #55577d;
+  --radius: 1rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0f1a33;
-  --sidebar-primary: #0b3d91;
+  --sidebar-foreground: #14123a;
+  --sidebar-primary: #5847ee;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e4ebf7;
-  --sidebar-accent-foreground: #0f1a33;
-  --sidebar-border: #d9e1ee;
-  --sidebar-ring: #3d6fd6;
+  --sidebar-accent: rgb(109 94 252 / 0.1);
+  --sidebar-accent-foreground: #14123a;
+  --sidebar-border: rgb(20 18 58 / 0.1);
+  --sidebar-ring: #6d5efc;
 }
 
 /* Before the script runs, a dark system gets at least a dark page, not a white flash. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: #0a1120;
+    --background: #080a1f;
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: #0a1120;
-  --foreground: #e7ecf6;
-  --card: #121b2e;
-  --card-foreground: #e7ecf6;
-  --popover: #16203a;
-  --popover-foreground: #e7ecf6;
-  --primary: #8db2ff;
-  --primary-foreground: #0a1120;
-  --secondary: #1d2943;
-  --secondary-foreground: #e7ecf6;
-  --muted: #1a2540;
-  --muted-foreground: #9eaac2;
-  --accent: #1d2943;
-  --accent-foreground: #e7ecf6;
-  --destructive: #ff7a7a;
-  --danger-soft: #3a1820;
-  --border: rgb(255 255 255 / 0.1);
-  --input: rgb(255 255 255 / 0.16);
-  --ring: #8db2ff;
-  --header: #0d2552;
-  --header-foreground: #ffffff;
-  --highlight: #ffc928;
-  --highlight-foreground: #0f1a33;
-  --success: #6ad6ab;
-  --success-soft: #12352b;
-  --warning: #ffd36b;
-  --warning-soft: #3a2e0c;
-  --chart-1: #8db2ff;
-  --chart-2: #ffc928;
-  --chart-3: #4f7fe0;
-  --chart-4: #6ad6ab;
-  --chart-5: #9eaac2;
-  --sidebar: #121b2e;
-  --sidebar-foreground: #e7ecf6;
-  --sidebar-primary: #8db2ff;
-  --sidebar-primary-foreground: #0a1120;
-  --sidebar-accent: #1d2943;
-  --sidebar-accent-foreground: #e7ecf6;
-  --sidebar-border: rgb(255 255 255 / 0.1);
-  --sidebar-ring: #8db2ff;
+  --background: #080a1f;
+  --foreground: #ecebff;
+  --card: rgb(255 255 255 / 0.06);
+  --card-foreground: #ecebff;
+  --popover: #151838;
+  --popover-foreground: #ecebff;
+  --primary: #a99fff;
+  --primary-foreground: #0b0d26;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #ecebff;
+  --muted: rgb(255 255 255 / 0.07);
+  --muted-foreground: #a3a6d4;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #ecebff;
+  --destructive: #ff7a92;
+  --danger-soft: rgb(244 63 94 / 0.16);
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.18);
+  --ring: #a99fff;
+  --header: rgb(8 10 31 / 0.55);
+  --header-foreground: #ecebff;
+  --highlight: #22d3ee;
+  --highlight-foreground: #0b1030;
+  --success: #6ee7b7;
+  --success-soft: rgb(16 185 129 / 0.18);
+  --warning: #fdba74;
+  --warning-soft: rgb(251 146 60 / 0.16);
+  --brand-gradient: linear-gradient(135deg, #7b6dff, #3b82f6 60%, #22c3ee);
+  --button-gradient: linear-gradient(135deg, #5847ee, #3466e8);
+  --meter-full: linear-gradient(90deg, #f472b6, #fb923c);
+  --aurora-1: rgb(67 56 202 / 0.55);
+  --aurora-2: rgb(14 116 144 / 0.45);
+  --aurora-3: rgb(134 25 143 / 0.4);
+  --chart-1: #a99fff;
+  --chart-2: #22d3ee;
+  --chart-3: #f472b6;
+  --chart-4: #6ee7b7;
+  --chart-5: #a3a6d4;
+  --sidebar: #151838;
+  --sidebar-foreground: #ecebff;
+  --sidebar-primary: #a99fff;
+  --sidebar-primary-foreground: #0b0d26;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
+  --sidebar-accent-foreground: #ecebff;
+  --sidebar-border: rgb(255 255 255 / 0.12);
+  --sidebar-ring: #a99fff;
 }
 
 @layer base {
@@ -169,6 +186,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* The aurora: three soft glows fixed behind the content, which glass surfaces blur. */
+    background-image:
+      radial-gradient(40rem 40rem at 100% -10%, var(--aurora-1), transparent 65%),
+      radial-gradient(36rem 36rem at -15% 45%, var(--aurora-2), transparent 65%),
+      radial-gradient(32rem 32rem at 75% 110%, var(--aurora-3), transparent 65%);
+    background-attachment: fixed;
   }
   html {
     @apply bg-background font-sans;
@@ -182,8 +205,19 @@
 }
 
 /* One card-like block: background, radius, outline and a soft lift (issue #102). Padding stays with the caller. */
+/* Aurora: frosted glass, a light inner edge and a soft violet lift. */
 @utility surface {
-  @apply rounded-xl bg-card text-card-foreground shadow-[0_1px_2px_rgb(15_26_51/0.05),0_2px_8px_rgb(15_26_51/0.04)] ring-1 ring-foreground/10;
+  @apply rounded-xl bg-card text-card-foreground shadow-[0_10px_40px_-12px_rgb(30_20_120/0.18)] ring-1 ring-white/80 backdrop-blur-xl backdrop-saturate-150 dark:shadow-[0_10px_40px_-12px_rgb(0_0_0/0.5)] dark:ring-white/10;
+}
+
+/* The brand gradient as a fill (the brand mark, the seats bar). */
+@utility bg-brand {
+  background-image: var(--brand-gradient);
+}
+
+/* The primary button fill: white text on it meets WCAG AA in both modes. */
+@utility bg-button {
+  background-image: var(--button-gradient);
 }
 
 /* The page scroll lock of Radix dialogs and menus. The library sets data-scroll-locked on <body>; its own <style> element is
